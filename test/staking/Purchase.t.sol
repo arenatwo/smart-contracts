@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {StakingBaseTest, StableMock} from "./helpers/StakingBase.t.sol";
+import {IStaking} from "../../src/interfaces/IStaking.sol";
+import {Staking} from "../../src/contracts/Staking.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
+contract StakingPurchaseTest is StakingBaseTest {
+    
+    // Purchase reverts if membership NFT not configured
+    function testPurchase_Reverts_MissingPrereqs() public {
+        // Act + Assert
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, 2, 2));
+        stakingContract.purchaseMembership(2, 2);
+    }
+
+    // Purchase reverts if caller already has membership
+    function testPurchase_Reverts_AlreadyMember() public {
+        // Arrange
+        uint256 fId = 7; uint256 tId = 7;
+        vm.prank(owner);
+        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        vm.prank(owner);
+        membershipNft.mintMembership(user1);
+
+        // Act + Assert
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.AlreadyMember.selector, user1, fId, tId));
+        stakingContract.purchaseMembership(fId, tId);
+    }
+
+    // Purchase reverts if stable token is not configured
+    function testPurchase_Reverts_StableTokenNotSet() public {
+        // Arrange: deploy a fresh staking with stableToken unset (zero address)
+        uint256 fId = 3; uint256 tId = 3;
+        Staking impl = new Staking();
+        bytes memory initData = abi.encodeCall(Staking.initialize, (address(token), address(0), owner));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        Staking staking2 = Staking(address(proxy));
+
+        vm.prank(owner);
+        staking2.setMembershipNft(fId, tId, address(membershipNft));
+        vm.prank(owner);
+        staking2.setFranchiseTreasury(fId, owner);
+        vm.prank(owner);
+        staking2.setMembershipPriceStable(50 ether);
+
+        // Act + Assert
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.StableTokenNotSet.selector));
+        staking2.purchaseMembership(fId, tId);
+    }
+
+    // Purchase reverts if membership price is zero
+    function testPurchase_Reverts_MembershipPriceNotSet() public {
+        // Arrange
+        uint256 fId = 4; uint256 tId = 4;
+        vm.prank(owner);
+        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        vm.prank(owner);
+        stakingContract.setFranchiseTreasury(fId, owner);
+        vm.prank(owner);
+        stakingContract.setMembershipPriceStable(0);
+
+        // Act + Assert
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipPriceNotSet.selector));
+        stakingContract.purchaseMembership(fId, tId);
+    }
+
+    // Purchase reverts if franchise treasury is not set
+    function testPurchase_Reverts_TreasuryNotSet() public {
+        // Arrange
+        uint256 fId = 5; uint256 tId = 5;
+        vm.prank(owner);
+        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        vm.prank(owner);
+        stakingContract.setMembershipPriceStable(50 ether);
+
+        // Act + Assert
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TreasuryNotSet.selector, fId));
+        stakingContract.purchaseMembership(fId, tId);
+    }
+
+    // Purchase membership transfers stable token to treasury and mints NFT
+    function testPurchase_Succeeds_TransfersAndMints() public {
+        // Arrange
+        uint256 price = 25 * 10**18;
+        uint256 fId = 8;
+        uint256 tId = 8;
+        vm.prank(owner);
+        StableMock stable = new StableMock();
+        vm.prank(owner);
+        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        vm.prank(owner);
+        stakingContract.setStableToken(address(stable));
+        vm.prank(owner);
+        stakingContract.setMembershipPriceStable(price);
+        vm.prank(owner);
+        stakingContract.setFranchiseTreasury(fId, owner);
+        stable.mint(user1, price);
+        vm.prank(user1);
+        stable.approve(address(stakingContract), price);
+        uint256 ownerBefore = stable.balanceOf(owner);
+        uint256 userBefore = stable.balanceOf(user1);
+
+        // Act
+        vm.prank(user1);
+        stakingContract.purchaseMembership(fId, tId);
+
+        // Assert
+        assertEq(membershipNft.balanceOf(user1), 1);
+        assertEq(stable.balanceOf(owner), ownerBefore + price);
+        assertEq(stable.balanceOf(user1), userBefore - price);
+    }
+}
+
+

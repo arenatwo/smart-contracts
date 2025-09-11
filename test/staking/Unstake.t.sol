@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {StakingBaseTest} from "./helpers/StakingBase.t.sol";
+import {IStaking} from "../../src/interfaces/IStaking.sol";
+
+contract StakingUnstakeTest is StakingBaseTest {
+    
+    // Unstake reverts when user has no stake
+    function testUnstake_Reverts_NoStake() public {
+        // Arrange
+        vm.warp(block.timestamp + 8 days);
+
+        // Act + Assert
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.NoStake.selector, user1, 1, 1));
+        stakingContract.unstake(1, 1, 1);
+    }
+
+    // Unstake reverts when requesting more than staked
+    function testUnstake_Reverts_Insufficient() public {
+        // Arrange
+        uint256 stakeAmount = 500 * 10**18;
+        uint256 request = 700 * 10**18;
+        vm.prank(owner);
+        membershipNft.mintMembership(user1);
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        stakingContract.stake(1, 1, stakeAmount);
+        // Revert while in progress
+        vm.warp(block.timestamp + 1);
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentInProgress.selector, 1, uint64(block.timestamp - 1), uint64(block.timestamp + 7 days - 1), uint64(block.timestamp)));
+        stakingContract.unstake(1, 1, request);
+
+        // Move past window and test insufficient
+        vm.warp(block.timestamp + 8 days);
+
+        // Act + Assert
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.InsufficientStaked.selector, user1, request, stakeAmount));
+        stakingContract.unstake(1, 1, request);
+    }
+
+    // Unstake all after tournament window closes
+    function testUnstakeAll_Succeeds() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        vm.prank(owner);
+        membershipNft.mintMembership(user1);
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        stakingContract.stake(1, 1, stakeAmount);
+        vm.warp(block.timestamp + 8 days);
+
+        // Act
+        vm.prank(user1);
+        stakingContract.unstakeAll(1, 1);
+
+        // Assert
+        assertEq(stakingContract.getUserStaked(user1, 1, 1), 0);
+    }
+
+    // Unstake partial amount returns only requested tokens and updates balance
+    function testUnstake_Partial_Succeeds() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        uint256 partialAmount = 400 * 10**18;
+        vm.prank(owner);
+        membershipNft.mintMembership(user1);
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        stakingContract.stake(1, 1, stakeAmount);
+        vm.warp(block.timestamp + 8 days);
+
+        // Act
+        vm.prank(user1);
+        stakingContract.unstake(1, 1, partialAmount);
+
+        // Assert
+        assertEq(stakingContract.getUserStaked(user1, 1, 1), stakeAmount - partialAmount);
+    }
+}
+
+

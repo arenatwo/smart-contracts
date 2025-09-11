@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {StakingBaseTest} from "./helpers/StakingBase.t.sol";
+import {IStaking} from "../../src/interfaces/IStaking.sol";
+
+contract StakingStakeTest is StakingBaseTest {
+    
+    // Stake reverts if tournament window is not scheduled
+    function testStake_Reverts_TournamentNotScheduled() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        vm.prank(owner);
+        stakingContract.setMembershipNft(1, 6, address(membershipNft));
+
+        // Act + Assert
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotScheduled.selector, 6));
+        stakingContract.stake(1, 6, stakeAmount);
+    }
+
+    // Stake reverts if tournament not yet active
+    function testStake_Reverts_TournamentNotActive_BeforeStart() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        vm.warp(1_000_000);
+        uint64 start = uint64(block.timestamp + 1000);
+        uint64 end = uint64(start + 7 days);
+        vm.prank(owner);
+        stakingContract.setTournamentWindow(9, start, end);
+
+        // Act + Assert
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, 9, start, end, uint64(block.timestamp)));
+        stakingContract.stake(1, 9, stakeAmount);
+    }
+
+    // Stake reverts if tournament already finished
+    function testStake_Reverts_TournamentNotActive_AfterEnd() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        vm.warp(2_000_000);
+        uint64 end = uint64(block.timestamp - 1);
+        uint64 start = uint64(end - 7 days);
+        vm.prank(owner);
+        stakingContract.setTournamentWindow(11, start, end);
+
+        // Act + Assert
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, 11, start, end, uint64(block.timestamp)));
+        stakingContract.stake(1, 11, stakeAmount);
+    }
+
+    // Stake reverts if membership NFT not configured
+    function testStake_Reverts_MembershipNftNotSet() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        vm.prank(owner);
+        stakingContract.setTournamentWindow(2, uint64(block.timestamp), uint64(block.timestamp + 7 days));
+
+        // Act + Assert
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, 1, 2));
+        stakingContract.stake(1, 2, stakeAmount);
+    }
+    
+    // Stake reverts if contract is paused
+    function testStake_Reverts_WhenPaused() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        vm.prank(owner);
+        stakingContract.pause();
+
+        // Act + Assert
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        vm.expectRevert();
+        stakingContract.stake(1, 1, stakeAmount);
+    }
+
+    // Stake reverts if caller does not have membership
+    function testStake_Reverts_NoMembership() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+
+        // Act + Assert
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.NoMembership.selector, user1, 1, 1));
+        stakingContract.stake(1, 1, stakeAmount);
+    }
+
+    // Stake succeeds when caller holds membership, contract not paused, and within window
+    function testStake_Succeeds() public {
+        // Arrange
+        uint256 stakeAmount = 1000 * 10**18;
+        vm.prank(owner);
+        membershipNft.mintMembership(user1);
+
+        // Act
+        vm.prank(user1);
+        token.approve(address(stakingContract), stakeAmount);
+        vm.prank(user1);
+        stakingContract.stake(1, 1, stakeAmount);
+
+        // Assert
+        assertEq(stakingContract.getUserStaked(user1, 1, 1), stakeAmount);
+    }
+}
+
+

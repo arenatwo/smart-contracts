@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {StakingBaseTest, StableMock} from "./helpers/StakingBase.t.sol";
+import {IStaking} from "../../src/interfaces/IStaking.sol";
+
+contract StakingAdminTest is StakingBaseTest {
+    // Mirror OZ AccessControl custom error for precise revert matching (account, role)
+    error AccessControlUnauthorizedAccount(address account, bytes32 role);
+
+    /*//////////////////////////////////////////////////////////////
+                                 PAUSE
+    //////////////////////////////////////////////////////////////*/
+
+    function testPause_RevertWhenCallerNotPauser() public {
+        // Non-pauser cannot pause
+        bytes32 pauserRole = stakingContract.PAUSER_ROLE();
+        vm.startPrank(user1);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user1, pauserRole));
+        stakingContract.pause();
+        vm.stopPrank();
+    }
+
+    function testPause_SucceedsForPauser() public {
+        // Owner (pauser) can pause
+        assertFalse(stakingContract.paused());
+        vm.prank(owner);
+        stakingContract.pause();
+        assertTrue(stakingContract.paused());
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                UNPAUSE
+    //////////////////////////////////////////////////////////////*/
+
+    function testUnpause_RevertWhenCallerNotUnpauser() public {
+        // First pause by owner
+        vm.prank(owner);
+        stakingContract.pause();
+        assertTrue(stakingContract.paused());
+
+        // Non-unpauser cannot unpause
+        bytes32 unpauserRole = stakingContract.UNPAUSER_ROLE();
+        vm.startPrank(user1);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user1, unpauserRole));
+        stakingContract.unpause();
+        vm.stopPrank();
+    }
+
+    function testUnpause_SucceedsForUnpauser() public {
+        // First pause by owner
+        vm.prank(owner);
+        stakingContract.pause();
+        assertTrue(stakingContract.paused());
+
+        // Owner (unpauser) can unpause
+        vm.prank(owner);
+        stakingContract.unpause();
+        assertFalse(stakingContract.paused());
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                           SET STABLE TOKEN
+    //////////////////////////////////////////////////////////////*/
+
+    function testSetStableToken_RevertsAddressZero() public {
+        // Arrange
+        vm.prank(owner);
+        
+        // Act + Assert
+        vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
+        stakingContract.setStableToken(address(0));
+    }
+
+    function testSetStableToken_EmitsEvent() public {
+        // Arrange
+        vm.prank(owner);
+        StableMock stable = new StableMock();
+        
+        // Act + Assert (event)
+        vm.prank(owner);
+        vm.expectEmit(false, false, false, true, address(stakingContract));
+        emit IStaking.StableTokenUpdated(address(stable));
+        stakingContract.setStableToken(address(stable));
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                        SET FRANCHISE TREASURY
+    //////////////////////////////////////////////////////////////*/
+
+    function testSetFranchiseTreasury_RevertsAddressZero() public {
+        // Arrange
+        vm.prank(owner);
+        
+        // Act + Assert
+        vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
+        stakingContract.setFranchiseTreasury(99, address(0));
+    }
+
+    function testSetFranchiseTreasury_EmitsEvent() public {
+        // Arrange
+        uint256 fid = 77;
+        address treasury = makeAddr("treasury");
+        
+        // Act + Assert (event)
+        vm.prank(owner);
+        vm.expectEmit(true, false, false, true, address(stakingContract));
+        emit IStaking.FranchiseTreasuryUpdated(fid, treasury);
+        stakingContract.setFranchiseTreasury(fid, treasury);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                         SET MEMBERSHIP NFT
+    //////////////////////////////////////////////////////////////*/
+
+    function testSetMembershipNft_RevertsAddressZero() public {
+        // Arrange
+        vm.prank(owner);
+        
+        // Act + Assert
+        vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
+        stakingContract.setMembershipNft(42, 24, address(0));
+    }
+
+    function testSetMembershipNft_EmitsEvent() public {
+        // Arrange
+        uint256 fid = 88;
+        uint256 tid = 99;
+        address nftAddr = address(membershipNft);
+        
+        // Act + Assert (event)
+        vm.prank(owner);
+        vm.expectEmit(true, true, false, true, address(stakingContract));
+        emit IStaking.MembershipNftUpdated(fid, tid, nftAddr);
+        stakingContract.setMembershipNft(fid, tid, nftAddr);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                        SET TOURNAMENT WINDOW
+    //////////////////////////////////////////////////////////////*/
+
+    function testSetTournamentWindow_Reverts_InvalidWindow() public {
+        uint256 tid = 123;
+        uint64 start = 0;
+        uint64 end = 1000;
+        vm.prank(owner);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.InvalidTournamentWindow.selector, tid, start, end));
+        stakingContract.setTournamentWindow(tid, start, end);
+    }
+
+    function testSetTournamentWindow_EmitsEvent_Succeeds() public {
+        // Arrange
+        uint256 tid = 124;
+        uint64 start = uint64(block.timestamp + 10);
+        uint64 end = uint64(start + 7 days);
+
+        // Act + Assert (event)
+        vm.prank(owner);
+        vm.expectEmit(true, false, false, true, address(stakingContract));
+        emit IStaking.TournamentWindowUpdated(tid, start, end);
+        stakingContract.setTournamentWindow(tid, start, end);
+    }
+}
+
+

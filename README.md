@@ -1,1 +1,218 @@
-# smart-contracts
+# Arena Two Smart Contracts
+
+Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Membership NFT, and Staking (UUPS upgradeable).
+
+## Requirements
+- Foundry (forge, cast, anvil). Install: https://book.getfoundry.sh/getting-started/installation
+- A .env file with at least `PRIVATE_KEY` and either `ETH_RPC_URL` or a network alias configured in `foundry.toml` under `[rpc_endpoints]`. Foundry auto-loads `.env` [[memory:8749822]].
+
+## Project structure
+- `src/contracts/`:
+  - `ArenaTwo.sol`: ERC20 token with burn capability
+  - `MembershipNFT.sol`: ERC721 membership token
+  - `Staking.sol`: staking contract (UUPS); requires NFT and a tournament time window
+- `src/interfaces/`: shared interfaces, custom errors, and events
+- `test/`: tests grouped by contract (`staking/`, `token/`, `membership/`)
+- `script/`: per-contract Forge scripts in Solidity (`token/`, `membership/`, `staking/`)
+
+## Quickstart
+1) Clone and install Foundry
+```bash
+forge --version || curl -L https://foundry.paradigm.xyz | bash && foundryup
+```
+2) Install deps and build
+```bash
+forge build
+```
+3) Create `.env`
+```bash
+cp .env.example .env  # if available, otherwise create one with PRIVATE_KEY and ETH_RPC_URL
+```
+4) (Optional) Add RPC aliases to `foundry.toml`
+```toml
+[rpc_endpoints]
+sepolia = "${ETH_RPC_URL}"
+```
+5) Run tests
+```bash
+forge test -vvv
+```
+6) Deploy (pick one):
+- Foundry:
+```bash
+forge script script/token/DeployToken.s.sol:DeployToken --rpc-url sepolia --broadcast -vvv
+```
+- Wrapper:
+```bash
+bash scripts/token/deploy_token.sh sepolia
+```
+
+## Common Foundry commands
+- Build:
+```bash
+forge build
+```
+- Test (quick):
+```bash
+forge test
+```
+- Test with verbose traces:
+```bash
+forge test -vvv
+```
+- Coverage:
+```bash
+forge coverage
+```
+- Format:
+```bash
+forge fmt
+```
+
+## Deployment & operations (Solidity scripts)
+You can run scripts in two equivalent ways:
+- Option A: Direct Foundry command
+- Option B: Convenience shell wrapper in `scripts/` (adds validation, prompts, alias handling)
+
+Notes:
+- Foundry reads `PRIVATE_KEY` and `ETH_RPC_URL` from `.env` automatically [[memory:8749822]].
+- Instead of `ETH_RPC_URL`, you can define aliases in `foundry.toml` `[rpc_endpoints]` and pass `--rpc-url <alias>` or the same alias to the `.sh` wrappers.
+
+### Token (ArenaTwo)
+- Deploy token
+  - Option A (Foundry):
+  ```bash
+  forge script script/token/DeployToken.s.sol:DeployToken \
+    --rpc-url sepolia --broadcast -vvv
+  # or rely on ETH_RPC_URL from .env (no --rpc-url)
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/token/deploy_token.sh sepolia
+  # or omit alias to rely on ETH_RPC_URL from .env
+  ```
+
+### Membership NFT
+- Deploy MembershipNFT (update BASE_URI in the script if needed)
+  - Option A (Foundry):
+  ```bash
+  forge script script/membership/DeployMembership.s.sol:DeployMembership \
+    --rpc-url sepolia --broadcast -vvv
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/membership/deploy_membership.sh sepolia
+  ```
+
+### Staking (UUPS)
+- Deploy Staking (implementation + proxy):
+  - Option A (Foundry):
+  ```bash
+  forge script script/staking/DeployStaking.s.sol:DeployStaking \
+    --rpc-url sepolia --broadcast -vvv
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/staking/deploy_staking.sh sepolia
+  ```
+
+- Configure Staking (setStableToken / setMembershipPriceStable):
+  - Edit constants in `script/staking/ConfigureStaking.s.sol`:
+    - `STAKING_ADDRESS`
+    - `DO_SET_STABLE_TOKEN`, `NEW_STABLE_TOKEN`
+    - `DO_SET_MEMBERSHIP_PRICE`, `NEW_MEMBERSHIP_PRICE`
+  - Option A (Foundry):
+  ```bash
+  forge script script/staking/ConfigureStaking.s.sol:ConfigureStaking \
+    --rpc-url sepolia --broadcast -vvv
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/staking/configure_staking.sh sepolia
+  ```
+
+- Upgrade Staking (UUPS):
+  - Set `STAKING_PROXY` in `script/staking/UpgradeStaking.s.sol`
+  - Option A (Foundry):
+  ```bash
+  forge script script/staking/UpgradeStaking.s.sol:UpgradeStaking \
+    --rpc-url sepolia --broadcast -vvv
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/staking/upgrade_staking.sh sepolia
+  ```
+
+The wrappers also support:
+- `--dry-run` to print commands without executing
+- `--force` to skip confirmation prompts
+
+## Environment variables and RPC endpoints
+
+- Foundry automatically loads `.env` when running scripts [[memory:8749822]]. Recommended keys:
+
+| Key | Required | Example | Notes |
+| --- | --- | --- | --- |
+| `PRIVATE_KEY` | Yes | `0xabc...` | Deployer EOA private key |
+| `ETH_RPC_URL` | Yes (if no alias) | `https://sepolia.infura.io/v3/<key>` | Used if no `--rpc-url <alias>` |
+| `ETHERSCAN_API_KEY` | Optional | `ABCDEFG...` | For verification, if enabled |
+
+Aliases in `foundry.toml`:
+```toml
+[rpc_endpoints]
+mainnet = "https://eth.llamarpc.com"
+sepolia = "${ETH_RPC_URL}"
+local   = "http://localhost:8545"
+```
+
+## Operations matrix (Foundry vs Wrapper)
+
+| Operation | Foundry | Wrapper |
+| --- | --- | --- |
+| Deploy token | `forge script script/token/DeployToken.s.sol:DeployToken --rpc-url sepolia --broadcast -vvv` | `bash scripts/token/deploy_token.sh sepolia` |
+| Deploy membership | `forge script script/membership/DeployMembership.s.sol:DeployMembership --rpc-url sepolia --broadcast -vvv` | `bash scripts/membership/deploy_membership.sh sepolia` |
+| Deploy staking | `forge script script/staking/DeployStaking.s.sol:DeployStaking --rpc-url sepolia --broadcast -vvv` | `bash scripts/staking/deploy_staking.sh sepolia` |
+| Configure staking | `forge script script/staking/ConfigureStaking.s.sol:ConfigureStaking --rpc-url sepolia --broadcast -vvv` | `bash scripts/staking/configure_staking.sh sepolia` |
+| Upgrade staking | `forge script script/staking/UpgradeStaking.s.sol:UpgradeStaking --rpc-url sepolia --broadcast -vvv` | `bash scripts/staking/upgrade_staking.sh sepolia` |
+
+## Roles and permissions (Staking)
+
+- `ADMIN_ROLE`: admin operations, upgrades.
+- `PAUSER_ROLE`: can pause.
+- `UNPAUSER_ROLE`: can unpause. Granted to admin at `initialize`.
+
+Grant example (with `cast`):
+```bash
+cast send <stakingProxy> "grantRole(bytes32,address)" $(cast keccak "PAUSER_ROLE") <addr> --rpc-url <alias> --private-key $PRIVATE_KEY
+```
+
+## Upgrade checklist (UUPS)
+
+- All tests passing and coverage reviewed.
+- Confirm proxy address and new implementation.
+- `onlyProxy` paths respected; `_authorizeUpgrade` enforces `ADMIN_ROLE`.
+- Run upgrade via script using `upgradeToAndCall` with correct data.
+- Consider a dry run: `bash scripts/staking/upgrade_staking.sh --dry-run sepolia`.
+
+## Tests cheatsheet
+
+- Run specific file:
+```bash
+forge test --match-path test/staking/Stake.t.sol -vvv
+```
+- Run specific test:
+```bash
+forge test -m testStake_Succeeds -vvv
+```
+- Coverage:
+```bash
+forge coverage
+```
+
+## Deployed addresses
+
+| Contract | Network | Address |
+| --- | --- | --- |
+| ArenaTwo | sepolia | - |
+| MembershipNFT | sepolia | - |
+| Staking (proxy) | sepolia | - |
