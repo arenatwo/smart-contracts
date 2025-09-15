@@ -3,6 +3,7 @@ pragma solidity ^0.8.22;
 
 import {StakingBaseTest, StableMock} from "./helpers/StakingBase.t.sol";
 import {IStaking} from "../../src/interfaces/IStaking.sol";
+import {StakingV2, IUUPSUpgradableCaller} from "./helpers/StakingBase.t.sol";
 
 contract StakingAdminTest is StakingBaseTest {
     // Mirror OZ AccessControl custom error for precise revert matching (account, role)
@@ -159,6 +160,30 @@ contract StakingAdminTest is StakingBaseTest {
         vm.expectEmit(true, false, false, true, address(stakingContract));
         emit IStaking.TournamentWindowUpdated(tid, start, end);
         stakingContract.setTournamentWindow(tid, start, end);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                               UUPS UPGRADE
+    //////////////////////////////////////////////////////////////*/
+
+    function testUpgrade_Reverts_WhenUnauthorized() public {
+        StakingV2 newImpl = new StakingV2();
+        bytes32 adminRole = stakingContract.ADMIN_ROLE();
+
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user1, adminRole));
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl), "");
+    }
+
+    function testUpgrade_Succeeds_AsAdmin() public {
+        StakingV2 newImpl = new StakingV2();
+
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl), "");
+
+        // verify new implementation method reachable via proxy
+        uint256 v = StakingV2(address(stakingContract)).version();
+        assertEq(v, 2);
     }
 }
 

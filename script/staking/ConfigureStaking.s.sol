@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {Script, console} from "forge-std/Script.sol";
+import {Script} from "forge-std/Script.sol";
+import {console2} from "forge-std/console2.sol";
 import {Staking} from "../../src/contracts/Staking.sol";
 
 /**
@@ -24,27 +25,27 @@ contract ConfigureStaking is Script {
         vm.startBroadcast(pk);
 
         Staking staking = Staking(STAKING_ADDRESS);
-        console.log("Configuring staking:", STAKING_ADDRESS);
+        console2.log("Configuring staking:", STAKING_ADDRESS);
 
         // Read current values
-        console.log("Current stable token:", staking.stableToken());
-        console.log("Current membership price:", staking.membershipPriceStable());
+        console2.log("Current stable token:", address(staking.stableToken()));
+        console2.log("Current membership price:", staking.membershipPriceStable());
 
         // Set stable token
         if (DO_SET_STABLE_TOKEN) {
-            console.log("Setting stable token to:", NEW_STABLE_TOKEN);
+            console2.log("Setting stable token to:", NEW_STABLE_TOKEN);
             staking.setStableToken(NEW_STABLE_TOKEN);
         }
 
         // Set membership price
         if (DO_SET_MEMBERSHIP_PRICE) {
-            console.log("Setting membership price to:", NEW_MEMBERSHIP_PRICE);
+            console2.log("Setting membership price to:", NEW_MEMBERSHIP_PRICE);
             staking.setMembershipPriceStable(NEW_MEMBERSHIP_PRICE);
         }
 
         vm.stopBroadcast();
-        console.log("Stable token (after):", staking.stableToken());
-        console.log("Membership price (after):", staking.membershipPriceStable());
+        console2.log("Stable token (after):", address(staking.stableToken()));
+        console2.log("Membership price (after):", staking.membershipPriceStable());
     }
 }
 

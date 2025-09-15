@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {Script, console} from "forge-std/Script.sol";
+import {Script} from "forge-std/Script.sol";
+import {console2} from "forge-std/console2.sol";
 import {Staking} from "../../src/contracts/Staking.sol";
 
 interface IUUPS {
@@ -19,16 +20,16 @@ contract UpgradeStaking is Script {
         uint256 pk = vm.envUint("PRIVATE_KEY");
         vm.startBroadcast(pk);
 
-        console.log("Deploying new Staking implementation...");
+        console2.log("Deploying new Staking implementation...");
         Staking newImpl = new Staking();
-        console.log("New implementation:", address(newImpl));
+        console2.log("New implementation:", address(newImpl));
 
-        console.log("Upgrading proxy:", STAKING_PROXY);
+        console2.log("Upgrading proxy:", STAKING_PROXY);
         IUUPS(STAKING_PROXY).upgradeToAndCall(address(newImpl), "");
 
         vm.stopBroadcast();
 
-        console.log("Upgrade done.");
+        console2.log("Upgrade done.");
     }
 }
 

@@ -6,6 +6,10 @@ import {IStaking} from "../../src/interfaces/IStaking.sol";
 
 contract StakingStakeTest is StakingBaseTest {
     
+    /*//////////////////////////////////////////////////////////////
+                           NEGATIVE TESTS
+    //////////////////////////////////////////////////////////////*/
+    
     // Stake reverts if tournament window is not scheduled
     function testStake_Reverts_TournamentNotScheduled() public {
         // Arrange
@@ -99,6 +103,10 @@ contract StakingStakeTest is StakingBaseTest {
         vm.expectRevert(abi.encodeWithSelector(IStaking.NoMembership.selector, user1, 1, 1));
         stakingContract.stake(1, 1, stakeAmount);
     }
+
+    // ----------------------------------------------------------------
+    // Positive tests
+    // ----------------------------------------------------------------
 
     // Stake succeeds when caller holds membership, contract not paused, and within window
     function testStake_Succeeds() public {

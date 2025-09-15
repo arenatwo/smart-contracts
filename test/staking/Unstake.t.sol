@@ -6,6 +6,10 @@ import {IStaking} from "../../src/interfaces/IStaking.sol";
 
 contract StakingUnstakeTest is StakingBaseTest {
     
+    /*//////////////////////////////////////////////////////////////
+                           NEGATIVE TESTS
+    //////////////////////////////////////////////////////////////*/
+    
     // Unstake reverts when user has no stake
     function testUnstake_Reverts_NoStake() public {
         // Arrange
@@ -42,6 +46,10 @@ contract StakingUnstakeTest is StakingBaseTest {
         vm.expectRevert(abi.encodeWithSelector(IStaking.InsufficientStaked.selector, user1, request, stakeAmount));
         stakingContract.unstake(1, 1, request);
     }
+
+    // ----------------------------------------------------------------
+    // Positive tests
+    // ----------------------------------------------------------------
 
     // Unstake all after tournament window closes
     function testUnstakeAll_Succeeds() public {

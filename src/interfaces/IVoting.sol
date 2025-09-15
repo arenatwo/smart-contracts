@@ -1,0 +1,182 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+/**
+ * @title IVoting
+ * @dev Interface for the Voting contract.
+ */
+interface IVoting {
+
+    /*//////////////////////////////////////////////////////////////
+                              CUSTOM ERRORS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Thrown when a provided address is the zero address
+     */
+    error AddressZero();
+
+    /**
+     * @dev Thrown when a poll is not open for voting
+     */
+    error PollNotOpen(uint256 tournamentId, uint256 matchId, uint256 pollId);
+
+    /**
+     * @dev Thrown when price per vote is not configured for the poll
+     */
+    error PricePerVoteNotSet(uint256 tournamentId, uint256 matchId, uint256 pollId);
+
+    /**
+     * @dev Thrown when the number of votes requested is zero
+     */
+    error InvalidVoteCount(uint256 votes);
+
+    /*//////////////////////////////////////////////////////////////
+                                  EVENTS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Emitted when the treasury address is updated
+     * @param treasury New treasury address
+     */
+    event TreasuryUpdated(address treasury);
+
+    /**
+     * @dev Emitted when price per vote is updated for a poll
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param pricePerVote New price per vote (denominated in ATWO smallest units)
+     */
+    event PricePerVoteUpdated(uint256 indexed tournamentId, uint256 indexed matchId, uint256 indexed pollId, uint256 pricePerVote);
+
+    /**
+     * @dev Emitted when a poll is opened for voting
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     */
+    event PollOpened(uint256 indexed tournamentId, uint256 indexed matchId, uint256 indexed pollId);
+
+    /**
+     * @dev Emitted when a poll is closed for voting
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     */
+    event PollClosed(uint256 indexed tournamentId, uint256 indexed matchId, uint256 indexed pollId);
+
+    /**
+     * @dev Emitted when a user casts votes
+     * @param voter The voter address
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param optionId Chosen option identifier
+     * @param votes Number of votes cast
+     * @param amountSpent Amount of ATWO spent (votes * pricePerVote)
+     */
+    event VoteCast(
+        address indexed voter,
+        uint256 indexed tournamentId,
+        uint256 indexed matchId,
+        uint256 pollId,
+        uint256 optionId,
+        uint256 votes,
+        uint256 amountSpent
+    );
+
+    /*//////////////////////////////////////////////////////////////
+                               INITIALIZE
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Initialize the contract
+     * @param _votingToken ERC20 token used to pay for votes
+     * @param admin Address granted administrative roles
+     * @notice Should be invoked once on the proxy to set initial configuration and roles
+     */
+    function initialize(address _votingToken, address admin) external;
+
+    /*//////////////////////////////////////////////////////////////
+                              EXTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Pause contract operations
+     * @notice Only callable by accounts with PAUSER_ROLE
+     */
+    function pause() external;
+
+    /**
+     * @dev Unpause contract operations
+     * @notice Only callable by accounts with UNPAUSER_ROLE
+     */
+    function unpause() external;
+
+    /**
+     * @dev Set the global treasury address that receives vote proceeds
+     * @param treasury Treasury address
+     */
+    function setTreasury(address treasury) external;
+
+    /**
+     * @dev Set price per vote for a specific poll
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param pricePerVote Price per vote (ATWO smallest units)
+     */
+    function setPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId, uint256 pricePerVote) external;
+
+    /**
+     * @dev Open a poll for voting
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     */
+    function openPoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external;
+
+    /**
+     * @dev Close a poll for voting
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     */
+    function closePoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external;
+
+    /**
+     * @dev Cast votes for a given poll option
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param optionId Chosen option identifier
+     * @param votes Number of votes to cast (> 0)
+     *
+     * @notice Transfers `votes * pricePerVote` ATWO from caller to treasury
+     * @notice Emits {VoteCast}
+     */
+    function vote(
+        uint256 tournamentId,
+        uint256 matchId,
+        uint256 pollId,
+        uint256 optionId,
+        uint256 votes
+    ) external;
+
+    /*//////////////////////////////////////////////////////////////
+                                  VIEWS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Returns if a poll is currently open
+     */
+    function isPollOpen(uint256 tournamentId, uint256 matchId, uint256 pollId) external view returns (bool);
+
+    /**
+     * @dev Returns configured price per vote for a poll (0 if unset)
+     */
+    function getPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId) external view returns (uint256);
+}
+
+

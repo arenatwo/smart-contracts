@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {Script, console} from "forge-std/Script.sol";
+import {Script} from "forge-std/Script.sol";
+import {console2} from "forge-std/console2.sol";
 import {Staking} from "../../src/contracts/Staking.sol";
 
 /**
@@ -17,8 +18,8 @@ contract DeployStaking is Script {
         uint256 pk = vm.envUint("PRIVATE_KEY");
         address deployer = vm.addr(pk);
 
-        console.log("Deploying Staking...");
-        console.log("Deployer:", deployer);
+        console2.log("Deploying Staking...");
+        console2.log("Deployer:", deployer);
 
         vm.startBroadcast(pk);
 
@@ -27,7 +28,7 @@ contract DeployStaking is Script {
 
         vm.stopBroadcast();
 
-        console.log("Staking:", address(staking));
+        console2.log("Staking:", address(staking));
     }
 }
 

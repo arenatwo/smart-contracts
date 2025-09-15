@@ -135,6 +135,19 @@ interface IStaking {
     event Unstaked(address indexed user, uint256 franchiseId, uint256 tournamentId, uint256 amount);
 
     /*//////////////////////////////////////////////////////////////
+                               INITIALIZE
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Initialize the contract
+     * @param _stakingToken ERC20 token used for staking operations
+     * @param _stableToken ERC20 token used for membership payments
+     * @param admin Address to be granted administrative roles
+     * @notice Should be invoked once on the proxy to set initial configuration and roles
+     */
+    function initialize(address _stakingToken, address _stableToken, address admin) external;
+
+    /*//////////////////////////////////////////////////////////////
                            EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 

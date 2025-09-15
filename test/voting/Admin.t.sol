@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {VotingBaseTest} from "./helpers/VotingBase.t.sol";
+import {Voting} from "../../src/contracts/Voting.sol";
+import {IVoting} from "../../src/interfaces/IVoting.sol";
+
+error AccessControlUnauthorizedAccount(address account, bytes32 role);
+
+interface IUUPSUpgradableCaller {
+    function upgradeToAndCall(address newImplementation, bytes calldata data) external payable;
+}
+
+contract VotingV2 is Voting {
+    function version() external pure returns (uint256) { return 2; }
+}
+
+contract VotingAdminTest is VotingBaseTest {
+    
+    /*//////////////////////////////////////////////////////////////
+                           ROLE RESTRICTIONS
+    //////////////////////////////////////////////////////////////*/
+    
+    function testPauseUnpause_RoleRestrictions() public {
+        // Only PAUSER_ROLE can pause
+        bytes32 pauser = Voting(address(voting)).PAUSER_ROLE();
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, pauser));
+        voting.pause();
+
+        vm.prank(admin);
+        voting.pause();
+        assertTrue(voting.paused());
+
+        // Only UNPAUSER_ROLE can unpause
+        bytes32 unpauser = Voting(address(voting)).UNPAUSER_ROLE();
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, unpauser));
+        voting.unpause();
+
+        vm.prank(admin);
+        voting.unpause();
+        assertFalse(voting.paused());
+    }
+    
+    /*//////////////////////////////////////////////////////////////
+                           ADMIN CONFIGURATION
+    //////////////////////////////////////////////////////////////*/
+    function testSetTreasury_Reverts_ZeroAddress() public {
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(IVoting.AddressZero.selector));
+        voting.setTreasury(address(0));
+    }
+
+    function testSetTreasury_EmitsEvent() public {
+        address newTreasury = makeAddr("newTreasury");
+        vm.prank(admin);
+        vm.expectEmit();
+        emit IVoting.TreasuryUpdated(newTreasury);
+        voting.setTreasury(newTreasury);
+    }
+
+    function testSetPricePerVote_EmitsEvent() public {
+        vm.prank(admin);
+        vm.expectEmit();
+        emit IVoting.PricePerVoteUpdated(1, 1, 1, 2 ether);
+        voting.setPricePerVote(1, 1, 1, 2 ether);
+    }
+
+    function testOpenClosePoll_Emits() public {
+        vm.prank(admin);
+        vm.expectEmit();
+        emit IVoting.PollOpened(2, 3, 4);
+        voting.openPoll(2, 3, 4);
+
+        vm.prank(admin);
+        vm.expectEmit();
+        emit IVoting.PollClosed(2, 3, 4);
+        voting.closePoll(2, 3, 4);
+    }
+    
+    /*//////////////////////////////////////////////////////////////
+                               UUPS UPGRADE
+    //////////////////////////////////////////////////////////////*/
+    function testUpgrade_Reverts_WhenUnauthorized() public {
+        VotingV2 newImpl = new VotingV2();
+        bytes32 adminRole = Voting(address(voting)).ADMIN_ROLE();
+
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, adminRole));
+        IUUPSUpgradableCaller(address(voting)).upgradeToAndCall(address(newImpl), "");
+    }
+
+    function testUpgrade_Succeeds_AsAdmin() public {
+        VotingV2 newImpl = new VotingV2();
+
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(voting)).upgradeToAndCall(address(newImpl), "");
+
+        // call through proxy using the new implementation
+        uint256 v = VotingV2(address(voting)).version();
+        assertEq(v, 2);
+    }
+}

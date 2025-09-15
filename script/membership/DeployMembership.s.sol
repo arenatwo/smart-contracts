@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {Script, console} from "forge-std/Script.sol";
+import {Script} from "forge-std/Script.sol";
+import {console2} from "forge-std/console2.sol";
 import {MembershipNFT} from "../../src/contracts/MembershipNFT.sol";
 
 /**
@@ -19,8 +20,8 @@ contract DeployMembership is Script {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address deployer = vm.addr(deployerPrivateKey);
 
-        console.log("Deploying MembershipNFT...");
-        console.log("Deployer:", deployer);
+        console2.log("Deploying MembershipNFT...");
+        console2.log("Deployer:", deployer);
 
         vm.startBroadcast(deployerPrivateKey);
         MembershipNFT nft = new MembershipNFT(NAME, SYMBOL);
@@ -31,8 +32,8 @@ contract DeployMembership is Script {
 
         vm.stopBroadcast();
 
-        console.log("MembershipNFT deployed at:", address(nft));
-        console.log("BaseURI:", BASE_URI);
+        console2.log("MembershipNFT deployed at:", address(nft));
+        console2.log("BaseURI:", BASE_URI);
     }
 }
 

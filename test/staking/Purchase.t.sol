@@ -8,6 +8,10 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
 
 contract StakingPurchaseTest is StakingBaseTest {
     
+    /*//////////////////////////////////////////////////////////////
+                           NEGATIVE TESTS
+    //////////////////////////////////////////////////////////////*/
+    
     // Purchase reverts if membership NFT not configured
     function testPurchase_Reverts_MissingPrereqs() public {
         // Act + Assert
@@ -84,6 +88,10 @@ contract StakingPurchaseTest is StakingBaseTest {
         vm.expectRevert(abi.encodeWithSelector(IStaking.TreasuryNotSet.selector, fId));
         stakingContract.purchaseMembership(fId, tId);
     }
+
+    // ----------------------------------------------------------------
+    // Positive tests
+    // ----------------------------------------------------------------
 
     // Purchase membership transfers stable token to treasury and mints NFT
     function testPurchase_Succeeds_TransfersAndMints() public {

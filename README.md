@@ -1,6 +1,6 @@
 # Arena Two Smart Contracts
 
-Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Membership NFT, and Staking (UUPS upgradeable).
+Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Membership NFT, Staking (UUPS upgradeable), and Voting (UUPS upgradeable).
 
 ## Requirements
 - Foundry (forge, cast, anvil). Install: https://book.getfoundry.sh/getting-started/installation
@@ -11,9 +11,10 @@ Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Me
   - `ArenaTwo.sol`: ERC20 token with burn capability
   - `MembershipNFT.sol`: ERC721 membership token
   - `Staking.sol`: staking contract (UUPS); requires NFT and a tournament time window
+  - `Voting.sol`: voting contract (UUPS); ATWO per-vote pricing, event-only tally
 - `src/interfaces/`: shared interfaces, custom errors, and events
-- `test/`: tests grouped by contract (`staking/`, `token/`, `membership/`)
-- `script/`: per-contract Forge scripts in Solidity (`token/`, `membership/`, `staking/`)
+- `test/`: tests grouped by contract (`staking/`, `token/`, `membership/`, `voting/`)
+- `script/`: per-contract Forge scripts in Solidity (`token/`, `membership/`, `staking/`, `voting/`)
 
 ## Quickstart
 1) Clone and install Foundry
@@ -143,6 +144,46 @@ Notes:
   bash scripts/staking/upgrade_staking.sh sepolia
   ```
 
+### Voting (UUPS)
+- Deploy Voting (implementation + proxy via ERC1967):
+  - Option A (Foundry):
+  ```bash
+  forge script script/voting/DeployVoting.s.sol:DeployVoting \
+    --rpc-url sepolia --broadcast -vvv
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/voting/deploy_voting.sh sepolia
+  ```
+
+- Configure Voting (treasury / price per vote / open-close polls):
+  - Edit constants in `script/voting/ConfigureVoting.s.sol`:
+    - `VOTING_ADDRESS`
+    - `DO_SET_TREASURY`, `NEW_TREASURY`
+    - `DO_SET_PRICE`, `TOURNAMENT_ID`, `MATCH_ID`, `POLL_ID`, `NEW_PRICE_PER_VOTE`
+    - `DO_OPEN_POLL`, `DO_CLOSE_POLL`
+  - Option A (Foundry):
+  ```bash
+  forge script script/voting/ConfigureVoting.s.sol:ConfigureVoting \
+    --rpc-url sepolia --broadcast -vvv
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/voting/configure_voting.sh sepolia
+  ```
+
+- Upgrade Voting (UUPS):
+  - Set `VOTING_PROXY` in `script/voting/UpgradeVoting.s.sol`
+  - Option A (Foundry):
+  ```bash
+  forge script script/voting/UpgradeVoting.s.sol:UpgradeVoting \
+    --rpc-url sepolia --broadcast -vvv
+  ```
+  - Option B (wrapper):
+  ```bash
+  bash scripts/voting/upgrade_voting.sh sepolia
+  ```
+
 The wrappers also support:
 - `--dry-run` to print commands without executing
 - `--force` to skip confirmation prompts
@@ -174,6 +215,9 @@ local   = "http://localhost:8545"
 | Deploy staking | `forge script script/staking/DeployStaking.s.sol:DeployStaking --rpc-url sepolia --broadcast -vvv` | `bash scripts/staking/deploy_staking.sh sepolia` |
 | Configure staking | `forge script script/staking/ConfigureStaking.s.sol:ConfigureStaking --rpc-url sepolia --broadcast -vvv` | `bash scripts/staking/configure_staking.sh sepolia` |
 | Upgrade staking | `forge script script/staking/UpgradeStaking.s.sol:UpgradeStaking --rpc-url sepolia --broadcast -vvv` | `bash scripts/staking/upgrade_staking.sh sepolia` |
+| Deploy voting | `forge script script/voting/DeployVoting.s.sol:DeployVoting --rpc-url sepolia --broadcast -vvv` | `bash scripts/voting/deploy_voting.sh sepolia` |
+| Configure voting | `forge script script/voting/ConfigureVoting.s.sol:ConfigureVoting --rpc-url sepolia --broadcast -vvv` | `bash scripts/voting/configure_voting.sh sepolia` |
+| Upgrade voting | `forge script script/voting/UpgradeVoting.s.sol:UpgradeVoting --rpc-url sepolia --broadcast -vvv` | `bash scripts/voting/upgrade_voting.sh sepolia` |
 
 ## Roles and permissions (Staking)
 
@@ -184,6 +228,18 @@ local   = "http://localhost:8545"
 Grant example (with `cast`):
 ```bash
 cast send <stakingProxy> "grantRole(bytes32,address)" $(cast keccak "PAUSER_ROLE") <addr> --rpc-url <alias> --private-key $PRIVATE_KEY
+```
+
+## Roles and permissions (Voting)
+
+- `ADMIN_ROLE`: admin operations, upgrades.
+- `PAUSER_ROLE`: can pause.
+- `UNPAUSER_ROLE`: can unpause.
+- `PRICER_ROLE`: can set `pricePerVote` and open/close polls.
+
+Grant example (with `cast`):
+```bash
+cast send <votingProxyOrAddress> "grantRole(bytes32,address)" $(cast keccak "PRICER_ROLE") <addr> --rpc-url <alias> --private-key $PRIVATE_KEY
 ```
 
 ## Upgrade checklist (UUPS)
@@ -216,3 +272,4 @@ forge coverage
 | ArenaTwo | sepolia | - |
 | MembershipNFT | sepolia | - |
 | Staking (proxy) | sepolia | - |
+| Voting (proxy or impl) | sepolia | - |
