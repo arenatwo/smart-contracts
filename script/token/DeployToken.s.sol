@@ -11,7 +11,7 @@ import {ArenaTwo} from "../../src/contracts/ArenaTwo.sol";
  */
 contract DeployToken is Script {
     function run() external {
-        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
         address deployer = vm.addr(deployerPrivateKey);
 
         console2.log("Deploying ArenaTwo token...");

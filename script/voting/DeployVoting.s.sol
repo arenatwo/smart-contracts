@@ -11,10 +11,10 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  * @notice Deploys Voting implementation and a UUPS proxy initialized with it
  */
 contract DeployVoting is Script {
-    address public constant ATWO_TOKEN = 0x0000000000000000000000000000000000000002; // TODO set
+    address public constant ATWO_TOKEN = 0xc96F9FdBA20b9689C90A46bdc1161d75f9D4fe6A; 
 
     function run() external {
-        uint256 pk = vm.envUint("PRIVATE_KEY");
+        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
         address deployer = vm.addr(pk);
 
         console2.log("Deploying Voting...");

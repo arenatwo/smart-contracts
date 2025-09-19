@@ -14,10 +14,10 @@ interface IUUPS {
  * @notice Deploys a new Staking implementation and upgrades a UUPS proxy to it
  */
 contract UpgradeStaking is Script {
-    address public constant STAKING_PROXY = 0x0000000000000000000000000000000000000000; // TODO set per network
+    address public constant STAKING_PROXY = 0x46caf401f69249F81f50fe3121Ce3b9dc4213ebE; 
 
     function run() external {
-        uint256 pk = vm.envUint("PRIVATE_KEY");
+        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
         vm.startBroadcast(pk);
 
         console2.log("Deploying new Staking implementation...");

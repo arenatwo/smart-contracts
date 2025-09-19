@@ -31,6 +31,11 @@ interface IVoting {
      */
     error InvalidVoteCount(uint256 votes);
 
+    /**
+     * @dev Thrown when a poll option is not enabled
+     */
+    error OptionNotEnabled(uint256 tournamentId, uint256 matchId, uint256 pollId, uint256 optionId);
+
     /*//////////////////////////////////////////////////////////////
                                   EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -86,6 +91,22 @@ interface IVoting {
         uint256 amountSpent
     );
 
+    /**
+     * @dev Emitted when a poll option enablement is updated
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param optionId Option identifier
+     * @param enabled Whether the option is enabled
+     */
+    event PollOptionUpdated(
+        uint256 indexed tournamentId,
+        uint256 indexed matchId,
+        uint256 indexed pollId,
+        uint256 optionId,
+        bool enabled
+    );
+
     /*//////////////////////////////////////////////////////////////
                                INITIALIZE
     //////////////////////////////////////////////////////////////*/
@@ -121,15 +142,6 @@ interface IVoting {
     function setTreasury(address treasury) external;
 
     /**
-     * @dev Set price per vote for a specific poll
-     * @param tournamentId Tournament identifier
-     * @param matchId Match identifier
-     * @param pollId Poll identifier
-     * @param pricePerVote Price per vote (ATWO smallest units)
-     */
-    function setPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId, uint256 pricePerVote) external;
-
-    /**
      * @dev Open a poll for voting
      * @param tournamentId Tournament identifier
      * @param matchId Match identifier
@@ -144,6 +156,47 @@ interface IVoting {
      * @param pollId Poll identifier
      */
     function closePoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external;
+
+    /**
+     * @dev Enable or disable a specific option within a poll
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param optionId Option identifier
+     * @param enabled New enablement state
+     */
+    function setPollOption(
+        uint256 tournamentId,
+        uint256 matchId,
+        uint256 pollId,
+        uint256 optionId,
+        bool enabled
+    ) external;
+
+    /**
+     * @dev Enable or disable multiple options within a poll
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param optionIds Array of option identifiers
+     * @param enabled New enablement state for all provided options
+     */
+    function setPollOptions(
+        uint256 tournamentId,
+        uint256 matchId,
+        uint256 pollId,
+        uint256[] calldata optionIds,
+        bool enabled
+    ) external;
+
+    /**
+     * @dev Set price per vote for a specific poll
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param pricePerVote Price per vote (ATWO smallest units)
+     */
+    function setPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId, uint256 pricePerVote) external;
 
     /**
      * @dev Cast votes for a given poll option
@@ -177,6 +230,16 @@ interface IVoting {
      * @dev Returns configured price per vote for a poll (0 if unset)
      */
     function getPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId) external view returns (uint256);
+
+    /**
+     * @dev Returns whether a given option is enabled in a poll
+     */
+    function isOptionEnabled(
+        uint256 tournamentId,
+        uint256 matchId,
+        uint256 pollId,
+        uint256 optionId
+    ) external view returns (bool);
 }
 
 

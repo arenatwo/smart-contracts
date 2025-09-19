@@ -10,14 +10,14 @@ import {MembershipNFT} from "../../src/contracts/MembershipNFT.sol";
  * @notice Deploys the Membership NFT contract
  */
 contract DeployMembership is Script {
-    address public constant STAKING_ADDRESS = 0x0000000000000000000000000000000000000000; // TODO set
+    address public constant STAKING_ADDRESS = 0x46caf401f69249F81f50fe3121Ce3b9dc4213ebE;
     
-    string public constant NAME = "ArenaTwo Membership";
-    string public constant SYMBOL = "ATWO-MEM";
+    string public constant NAME = "Franquise 1 - Tournament 1 - Membership";
+    string public constant SYMBOL = "FRANQUISE1-TOURNAMENT1-MEM";
     string public constant BASE_URI = "ipfs://Qm.../"; // TODO update
 
     function run() external {
-        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
         address deployer = vm.addr(deployerPrivateKey);
 
         console2.log("Deploying MembershipNFT...");

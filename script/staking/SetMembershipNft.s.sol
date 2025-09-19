@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {Script} from "forge-std/Script.sol";
+import {console2} from "forge-std/console2.sol";
+import {Staking} from "../../src/contracts/Staking.sol";
+
+/**
+ * @title SetMembershipNft
+ * @notice Sets the membership NFT contract for a franchise+tournament pair
+ */
+contract SetMembershipNft is Script {
+    uint256 constant FRANCHISE_ID = 0;
+    uint256 constant TOURNAMENT_ID = 1;
+    address constant MEMBERSHIP_NFT = address(0);
+
+    function run(address stakingAddr) external {
+        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        vm.startBroadcast(pk);
+
+        console2.log("Setting membership NFT");
+        console2.log("franchiseId"); console2.logUint(FRANCHISE_ID);
+        console2.log("tournamentId"); console2.logUint(TOURNAMENT_ID);
+        console2.log("nft"); console2.logAddress(MEMBERSHIP_NFT);
+        console2.log("staking"); console2.logAddress(stakingAddr);
+        Staking(stakingAddr).setMembershipNft(FRANCHISE_ID, TOURNAMENT_ID, MEMBERSHIP_NFT);
+
+        vm.stopBroadcast();
+    }
+}
+
+

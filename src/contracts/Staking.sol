@@ -106,7 +106,6 @@ contract Staking is
         stakingToken = IERC20(_stakingToken);
         stableToken = IERC20(_stableToken);
         
-        // Grant admin role to the specified admin
         _grantRole(ADMIN_ROLE, admin);
         _grantRole(PAUSER_ROLE, admin);
         _grantRole(UNPAUSER_ROLE, admin);

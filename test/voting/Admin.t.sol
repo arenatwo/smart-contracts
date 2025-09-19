@@ -78,6 +78,19 @@ contract VotingAdminTest is VotingBaseTest {
         emit IVoting.PollClosed(2, 3, 4);
         voting.closePoll(2, 3, 4);
     }
+
+    function testSetPollOptions_BatchEnable() public {
+        vm.startPrank(admin);
+        voting.openPoll(10, 11, 12);
+        uint256[] memory options = new uint256[](3);
+        options[0] = 1; options[1] = 2; options[2] = 3;
+        voting.setPollOptions(10, 11, 12, options, true);
+        vm.stopPrank();
+
+        assertTrue(voting.isOptionEnabled(10, 11, 12, 1));
+        assertTrue(voting.isOptionEnabled(10, 11, 12, 2));
+        assertTrue(voting.isOptionEnabled(10, 11, 12, 3));
+    }
     
     /*//////////////////////////////////////////////////////////////
                                UUPS UPGRADE

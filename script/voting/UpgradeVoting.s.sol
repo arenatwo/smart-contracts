@@ -14,10 +14,10 @@ interface IUUPS {
  * @notice Deploy a new Voting implementation and upgrade an existing UUPS proxy to it
  */
 contract UpgradeVoting is Script {
-    address public constant VOTING_PROXY = 0x0000000000000000000000000000000000000000; // TODO set per network
+    address public constant VOTING_PROXY = 0x3BA4ad201DB2a3bE6B0F0a0F05ae1608E7B6D733;
 
     function run() external {
-        uint256 pk = vm.envUint("PRIVATE_KEY");
+        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
         vm.startBroadcast(pk);
 
         console2.log("Deploying new Voting implementation...");

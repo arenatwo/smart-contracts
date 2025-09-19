@@ -10,8 +10,9 @@ contract VotingVoteTest is VotingBaseTest {
     /*//////////////////////////////////////////////////////////////
                            NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
+
     function testVote_Reverts_PollNotOpen() public {
-        // close poll
+        // Close poll in base setup
         vm.prank(admin);
         voting.closePoll(TOURNAMENT_ID, MATCH_ID, POLL_ID);
 
@@ -21,10 +22,11 @@ contract VotingVoteTest is VotingBaseTest {
     }
 
     function testVote_Reverts_PriceNotSet() public {
-        // open a new poll without price
+        // Open a new poll without price in base setup
         uint256 t = 9; uint256 m = 9; uint256 p = 9;
         vm.prank(admin);
         voting.openPoll(t, m, p);
+        // Do not enable any option
 
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(IVoting.PricePerVoteNotSet.selector, t, m, p));
@@ -37,30 +39,41 @@ contract VotingVoteTest is VotingBaseTest {
         voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 0);
     }
 
-    // ----------------------------------------------------------------
-    // Positive tests
-    // ----------------------------------------------------------------
+    /*//////////////////////////////////////////////////////////////
+                           POSITIVE TESTS
+    //////////////////////////////////////////////////////////////*/
 
     function testVote_Succeeds_TransfersAndEmits() public {
         uint256 userBalBefore = ArenaTwo(address(atwo)).balanceOf(user);
         uint256 treasuryBalBefore = ArenaTwo(address(atwo)).balanceOf(treasury);
 
-        // verify views before
+        // Verify views before
         assertTrue(voting.isPollOpen(TOURNAMENT_ID, MATCH_ID, POLL_ID));
         assertEq(voting.getPricePerVote(TOURNAMENT_ID, MATCH_ID, POLL_ID), 1 ether);
 
         vm.startPrank(user);
         ArenaTwo(address(atwo)).approve(address(voting), type(uint256).max);
         vm.expectEmit();
-        emit IVoting.VoteCast(user, TOURNAMENT_ID, MATCH_ID, POLL_ID, 2, 3, 3 ether);
-        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 2, 3);
+        emit IVoting.VoteCast(user, TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 3, 3 ether);
+        // Option 1 is enabled in base setup
+        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 3);
         vm.stopPrank();
 
         assertEq(ArenaTwo(address(atwo)).balanceOf(user), userBalBefore - 3 ether);
         assertEq(ArenaTwo(address(atwo)).balanceOf(treasury), treasuryBalBefore + 3 ether);
 
-        // verify views after (unchanged for these values)
+        // Verify views after (unchanged for these values)
         assertTrue(voting.isPollOpen(TOURNAMENT_ID, MATCH_ID, POLL_ID));
         assertEq(voting.getPricePerVote(TOURNAMENT_ID, MATCH_ID, POLL_ID), 1 ether);
+    }
+
+    function testVote_Reverts_OptionDisabled() public {
+        // Disable option 1
+        vm.prank(admin);
+        voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, false);
+
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(IVoting.OptionNotEnabled.selector, TOURNAMENT_ID, MATCH_ID, POLL_ID, 1));
+        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 1);
     }
 }

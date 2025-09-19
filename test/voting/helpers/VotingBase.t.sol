@@ -43,5 +43,9 @@ contract VotingBaseTest is Test {
 
         vm.prank(admin);
         voting.openPoll(TOURNAMENT_ID, MATCH_ID, POLL_ID);
+
+        // enable default option 1 for base poll
+        vm.prank(admin);
+        voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, true);
     }
 }
