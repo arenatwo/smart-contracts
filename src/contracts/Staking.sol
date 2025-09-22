@@ -69,16 +69,16 @@ contract Staking is
     uint256 public membershipPriceStable;
 
     /// @dev Per-franchise treasury that receives membership fees
-    mapping(uint256 => address) public franchiseTreasury;
+    mapping(bytes32 => address) public franchiseTreasury;
 
     /// @dev Membership NFT contract per franchise+tournament
-    mapping(uint256 => mapping(uint256 => address)) public membershipNft;
+    mapping(bytes32 => mapping(bytes32 => address)) public membershipNft;
     
     // User balances per franchise+tournament.
-    mapping(address => mapping(uint256 => mapping(uint256 => uint256))) public userStakeBalance;
+    mapping(address => mapping(bytes32 => mapping(bytes32 => uint256))) public userStakeBalance;
 
     /// @notice Tournament window storage by tournamentId
-    mapping(uint256 => TournamentWindow) public tournamentWindowById;
+    mapping(bytes32 => TournamentWindow) public tournamentWindowById;
 
     /*//////////////////////////////////////////////////////////////
                             CONSTRUCTOR
@@ -137,7 +137,7 @@ contract Staking is
         emit MembershipPriceStableUpdated(priceStable);
     }
 
-    function setFranchiseTreasury(uint256 franchiseId, address treasury) external onlyRole(ADMIN_ROLE) {
+    function setFranchiseTreasury(bytes32 franchiseId, address treasury) public onlyRole(ADMIN_ROLE) {
         if (treasury == address(0)) revert AddressZero();
 
         franchiseTreasury[franchiseId] = treasury;
@@ -145,7 +145,7 @@ contract Staking is
         emit FranchiseTreasuryUpdated(franchiseId, treasury);
     }
 
-    function setMembershipNft(uint256 franchiseId, uint256 tournamentId, address nft) external onlyRole(ADMIN_ROLE) {
+    function setMembershipNft(bytes32 franchiseId, bytes32 tournamentId, address nft) public onlyRole(ADMIN_ROLE) {
         if (nft == address(0)) revert AddressZero();
 
         membershipNft[franchiseId][tournamentId] = nft;
@@ -153,7 +153,7 @@ contract Staking is
         emit MembershipNftUpdated(franchiseId, tournamentId, nft);
     }
 
-    function setTournamentWindow(uint256 tournamentId, uint64 startTime, uint64 endTime) external onlyRole(ADMIN_ROLE) {
+    function setTournamentWindow(bytes32 tournamentId, uint64 startTime, uint64 endTime) public onlyRole(ADMIN_ROLE) {
         if (startTime == 0 || endTime == 0 || startTime >= endTime) 
             revert InvalidTournamentWindow(tournamentId, startTime, endTime);
 
@@ -166,7 +166,7 @@ contract Staking is
                            VIEW FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
-    function getUserStaked(address user, uint256 franchiseId, uint256 tournamentId) external view returns (uint256) {
+    function getUserStaked(address user, bytes32 franchiseId, bytes32 tournamentId) public view returns (uint256) {
         return userStakeBalance[user][franchiseId][tournamentId];
     }
 
@@ -174,7 +174,7 @@ contract Staking is
                           EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
     
-    function stake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external whenNotPaused nonReentrant {
+    function stake(bytes32 franchiseId, bytes32 tournamentId, uint256 amount) public whenNotPaused nonReentrant {
         address user = msg.sender;
 
         // Ensure the tournament is scheduled and currently active
@@ -201,15 +201,15 @@ contract Staking is
         emit Staked(user, franchiseId, tournamentId, amount);
     }
 
-    function unstake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external whenNotPaused nonReentrant {
+    function unstake(bytes32 franchiseId, bytes32 tournamentId, uint256 amount) public whenNotPaused nonReentrant {
         _unstake(franchiseId, tournamentId, amount);
     }
 
-    function unstakeAll(uint256 franchiseId, uint256 tournamentId) external whenNotPaused nonReentrant {
+    function unstakeAll(bytes32 franchiseId, bytes32 tournamentId) public whenNotPaused nonReentrant {
         _unstake(franchiseId, tournamentId, 0);
     }
 
-    function purchaseMembership(uint256 franchiseId, uint256 tournamentId) external whenNotPaused nonReentrant {
+    function purchaseMembership(bytes32 franchiseId, bytes32 tournamentId) public whenNotPaused nonReentrant {
         address user = msg.sender;
 
         // Ensure membership NFT contract is configured for (franchiseId, tournamentId)
@@ -247,7 +247,7 @@ contract Staking is
      * @param tournamentId Tournament identifier
      * @param amount The amount of tokens to unstake (0 for all)
      */
-    function _unstake(uint256 franchiseId, uint256 tournamentId, uint256 amount) internal {
+    function _unstake(bytes32 franchiseId, bytes32 tournamentId, uint256 amount) internal {
         address user = msg.sender;
 
         // Unstaking is only allowed when the tournament is not in progress
@@ -274,6 +274,39 @@ contract Staking is
 
         // Emit unstake event
         emit Unstaked(user, franchiseId, tournamentId, unstakeAmount);
+    }
+
+    // ------- Backward-compatible overloads (uint256 -> bytes32) -------
+    function setFranchiseTreasury(uint256 franchiseId, address treasury) external onlyRole(ADMIN_ROLE) {
+        setFranchiseTreasury(bytes32(franchiseId), treasury);
+    }
+
+    function setMembershipNft(uint256 franchiseId, uint256 tournamentId, address nft) external onlyRole(ADMIN_ROLE) {
+        setMembershipNft(bytes32(franchiseId), bytes32(tournamentId), nft);
+    }
+
+    function setTournamentWindow(uint256 tournamentId, uint64 startTime, uint64 endTime) external onlyRole(ADMIN_ROLE) {
+        setTournamentWindow(bytes32(tournamentId), startTime, endTime);
+    }
+
+    function getUserStaked(address user, uint256 franchiseId, uint256 tournamentId) external view returns (uint256) {
+        return userStakeBalance[user][bytes32(franchiseId)][bytes32(tournamentId)];
+    }
+
+    function stake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external {
+        stake(bytes32(franchiseId), bytes32(tournamentId), amount);
+    }
+
+    function unstake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external {
+        unstake(bytes32(franchiseId), bytes32(tournamentId), amount);
+    }
+
+    function unstakeAll(uint256 franchiseId, uint256 tournamentId) external {
+        unstakeAll(bytes32(franchiseId), bytes32(tournamentId));
+    }
+
+    function purchaseMembership(uint256 franchiseId, uint256 tournamentId) external {
+        purchaseMembership(bytes32(franchiseId), bytes32(tournamentId));
     }
 
     /*//////////////////////////////////////////////////////////////

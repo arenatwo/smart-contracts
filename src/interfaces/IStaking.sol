@@ -19,17 +19,17 @@ interface IStaking {
     /**
      * @dev Thrown when provided tournament window is invalid (start >= end)
      */
-    error InvalidTournamentWindow(uint256 tournamentId, uint64 startTime, uint64 endTime);
+    error InvalidTournamentWindow(bytes32 tournamentId, uint64 startTime, uint64 endTime);
 
     /**
      * @dev Thrown when membership NFT is not configured for the (franchiseId, tournamentId)
      */
-    error MembershipNftNotSet(uint256 franchiseId, uint256 tournamentId);
+    error MembershipNftNotSet(bytes32 franchiseId, bytes32 tournamentId);
 
     /**
      * @dev Thrown when the caller already has an active membership
      */
-    error AlreadyMember(address user, uint256 franchiseId, uint256 tournamentId);
+    error AlreadyMember(address user, bytes32 franchiseId, bytes32 tournamentId);
 
     /**
      * @dev Thrown when the stable token address is not set
@@ -44,32 +44,32 @@ interface IStaking {
     /**
      * @dev Thrown when a franchise treasury is not configured
      */
-    error TreasuryNotSet(uint256 franchiseId);
+    error TreasuryNotSet(bytes32 franchiseId);
 
     /**
      * @dev Thrown when a tournament window is not scheduled
      */
-    error TournamentNotScheduled(uint256 tournamentId);
+    error TournamentNotScheduled(bytes32 tournamentId);
 
     /**
      * @dev Thrown when staking is attempted outside the tournament window
      */
-    error TournamentNotActive(uint256 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
+    error TournamentNotActive(bytes32 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
 
     /**
      * @dev Thrown when the caller doesn't hold a required membership NFT
      */
-    error NoMembership(address user, uint256 franchiseId, uint256 tournamentId);
+    error NoMembership(address user, bytes32 franchiseId, bytes32 tournamentId);
 
     /**
      * @dev Thrown when unstaking is attempted while the tournament is in progress
      */
-    error TournamentInProgress(uint256 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
+    error TournamentInProgress(bytes32 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
 
     /**
      * @dev Thrown when the caller has no stake to withdraw
      */
-    error NoStake(address user, uint256 franchiseId, uint256 tournamentId);
+    error NoStake(address user, bytes32 franchiseId, bytes32 tournamentId);
 
     /**
      * @dev Thrown when the requested unstake amount exceeds staked balance
@@ -98,7 +98,7 @@ interface IStaking {
      * @param franchiseId Franchise identifier
      * @param treasury New treasury address
      */
-    event FranchiseTreasuryUpdated(uint256 indexed franchiseId, address treasury);
+    event FranchiseTreasuryUpdated(bytes32 indexed franchiseId, address treasury);
 
     /**
      * @dev Emitted when a membership NFT is set/updated for a franchise+tournament
@@ -106,7 +106,7 @@ interface IStaking {
      * @param tournamentId Tournament identifier
      * @param nft Membership NFT contract address
      */
-    event MembershipNftUpdated(uint256 indexed franchiseId, uint256 indexed tournamentId, address nft);
+    event MembershipNftUpdated(bytes32 indexed franchiseId, bytes32 indexed tournamentId, address nft);
 
     /**
      * @dev Emitted when a tournament window is updated
@@ -114,7 +114,7 @@ interface IStaking {
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
      */
-    event TournamentWindowUpdated(uint256 indexed tournamentId, uint64 startTime, uint64 endTime);
+    event TournamentWindowUpdated(bytes32 indexed tournamentId, uint64 startTime, uint64 endTime);
 
     /**
      * @dev Emitted when a user stakes ATWO
@@ -123,7 +123,7 @@ interface IStaking {
      * @param tournamentId Tournament identifier
      * @param amount Net amount staked (after fee)
      */
-    event Staked(address indexed user, uint256 franchiseId, uint256 tournamentId, uint256 amount);
+    event Staked(address indexed user, bytes32 franchiseId, bytes32 tournamentId, uint256 amount);
 
     /**
      * @dev Emitted when a user unstakes ATWO
@@ -132,7 +132,7 @@ interface IStaking {
      * @param tournamentId Tournament identifier
      * @param amount Amount unstaked
      */
-    event Unstaked(address indexed user, uint256 franchiseId, uint256 tournamentId, uint256 amount);
+    event Unstaked(address indexed user, bytes32 franchiseId, bytes32 tournamentId, uint256 amount);
 
     /*//////////////////////////////////////////////////////////////
                                INITIALIZE
@@ -181,7 +181,7 @@ interface IStaking {
      * @param treasury Treasury address
      * @notice Emits {FranchiseTreasuryUpdated}
      */
-    function setFranchiseTreasury(uint256 franchiseId, address treasury) external;
+    function setFranchiseTreasury(bytes32 franchiseId, address treasury) external;
 
     /**
      * @dev Set the membership NFT contract for a franchise+tournament
@@ -189,7 +189,7 @@ interface IStaking {
      * @param tournamentId Tournament identifier
      * @param nft Membership NFT contract address
      */
-    function setMembershipNft(uint256 franchiseId, uint256 tournamentId, address nft) external;
+    function setMembershipNft(bytes32 franchiseId, bytes32 tournamentId, address nft) external;
 
     /**
      * @dev Set tournament window (applies to all franchises for given tournament)
@@ -198,7 +198,7 @@ interface IStaking {
      * @param endTime End timestamp (unix seconds)
      * @notice Emits {TournamentWindowUpdated}
      */
-    function setTournamentWindow(uint256 tournamentId, uint64 startTime, uint64 endTime) external;
+    function setTournamentWindow(bytes32 tournamentId, uint64 startTime, uint64 endTime) external;
 
     /**
      * @dev Get the amount of ATWO staked by a user in a franchise+tournament
@@ -207,7 +207,7 @@ interface IStaking {
      * @param tournamentId Tournament identifier
      * @return amount The staked amount
      */
-    function getUserStaked(address user, uint256 franchiseId, uint256 tournamentId) external view returns (uint256 amount);
+    function getUserStaked(address user, bytes32 franchiseId, bytes32 tournamentId) external view returns (uint256 amount);
 
     /**
      * @dev Stake ATWO into the Staking contract for a specific franchise and tournament
@@ -218,7 +218,7 @@ interface IStaking {
      * @notice Requires caller to hold a membership NFT for (franchiseId, tournamentId)
      * @notice Emits {Staked}
      */
-    function stake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external;
+    function stake(bytes32 franchiseId, bytes32 tournamentId, uint256 amount) external;
 
     /**
      * @dev Unstake previously staked ATWO
@@ -228,7 +228,7 @@ interface IStaking {
      *
      * @notice Emits {Unstaked}
      */
-    function unstake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external;
+    function unstake(bytes32 franchiseId, bytes32 tournamentId, uint256 amount) external;
 
     /**
      * @dev Unstake all previously staked ATWO for a franchise+tournament
@@ -237,7 +237,7 @@ interface IStaking {
      *
      * @notice Emits {Unstaked}
      */
-    function unstakeAll(uint256 franchiseId, uint256 tournamentId) external;
+    function unstakeAll(bytes32 franchiseId, bytes32 tournamentId) external;
 
     /**
      * @dev Purchase membership NFT for a specific franchise and tournament
@@ -246,7 +246,7 @@ interface IStaking {
      *
      * @notice Payment is made in the configured stable token to the franchise treasury
      */
-    function purchaseMembership(uint256 franchiseId, uint256 tournamentId) external;
+    function purchaseMembership(bytes32 franchiseId, bytes32 tournamentId) external;
 }
 
 

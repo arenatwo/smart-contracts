@@ -18,7 +18,7 @@ contract VotingVoteTest is VotingBaseTest {
 
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(IVoting.PollNotOpen.selector, TOURNAMENT_ID, MATCH_ID, POLL_ID));
-        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 1);
+        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), 1);
     }
 
     function testVote_Reverts_PriceNotSet() public {
@@ -29,14 +29,14 @@ contract VotingVoteTest is VotingBaseTest {
         // Do not enable any option
 
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(IVoting.PricePerVoteNotSet.selector, t, m, p));
-        voting.vote(t, m, p, 1, 1);
+        vm.expectRevert(abi.encodeWithSelector(IVoting.PricePerVoteNotSet.selector, bytes32(t), bytes32(m), bytes32(p)));
+        voting.vote(t, m, p, bytes32(uint256(1)), 1);
     }
 
     function testVote_Reverts_InvalidVoteCount_Zero() public {
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(IVoting.InvalidVoteCount.selector, 0));
-        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 0);
+        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), 0);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -54,9 +54,9 @@ contract VotingVoteTest is VotingBaseTest {
         vm.startPrank(user);
         ArenaTwo(address(atwo)).approve(address(voting), type(uint256).max);
         vm.expectEmit();
-        emit IVoting.VoteCast(user, TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 3, 3 ether);
+        emit IVoting.VoteCast(user, TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), 3, 3 ether);
         // Option 1 is enabled in base setup
-        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 3);
+        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), 3);
         vm.stopPrank();
 
         assertEq(ArenaTwo(address(atwo)).balanceOf(user), userBalBefore - 3 ether);
@@ -70,10 +70,10 @@ contract VotingVoteTest is VotingBaseTest {
     function testVote_Reverts_OptionDisabled() public {
         // Disable option 1
         vm.prank(admin);
-        voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, false);
+        voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), false);
 
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(IVoting.OptionNotEnabled.selector, TOURNAMENT_ID, MATCH_ID, POLL_ID, 1));
-        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, 1);
+        vm.expectRevert(abi.encodeWithSelector(IVoting.OptionNotEnabled.selector, TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1))));
+        voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), 1);
     }
 }

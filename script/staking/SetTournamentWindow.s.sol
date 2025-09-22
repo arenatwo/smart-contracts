@@ -10,7 +10,7 @@ import {Staking} from "../../src/contracts/Staking.sol";
  * @notice Sets the staking tournament window
  */
 contract SetTournamentWindow is Script {
-    uint256 constant TOURNAMENT_ID = 1;
+    bytes32 constant TOURNAMENT_ID = bytes32(uint256(1));
     uint64 constant START_TIME = 1737000000;
     uint64 constant END_TIME = 1737600000;
 
@@ -19,7 +19,7 @@ contract SetTournamentWindow is Script {
         vm.startBroadcast(pk);
 
         console2.log("Setting tournament window");
-        console2.log("tournamentId"); console2.logUint(TOURNAMENT_ID);
+        console2.log("tournamentId"); console2.logBytes32(TOURNAMENT_ID);
         console2.log("start"); console2.logUint(uint256(START_TIME));
         console2.log("end"); console2.logUint(uint256(END_TIME));
         console2.log("staking"); console2.logAddress(stakingAddr);

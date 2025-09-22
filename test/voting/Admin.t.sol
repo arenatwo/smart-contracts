@@ -63,19 +63,19 @@ contract VotingAdminTest is VotingBaseTest {
     function testSetPricePerVote_EmitsEvent() public {
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.PricePerVoteUpdated(1, 1, 1, 2 ether);
+        emit IVoting.PricePerVoteUpdated(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
         voting.setPricePerVote(1, 1, 1, 2 ether);
     }
 
     function testOpenClosePoll_Emits() public {
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.PollOpened(2, 3, 4);
+        emit IVoting.PollOpened(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
         voting.openPoll(2, 3, 4);
 
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.PollClosed(2, 3, 4);
+        emit IVoting.PollClosed(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
         voting.closePoll(2, 3, 4);
     }
 
@@ -87,9 +87,9 @@ contract VotingAdminTest is VotingBaseTest {
         voting.setPollOptions(10, 11, 12, options, true);
         vm.stopPrank();
 
-        assertTrue(voting.isOptionEnabled(10, 11, 12, 1));
-        assertTrue(voting.isOptionEnabled(10, 11, 12, 2));
-        assertTrue(voting.isOptionEnabled(10, 11, 12, 3));
+        assertTrue(voting.isOptionEnabled(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)), bytes32(uint256(1))));
+        assertTrue(voting.isOptionEnabled(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)), bytes32(uint256(2))));
+        assertTrue(voting.isOptionEnabled(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)), bytes32(uint256(3))));
     }
     
     /*//////////////////////////////////////////////////////////////

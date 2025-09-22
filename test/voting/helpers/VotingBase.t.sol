@@ -14,9 +14,9 @@ contract VotingBaseTest is Test {
     address internal user;
     address internal treasury;
 
-    uint256 internal constant TOURNAMENT_ID = 1;
-    uint256 internal constant MATCH_ID = 1;
-    uint256 internal constant POLL_ID = 1;
+    bytes32 internal constant TOURNAMENT_ID = bytes32(uint256(1));
+    bytes32 internal constant MATCH_ID = bytes32(uint256(1));
+    bytes32 internal constant POLL_ID = bytes32(uint256(1));
 
     function setUp() public virtual {
         admin = makeAddr("admin");
@@ -46,6 +46,6 @@ contract VotingBaseTest is Test {
 
         // enable default option 1 for base poll
         vm.prank(admin);
-        voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1, true);
+        voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), true);
     }
 }

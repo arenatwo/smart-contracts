@@ -106,7 +106,7 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
-        emit IStaking.FranchiseTreasuryUpdated(fid, treasury);
+        emit IStaking.FranchiseTreasuryUpdated(bytes32(fid), treasury);
         stakingContract.setFranchiseTreasury(fid, treasury);
     }
 
@@ -132,7 +132,7 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, true, false, true, address(stakingContract));
-        emit IStaking.MembershipNftUpdated(fid, tid, nftAddr);
+        emit IStaking.MembershipNftUpdated(bytes32(fid), bytes32(tid), nftAddr);
         stakingContract.setMembershipNft(fid, tid, nftAddr);
     }
 
@@ -145,7 +145,7 @@ contract StakingAdminTest is StakingBaseTest {
         uint64 start = 0;
         uint64 end = 1000;
         vm.prank(owner);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.InvalidTournamentWindow.selector, tid, start, end));
+        vm.expectRevert(abi.encodeWithSelector(IStaking.InvalidTournamentWindow.selector, bytes32(tid), start, end));
         stakingContract.setTournamentWindow(tid, start, end);
     }
 
@@ -158,7 +158,7 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
-        emit IStaking.TournamentWindowUpdated(tid, start, end);
+        emit IStaking.TournamentWindowUpdated(bytes32(tid), start, end);
         stakingContract.setTournamentWindow(tid, start, end);
     }
 

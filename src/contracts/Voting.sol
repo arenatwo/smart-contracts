@@ -45,13 +45,13 @@ contract Voting is
     address public treasury;
 
     /// @dev Poll open flag: tournamentId => matchId => pollId => open
-    mapping(uint256 => mapping(uint256 => mapping(uint256 => bool))) public pollOpen;
+    mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => bool))) public pollOpen;
 
     /// @dev Price per vote for poll: tournamentId => matchId => pollId => price
-    mapping(uint256 => mapping(uint256 => mapping(uint256 => uint256))) public pricePerVote;
+    mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => uint256))) public pricePerVote;
 
     /// @dev Option enablement: tournamentId => matchId => pollId => optionId => enabled
-    mapping(uint256 => mapping(uint256 => mapping(uint256 => mapping(uint256 => bool)))) public optionEnabled;
+    mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => mapping(bytes32 => bool)))) public optionEnabled;
 
     /*//////////////////////////////////////////////////////////////
                                 CONSTRUCTOR
@@ -99,16 +99,112 @@ contract Voting is
         emit TreasuryUpdated(_treasury);
     }
 
-    function openPoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external onlyRole(ADMIN_ROLE) {
+    // bytes32 implementations (declared before wrappers)
+    function openPoll(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) public onlyRole(ADMIN_ROLE) {
         pollOpen[tournamentId][matchId][pollId] = true;
-
         emit PollOpened(tournamentId, matchId, pollId);
     }
 
-    function closePoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external onlyRole(ADMIN_ROLE) {
+    function closePoll(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) public onlyRole(ADMIN_ROLE) {
         pollOpen[tournamentId][matchId][pollId] = false;
-        
         emit PollClosed(tournamentId, matchId, pollId);
+    }
+
+    function setPollOption(
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32 optionId,
+        bool enabled
+    ) public onlyRole(ADMIN_ROLE) {
+        optionEnabled[tournamentId][matchId][pollId][optionId] = enabled;
+        emit PollOptionUpdated(tournamentId, matchId, pollId, optionId, enabled);
+    }
+
+    function setPollOptions(
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32[] calldata optionIds,
+        bool enabled
+    ) public onlyRole(ADMIN_ROLE) {
+        _setPollOptions(tournamentId, matchId, pollId, optionIds, enabled);
+    }
+
+    function _setPollOptions(
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32[] memory optionIds,
+        bool enabled
+    ) internal {
+        uint256 length = optionIds.length;
+        for (uint256 i = 0; i < length; i++) {
+            bytes32 optionId = optionIds[i];
+            optionEnabled[tournamentId][matchId][pollId][optionId] = enabled;
+            emit PollOptionUpdated(tournamentId, matchId, pollId, optionId, enabled);
+        }
+    }
+
+    function setPricePerVote(
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        uint256 _pricePerVote
+    ) public onlyRole(ADMIN_ROLE) {
+        pricePerVote[tournamentId][matchId][pollId] = _pricePerVote;
+        emit PricePerVoteUpdated(tournamentId, matchId, pollId, _pricePerVote);
+    }
+
+    function vote(
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32 optionId,
+        uint256 votes
+    ) public whenNotPaused nonReentrant {
+        if (!pollOpen[tournamentId][matchId][pollId]) {
+            revert PollNotOpen(tournamentId, matchId, pollId);
+        }
+        if (votes == 0) revert InvalidVoteCount(votes);
+        uint256 p = pricePerVote[tournamentId][matchId][pollId];
+        if (p == 0) revert PricePerVoteNotSet(tournamentId, matchId, pollId);
+        if (!optionEnabled[tournamentId][matchId][pollId][optionId]) {
+            revert OptionNotEnabled(tournamentId, matchId, pollId, optionId);
+        }
+        uint256 total = votes * p;
+        votingToken.safeTransferFrom(msg.sender, treasury, total);
+        emit VoteCast(msg.sender, tournamentId, matchId, pollId, optionId, votes, total);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                      VIEWS
+    //////////////////////////////////////////////////////////////*/
+
+    function isPollOpen(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) public view returns (bool) {
+        return pollOpen[tournamentId][matchId][pollId];
+    }
+
+    function getPricePerVote(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) public view returns (uint256) {
+        return pricePerVote[tournamentId][matchId][pollId];
+    }
+
+    function isOptionEnabled(
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32 optionId
+    ) public view returns (bool) {
+        return optionEnabled[tournamentId][matchId][pollId][optionId];
+    }
+
+    // ------- Backward-compatible overloads (uint256 -> bytes32) -------
+    function openPoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external onlyRole(ADMIN_ROLE) {
+        openPoll(bytes32(tournamentId), bytes32(matchId), bytes32(pollId));
+    }
+
+    function closePoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external onlyRole(ADMIN_ROLE) {
+        closePoll(bytes32(tournamentId), bytes32(matchId), bytes32(pollId));
     }
 
     function setPollOption(
@@ -118,9 +214,7 @@ contract Voting is
         uint256 optionId,
         bool enabled
     ) external onlyRole(ADMIN_ROLE) {
-        optionEnabled[tournamentId][matchId][pollId][optionId] = enabled;
-
-        emit PollOptionUpdated(tournamentId, matchId, pollId, optionId, enabled);
+        setPollOption(bytes32(tournamentId), bytes32(matchId), bytes32(pollId), bytes32(optionId), enabled);
     }
 
     function setPollOptions(
@@ -130,13 +224,12 @@ contract Voting is
         uint256[] calldata optionIds,
         bool enabled
     ) external onlyRole(ADMIN_ROLE) {
-        uint256 length = optionIds.length;
-        for (uint256 i = 0; i < length; i++) {
-            uint256 optionId = optionIds[i];
-            optionEnabled[tournamentId][matchId][pollId][optionId] = enabled;
-
-            emit PollOptionUpdated(tournamentId, matchId, pollId, optionId, enabled);
+        uint256 len = optionIds.length;
+        bytes32[] memory buf = new bytes32[](len);
+        for (uint256 i = 0; i < len; i++) {
+            buf[i] = bytes32(optionIds[i]);
         }
+        _setPollOptions(bytes32(tournamentId), bytes32(matchId), bytes32(pollId), buf, enabled);
     }
 
     function setPricePerVote(
@@ -145,14 +238,8 @@ contract Voting is
         uint256 pollId,
         uint256 _pricePerVote
     ) external onlyRole(ADMIN_ROLE) {
-        pricePerVote[tournamentId][matchId][pollId] = _pricePerVote;
-
-        emit PricePerVoteUpdated(tournamentId, matchId, pollId, _pricePerVote);
+        setPricePerVote(bytes32(tournamentId), bytes32(matchId), bytes32(pollId), _pricePerVote);
     }
-
-    /*//////////////////////////////////////////////////////////////
-                               EXTERNAL FUNCTIONS
-    //////////////////////////////////////////////////////////////*/
 
     function vote(
         uint256 tournamentId,
@@ -160,41 +247,26 @@ contract Voting is
         uint256 pollId,
         uint256 optionId,
         uint256 votes
-    ) external whenNotPaused nonReentrant {
-        // Ensure poll is open
-        if (!pollOpen[tournamentId][matchId][pollId]) {
-            revert PollNotOpen(tournamentId, matchId, pollId);
-        }
-
-        // Validate votes > 0
-        if (votes == 0) revert InvalidVoteCount(votes);
-
-        // Price must be configured
-        uint256 p = pricePerVote[tournamentId][matchId][pollId];
-        if (p == 0) revert PricePerVoteNotSet(tournamentId, matchId, pollId);
-
-        // Option must be enabled
-        if (!optionEnabled[tournamentId][matchId][pollId][optionId]) {
-            revert OptionNotEnabled(tournamentId, matchId, pollId, optionId);
-        }
-
-        // Compute total and transfer to treasury
-        uint256 total = votes * p;
-        votingToken.safeTransferFrom(msg.sender, treasury, total);
-
-        emit VoteCast(msg.sender, tournamentId, matchId, pollId, optionId, votes, total);
+    ) external {
+        vote(bytes32(tournamentId), bytes32(matchId), bytes32(pollId), bytes32(optionId), votes);
     }
 
-    /*//////////////////////////////////////////////////////////////
-                                      VIEWS
-    //////////////////////////////////////////////////////////////*/
+    function vote(
+        uint256 tournamentId,
+        uint256 matchId,
+        uint256 pollId,
+        bytes32 optionId,
+        uint256 votes
+    ) external {
+        vote(bytes32(tournamentId), bytes32(matchId), bytes32(pollId), optionId, votes);
+    }
 
     function isPollOpen(uint256 tournamentId, uint256 matchId, uint256 pollId) external view returns (bool) {
-        return pollOpen[tournamentId][matchId][pollId];
+        return isPollOpen(bytes32(tournamentId), bytes32(matchId), bytes32(pollId));
     }
 
     function getPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId) external view returns (uint256) {
-        return pricePerVote[tournamentId][matchId][pollId];
+        return getPricePerVote(bytes32(tournamentId), bytes32(matchId), bytes32(pollId));
     }
 
     function isOptionEnabled(
@@ -203,7 +275,7 @@ contract Voting is
         uint256 pollId,
         uint256 optionId
     ) external view returns (bool) {
-        return optionEnabled[tournamentId][matchId][pollId][optionId];
+        return isOptionEnabled(bytes32(tournamentId), bytes32(matchId), bytes32(pollId), bytes32(optionId));
     }
 
     /*//////////////////////////////////////////////////////////////

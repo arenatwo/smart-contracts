@@ -19,12 +19,12 @@ interface IVoting {
     /**
      * @dev Thrown when a poll is not open for voting
      */
-    error PollNotOpen(uint256 tournamentId, uint256 matchId, uint256 pollId);
+    error PollNotOpen(bytes32 tournamentId, bytes32 matchId, bytes32 pollId);
 
     /**
      * @dev Thrown when price per vote is not configured for the poll
      */
-    error PricePerVoteNotSet(uint256 tournamentId, uint256 matchId, uint256 pollId);
+    error PricePerVoteNotSet(bytes32 tournamentId, bytes32 matchId, bytes32 pollId);
 
     /**
      * @dev Thrown when the number of votes requested is zero
@@ -34,7 +34,7 @@ interface IVoting {
     /**
      * @dev Thrown when a poll option is not enabled
      */
-    error OptionNotEnabled(uint256 tournamentId, uint256 matchId, uint256 pollId, uint256 optionId);
+    error OptionNotEnabled(bytes32 tournamentId, bytes32 matchId, bytes32 pollId, bytes32 optionId);
 
     /*//////////////////////////////////////////////////////////////
                                   EVENTS
@@ -53,7 +53,7 @@ interface IVoting {
      * @param pollId Poll identifier
      * @param pricePerVote New price per vote (denominated in ATWO smallest units)
      */
-    event PricePerVoteUpdated(uint256 indexed tournamentId, uint256 indexed matchId, uint256 indexed pollId, uint256 pricePerVote);
+    event PricePerVoteUpdated(bytes32 indexed tournamentId, bytes32 indexed matchId, bytes32 indexed pollId, uint256 pricePerVote);
 
     /**
      * @dev Emitted when a poll is opened for voting
@@ -61,7 +61,7 @@ interface IVoting {
      * @param matchId Match identifier
      * @param pollId Poll identifier
      */
-    event PollOpened(uint256 indexed tournamentId, uint256 indexed matchId, uint256 indexed pollId);
+    event PollOpened(bytes32 indexed tournamentId, bytes32 indexed matchId, bytes32 indexed pollId);
 
     /**
      * @dev Emitted when a poll is closed for voting
@@ -69,7 +69,7 @@ interface IVoting {
      * @param matchId Match identifier
      * @param pollId Poll identifier
      */
-    event PollClosed(uint256 indexed tournamentId, uint256 indexed matchId, uint256 indexed pollId);
+    event PollClosed(bytes32 indexed tournamentId, bytes32 indexed matchId, bytes32 indexed pollId);
 
     /**
      * @dev Emitted when a user casts votes
@@ -83,10 +83,10 @@ interface IVoting {
      */
     event VoteCast(
         address indexed voter,
-        uint256 indexed tournamentId,
-        uint256 indexed matchId,
-        uint256 pollId,
-        uint256 optionId,
+        bytes32 indexed tournamentId,
+        bytes32 indexed matchId,
+        bytes32 pollId,
+        bytes32 optionId,
         uint256 votes,
         uint256 amountSpent
     );
@@ -100,10 +100,10 @@ interface IVoting {
      * @param enabled Whether the option is enabled
      */
     event PollOptionUpdated(
-        uint256 indexed tournamentId,
-        uint256 indexed matchId,
-        uint256 indexed pollId,
-        uint256 optionId,
+        bytes32 indexed tournamentId,
+        bytes32 indexed matchId,
+        bytes32 indexed pollId,
+        bytes32 optionId,
         bool enabled
     );
 
@@ -147,7 +147,7 @@ interface IVoting {
      * @param matchId Match identifier
      * @param pollId Poll identifier
      */
-    function openPoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external;
+    function openPoll(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external;
 
     /**
      * @dev Close a poll for voting
@@ -155,7 +155,7 @@ interface IVoting {
      * @param matchId Match identifier
      * @param pollId Poll identifier
      */
-    function closePoll(uint256 tournamentId, uint256 matchId, uint256 pollId) external;
+    function closePoll(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external;
 
     /**
      * @dev Enable or disable a specific option within a poll
@@ -166,10 +166,10 @@ interface IVoting {
      * @param enabled New enablement state
      */
     function setPollOption(
-        uint256 tournamentId,
-        uint256 matchId,
-        uint256 pollId,
-        uint256 optionId,
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32 optionId,
         bool enabled
     ) external;
 
@@ -182,10 +182,10 @@ interface IVoting {
      * @param enabled New enablement state for all provided options
      */
     function setPollOptions(
-        uint256 tournamentId,
-        uint256 matchId,
-        uint256 pollId,
-        uint256[] calldata optionIds,
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32[] calldata optionIds,
         bool enabled
     ) external;
 
@@ -196,7 +196,7 @@ interface IVoting {
      * @param pollId Poll identifier
      * @param pricePerVote Price per vote (ATWO smallest units)
      */
-    function setPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId, uint256 pricePerVote) external;
+    function setPricePerVote(bytes32 tournamentId, bytes32 matchId, bytes32 pollId, uint256 pricePerVote) external;
 
     /**
      * @dev Cast votes for a given poll option
@@ -210,10 +210,10 @@ interface IVoting {
      * @notice Emits {VoteCast}
      */
     function vote(
-        uint256 tournamentId,
-        uint256 matchId,
-        uint256 pollId,
-        uint256 optionId,
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32 optionId,
         uint256 votes
     ) external;
 
@@ -224,21 +224,21 @@ interface IVoting {
     /**
      * @dev Returns if a poll is currently open
      */
-    function isPollOpen(uint256 tournamentId, uint256 matchId, uint256 pollId) external view returns (bool);
+    function isPollOpen(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external view returns (bool);
 
     /**
      * @dev Returns configured price per vote for a poll (0 if unset)
      */
-    function getPricePerVote(uint256 tournamentId, uint256 matchId, uint256 pollId) external view returns (uint256);
+    function getPricePerVote(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external view returns (uint256);
 
     /**
      * @dev Returns whether a given option is enabled in a poll
      */
     function isOptionEnabled(
-        uint256 tournamentId,
-        uint256 matchId,
-        uint256 pollId,
-        uint256 optionId
+        bytes32 tournamentId,
+        bytes32 matchId,
+        bytes32 pollId,
+        bytes32 optionId
     ) external view returns (bool);
 }
 
