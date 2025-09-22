@@ -13,3 +13,6 @@ states/
 # Optional
 .env
 .env.local
+
+# Foundry cache (do not version)
+cache/
