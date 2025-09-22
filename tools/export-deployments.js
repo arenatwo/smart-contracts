@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/*
+  Export ABIs from Foundry out/ into deployments/abi/
+  Aggregate deployed addresses from Foundry broadcast/ into deployments/addresses/<chainId>.json
+  Optionally mirror Solidity scripts to deployments/scripts/ for discoverability.
+*/
+
+const fs = require("fs");
+const path = require("path");
+
+/** Utility: ensure directory exists */
+function ensureDir(dirPath) {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+}
+
+/** Utility: read JSON file safely */
+function readJson(filePath) {
+  const content = fs.readFileSync(filePath, "utf8");
+  return JSON.parse(content);
+}
+
+/** Utility: write JSON with stable formatting */
+function writeJson(filePath, data) {
+  ensureDir(path.dirname(filePath));
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + "\n", "utf8");
+}
+
+/** List all files recursively under a dir (non-dot files) */
+function listFilesRec(dirPath) {
+  const results = [];
+  if (!fs.existsSync(dirPath)) return results;
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.name.startsWith(".")) continue;
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...listFilesRec(full));
+    } else {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+/** Derive contract names directly from src/contracts/*.sol */
+function getPrimaryContractNames(srcContractsDir) {
+  if (!fs.existsSync(srcContractsDir)) return [];
+  const files = fs
+    .readdirSync(srcContractsDir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".sol"))
+    .map((e) => e.name);
+  return files.map((f) => path.basename(f, ".sol"));
+}
+
+/** Export ABIs into deployments/abi/<Contract>.json */
+function exportAbis({ outDir, srcContractsDir, outputDir }) {
+  const contractNames = getPrimaryContractNames(srcContractsDir);
+  const exported = [];
+  for (const name of contractNames) {
+    const artifactPath = path.join(outDir, `${name}.sol`, `${name}.json`);
+    if (!fs.existsSync(artifactPath)) {
+      // Skip if not compiled yet
+      continue;
+    }
+    try {
+      const artifact = readJson(artifactPath);
+      const abi = artifact.abi || [];
+      const outPath = path.join(outputDir, "abi", `${name}.json`);
+      writeJson(outPath, { abi });
+      exported.push(name);
+    } catch (err) {
+      console.error(
+        `[export-abis] Failed to process ${artifactPath}:`,
+        err.message
+      );
+    }
+  }
+  return exported;
+}
+
+/**
+ * Parse Foundry broadcast run JSON to map contract deployments.
+ * - Prefer proxy address when an ERC1967Proxy was deployed pointing to the implementation
+ */
+function parseBroadcastFile(filePath) {
+  const j = readJson(filePath);
+  const chainId = j.chain ?? j.receipts?.[0]?.chainId ?? null;
+  const txs = Array.isArray(j.transactions) ? j.transactions : [];
+
+  // Map implementation address -> contractName
+  const implAddressToName = new Map();
+  // Map contractName -> last created address
+  const nameToCreateAddr = new Map();
+  // List of proxies (address and implementation)
+  const proxies = [];
+
+  for (const tx of txs) {
+    if (tx.transactionType === "CREATE") {
+      const cn = tx.contractName || "Unknown";
+      const ca = tx.contractAddress || null;
+      if (ca) {
+        nameToCreateAddr.set(cn, ca);
+        // Track implementation by name
+        implAddressToName.set(ca.toLowerCase(), cn);
+      }
+
+      if (cn === "ERC1967Proxy") {
+        const args = Array.isArray(tx.arguments) ? tx.arguments : [];
+        // Typical args[0] is implementation
+        const implementation = args[0];
+        proxies.push({
+          proxyAddress: tx.contractAddress,
+          implementationAddress: implementation,
+        });
+      }
+    }
+  }
+
+  // Build mapping of logical contract name -> preferred address
+  const mapping = {};
+
+  // Attach proxies to their implementation names when possible
+  for (const p of proxies) {
+    const impl = (p.implementationAddress || "").toLowerCase();
+    const implName = implAddressToName.get(impl);
+    if (implName && p.proxyAddress) {
+      mapping[implName] = p.proxyAddress;
+    }
+  }
+
+  // For any created contract without a proxy, expose its own address
+  for (const [name, addr] of nameToCreateAddr.entries()) {
+    if (!mapping[name]) {
+      mapping[name] = addr;
+    }
+  }
+
+  return { chainId, mapping };
+}
+
+/** Aggregate addresses across all broadcast run-latest files by chain */
+function exportAddresses({ broadcastDir, outputDir }) {
+  const files = listFilesRec(broadcastDir).filter((p) =>
+    /run-latest\.json$/.test(p)
+  );
+  const chainToAddresses = new Map();
+
+  for (const f of files) {
+    try {
+      const { chainId, mapping } = parseBroadcastFile(f);
+      if (!chainId) continue;
+      const key = String(chainId);
+      const existing = chainToAddresses.get(key) || {};
+      chainToAddresses.set(key, { ...existing, ...mapping });
+    } catch (err) {
+      console.error(`[export-addresses] Failed to parse ${f}:`, err.message);
+    }
+  }
+
+  const written = [];
+  for (const [chain, map] of chainToAddresses.entries()) {
+    const outDirPerChain = path.join(outputDir, "addresses");
+    // Only write human-friendly alias files (no numeric id files)
+    const CHAIN_ALIASES = {
+      56: ["bscMainnet"],
+      97: ["bscTestnet"],
+    };
+    const aliases = CHAIN_ALIASES[String(chain)] || [];
+    for (const alias of aliases) {
+      const aliasPath = path.join(outDirPerChain, `${alias}.json`);
+      writeJson(aliasPath, map);
+      written.push(aliasPath);
+    }
+  }
+  return written;
+}
+
+// scripts mirroring removed as per request
+
+function main() {
+  const repoRoot = process.cwd();
+  const outDir = path.join(repoRoot, "out");
+  const broadcastDir = path.join(repoRoot, "broadcast");
+  const srcContractsDir = path.join(repoRoot, "src", "contracts");
+  const outputDir = path.join(repoRoot, "deployments");
+
+  ensureDir(outputDir);
+
+  const exportedAbis = exportAbis({ outDir, srcContractsDir, outputDir });
+  const writtenAddresses = exportAddresses({ broadcastDir, outputDir });
+  // no scripts mirroring
+
+  // Simple index file to aid consumption
+  const index = {
+    notice:
+      "Auto-generated by tools/export-deployments.js. Do not edit manually.",
+    generatedAt: new Date().toISOString(),
+    abis: exportedAbis,
+    addressesFiles: writtenAddresses.map((p) => path.relative(outputDir, p)),
+  };
+  writeJson(path.join(outputDir, "index.json"), index);
+
+  console.log(
+    "[export] ABIs:",
+    exportedAbis.length,
+    "| address files:",
+    writtenAddresses.length
+  );
+}
+
+if (require.main === module) {
+  try {
+    main();
+  } catch (err) {
+    console.error("[export] Failed:", err);
+    process.exit(1);
+  }
+}

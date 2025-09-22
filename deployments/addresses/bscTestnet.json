@@ -1,0 +1,8 @@
+{
+  "MembershipNFT": "0x97911b362af913c772208077e46731294607057a",
+  "StableCoinMock": "0x27813f7ef9a5a65966641356db1d075ad5a871f6",
+  "Staking": "0x46caf401f69249f81f50fe3121ce3b9dc4213ebe",
+  "ERC1967Proxy": "0x3ba4ad201db2a3be6b0f0a0f05ae1608e7b6d733",
+  "ArenaTwo": "0xc96f9fdba20b9689c90a46bdc1161d75f9d4fe6a",
+  "Voting": "0x4c4029889293a960339726128de9c67d7edb9651"
+}
