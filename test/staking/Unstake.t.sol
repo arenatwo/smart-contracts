@@ -17,8 +17,8 @@ contract StakingUnstakeTest is StakingBaseTest {
 
         // Act + Assert
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.NoStake.selector, user1, 1, 1));
-        stakingContract.unstake(1, 1, 1);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.NoStake.selector, user1, bytes32(uint256(1)), bytes32(uint256(1))));
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), 1);
     }
 
     // Unstake reverts when requesting more than staked
@@ -31,12 +31,18 @@ contract StakingUnstakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        stakingContract.stake(1, 1, stakeAmount);
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
         // Revert while in progress
         vm.warp(block.timestamp + 1);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentInProgress.selector, 1, uint64(block.timestamp - 1), uint64(block.timestamp + 7 days - 1), uint64(block.timestamp)));
-        stakingContract.unstake(1, 1, request);
+        vm.expectRevert(abi.encodeWithSelector(
+            IStaking.TournamentInProgress.selector,
+            bytes32(uint256(1)),
+            uint64(block.timestamp - 1),
+            uint64(block.timestamp + 7 days - 1),
+            uint64(block.timestamp)
+        ));
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), request);
 
         // Move past window and test insufficient
         vm.warp(block.timestamp + 8 days);
@@ -44,7 +50,7 @@ contract StakingUnstakeTest is StakingBaseTest {
         // Act + Assert
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IStaking.InsufficientStaked.selector, user1, request, stakeAmount));
-        stakingContract.unstake(1, 1, request);
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), request);
     }
 
     // ----------------------------------------------------------------
@@ -60,15 +66,15 @@ contract StakingUnstakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        stakingContract.stake(1, 1, stakeAmount);
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
         vm.warp(block.timestamp + 8 days);
 
         // Act
         vm.prank(user1);
-        stakingContract.unstakeAll(1, 1);
+        stakingContract.unstakeAll(bytes32(uint256(1)), bytes32(uint256(1)));
 
         // Assert
-        assertEq(stakingContract.getUserStaked(user1, 1, 1), 0);
+        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1)), bytes32(uint256(1))), 0);
     }
 
     // Unstake partial amount returns only requested tokens and updates balance
@@ -81,15 +87,15 @@ contract StakingUnstakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        stakingContract.stake(1, 1, stakeAmount);
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
         vm.warp(block.timestamp + 8 days);
 
         // Act
         vm.prank(user1);
-        stakingContract.unstake(1, 1, partialAmount);
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), partialAmount);
 
         // Assert
-        assertEq(stakingContract.getUserStaked(user1, 1, 1), stakeAmount - partialAmount);
+        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1)), bytes32(uint256(1))), stakeAmount - partialAmount);
     }
 }
 

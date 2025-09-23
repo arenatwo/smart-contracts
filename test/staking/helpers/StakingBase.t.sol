@@ -60,9 +60,9 @@ abstract contract StakingBaseTest is Test {
 
         // Set admin parameters
         vm.prank(owner);
-        stakingContract.setMembershipNft(1, 1, address(membershipNft));
+        stakingContract.setMembershipNft(bytes32(uint256(1)), bytes32(uint256(1)), address(membershipNft));
         vm.prank(owner);
-        stakingContract.setFranchiseTreasury(1, owner);
+        stakingContract.setFranchiseTreasury(bytes32(uint256(1)), owner);
         vm.prank(owner);
         stakingContract.setStableToken(address(0xBEEF));
         vm.prank(owner);
@@ -71,7 +71,7 @@ abstract contract StakingBaseTest is Test {
         // Tournament window active
         vm.warp(1 days);
         vm.prank(owner);
-        stakingContract.setTournamentWindow(1, uint64(block.timestamp), uint64(block.timestamp + 7 days));
+        stakingContract.setTournamentWindow(bytes32(uint256(1)), uint64(block.timestamp), uint64(block.timestamp + 7 days));
 
         // Fund users with ATWO
         vm.prank(owner);

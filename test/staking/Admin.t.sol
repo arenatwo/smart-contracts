@@ -95,7 +95,7 @@ contract StakingAdminTest is StakingBaseTest {
         
         // Act + Assert
         vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
-        stakingContract.setFranchiseTreasury(99, address(0));
+        stakingContract.setFranchiseTreasury(bytes32(uint256(99)), address(0));
     }
 
     function testSetFranchiseTreasury_EmitsEvent() public {
@@ -107,7 +107,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
         emit IStaking.FranchiseTreasuryUpdated(bytes32(fid), treasury);
-        stakingContract.setFranchiseTreasury(fid, treasury);
+        stakingContract.setFranchiseTreasury(bytes32(fid), treasury);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -120,7 +120,7 @@ contract StakingAdminTest is StakingBaseTest {
         
         // Act + Assert
         vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
-        stakingContract.setMembershipNft(42, 24, address(0));
+        stakingContract.setMembershipNft(bytes32(uint256(42)), bytes32(uint256(24)), address(0));
     }
 
     function testSetMembershipNft_EmitsEvent() public {
@@ -133,7 +133,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.prank(owner);
         vm.expectEmit(true, true, false, true, address(stakingContract));
         emit IStaking.MembershipNftUpdated(bytes32(fid), bytes32(tid), nftAddr);
-        stakingContract.setMembershipNft(fid, tid, nftAddr);
+        stakingContract.setMembershipNft(bytes32(fid), bytes32(tid), nftAddr);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -146,7 +146,7 @@ contract StakingAdminTest is StakingBaseTest {
         uint64 end = 1000;
         vm.prank(owner);
         vm.expectRevert(abi.encodeWithSelector(IStaking.InvalidTournamentWindow.selector, bytes32(tid), start, end));
-        stakingContract.setTournamentWindow(tid, start, end);
+        stakingContract.setTournamentWindow(bytes32(tid), start, end);
     }
 
     function testSetTournamentWindow_EmitsEvent_Succeeds() public {
@@ -159,7 +159,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
         emit IStaking.TournamentWindowUpdated(bytes32(tid), start, end);
-        stakingContract.setTournamentWindow(tid, start, end);
+        stakingContract.setTournamentWindow(bytes32(tid), start, end);
     }
 
     /*//////////////////////////////////////////////////////////////

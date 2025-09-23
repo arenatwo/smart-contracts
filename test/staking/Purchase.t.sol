@@ -16,8 +16,8 @@ contract StakingPurchaseTest is StakingBaseTest {
     function testPurchase_Reverts_MissingPrereqs() public {
         // Act + Assert
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, 2, 2));
-        stakingContract.purchaseMembership(2, 2);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, bytes32(uint256(2)), bytes32(uint256(2))));
+        stakingContract.purchaseMembership(bytes32(uint256(2)), bytes32(uint256(2)));
     }
 
     // Purchase reverts if caller already has membership
@@ -25,14 +25,14 @@ contract StakingPurchaseTest is StakingBaseTest {
         // Arrange
         uint256 fId = 7; uint256 tId = 7;
         vm.prank(owner);
-        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        stakingContract.setMembershipNft(bytes32(fId), bytes32(tId), address(membershipNft));
         vm.prank(owner);
         membershipNft.mintMembership(user1);
 
         // Act + Assert
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.AlreadyMember.selector, user1, fId, tId));
-        stakingContract.purchaseMembership(fId, tId);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.AlreadyMember.selector, user1, bytes32(fId), bytes32(tId)));
+        stakingContract.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 
     // Purchase reverts if stable token is not configured
@@ -45,16 +45,16 @@ contract StakingPurchaseTest is StakingBaseTest {
         Staking staking2 = Staking(address(proxy));
 
         vm.prank(owner);
-        staking2.setMembershipNft(fId, tId, address(membershipNft));
+        staking2.setMembershipNft(bytes32(fId), bytes32(tId), address(membershipNft));
         vm.prank(owner);
-        staking2.setFranchiseTreasury(fId, owner);
+        staking2.setFranchiseTreasury(bytes32(fId), owner);
         vm.prank(owner);
         staking2.setMembershipPriceStable(50 ether);
 
         // Act + Assert
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IStaking.StableTokenNotSet.selector));
-        staking2.purchaseMembership(fId, tId);
+        staking2.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 
     // Purchase reverts if membership price is zero
@@ -62,16 +62,16 @@ contract StakingPurchaseTest is StakingBaseTest {
         // Arrange
         uint256 fId = 4; uint256 tId = 4;
         vm.prank(owner);
-        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        stakingContract.setMembershipNft(bytes32(fId), bytes32(tId), address(membershipNft));
         vm.prank(owner);
-        stakingContract.setFranchiseTreasury(fId, owner);
+        stakingContract.setFranchiseTreasury(bytes32(fId), owner);
         vm.prank(owner);
         stakingContract.setMembershipPriceStable(0);
 
         // Act + Assert
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipPriceNotSet.selector));
-        stakingContract.purchaseMembership(fId, tId);
+        stakingContract.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 
     // Purchase reverts if franchise treasury is not set
@@ -79,14 +79,14 @@ contract StakingPurchaseTest is StakingBaseTest {
         // Arrange
         uint256 fId = 5; uint256 tId = 5;
         vm.prank(owner);
-        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        stakingContract.setMembershipNft(bytes32(fId), bytes32(tId), address(membershipNft));
         vm.prank(owner);
         stakingContract.setMembershipPriceStable(50 ether);
 
         // Act + Assert
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TreasuryNotSet.selector, fId));
-        stakingContract.purchaseMembership(fId, tId);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TreasuryNotSet.selector, bytes32(fId)));
+        stakingContract.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 
     // ----------------------------------------------------------------
@@ -102,13 +102,13 @@ contract StakingPurchaseTest is StakingBaseTest {
         vm.prank(owner);
         StableMock stable = new StableMock();
         vm.prank(owner);
-        stakingContract.setMembershipNft(fId, tId, address(membershipNft));
+        stakingContract.setMembershipNft(bytes32(fId), bytes32(tId), address(membershipNft));
         vm.prank(owner);
         stakingContract.setStableToken(address(stable));
         vm.prank(owner);
         stakingContract.setMembershipPriceStable(price);
         vm.prank(owner);
-        stakingContract.setFranchiseTreasury(fId, owner);
+        stakingContract.setFranchiseTreasury(bytes32(fId), owner);
         stable.mint(user1, price);
         vm.prank(user1);
         stable.approve(address(stakingContract), price);
@@ -117,7 +117,7 @@ contract StakingPurchaseTest is StakingBaseTest {
 
         // Act
         vm.prank(user1);
-        stakingContract.purchaseMembership(fId, tId);
+        stakingContract.purchaseMembership(bytes32(fId), bytes32(tId));
 
         // Assert
         assertEq(membershipNft.balanceOf(user1), 1);

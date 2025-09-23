@@ -25,12 +25,12 @@ contract VotingVoteTest is VotingBaseTest {
         // Open a new poll without price in base setup
         uint256 t = 9; uint256 m = 9; uint256 p = 9;
         vm.prank(admin);
-        voting.openPoll(t, m, p);
+        voting.openPoll(bytes32(t), bytes32(m), bytes32(p));
         // Do not enable any option
 
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(IVoting.PricePerVoteNotSet.selector, bytes32(t), bytes32(m), bytes32(p)));
-        voting.vote(t, m, p, bytes32(uint256(1)), 1);
+        voting.vote(bytes32(t), bytes32(m), bytes32(p), bytes32(uint256(1)), 1);
     }
 
     function testVote_Reverts_InvalidVoteCount_Zero() public {

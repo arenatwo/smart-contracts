@@ -15,14 +15,14 @@ contract StakingStakeTest is StakingBaseTest {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
-        stakingContract.setMembershipNft(1, 6, address(membershipNft));
+        stakingContract.setMembershipNft(bytes32(uint256(1)), bytes32(uint256(6)), address(membershipNft));
 
         // Act + Assert
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotScheduled.selector, 6));
-        stakingContract.stake(1, 6, stakeAmount);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotScheduled.selector, bytes32(uint256(6))));
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(6)), stakeAmount);
     }
 
     // Stake reverts if tournament not yet active
@@ -33,14 +33,14 @@ contract StakingStakeTest is StakingBaseTest {
         uint64 start = uint64(block.timestamp + 1000);
         uint64 end = uint64(start + 7 days);
         vm.prank(owner);
-        stakingContract.setTournamentWindow(9, start, end);
+        stakingContract.setTournamentWindow(bytes32(uint256(9)), start, end);
 
         // Act + Assert
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, 9, start, end, uint64(block.timestamp)));
-        stakingContract.stake(1, 9, stakeAmount);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, bytes32(uint256(9)), start, end, uint64(block.timestamp)));
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(9)), stakeAmount);
     }
 
     // Stake reverts if tournament already finished
@@ -51,14 +51,14 @@ contract StakingStakeTest is StakingBaseTest {
         uint64 end = uint64(block.timestamp - 1);
         uint64 start = uint64(end - 7 days);
         vm.prank(owner);
-        stakingContract.setTournamentWindow(11, start, end);
+        stakingContract.setTournamentWindow(bytes32(uint256(11)), start, end);
 
         // Act + Assert
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, 11, start, end, uint64(block.timestamp)));
-        stakingContract.stake(1, 11, stakeAmount);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, bytes32(uint256(11)), start, end, uint64(block.timestamp)));
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(11)), stakeAmount);
     }
 
     // Stake reverts if membership NFT not configured
@@ -66,14 +66,14 @@ contract StakingStakeTest is StakingBaseTest {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
-        stakingContract.setTournamentWindow(2, uint64(block.timestamp), uint64(block.timestamp + 7 days));
+        stakingContract.setTournamentWindow(bytes32(uint256(2)), uint64(block.timestamp), uint64(block.timestamp + 7 days));
 
         // Act + Assert
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, 1, 2));
-        stakingContract.stake(1, 2, stakeAmount);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, bytes32(uint256(1)), bytes32(uint256(2))));
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(2)), stakeAmount);
     }
     
     // Stake reverts if contract is paused
@@ -88,7 +88,7 @@ contract StakingStakeTest is StakingBaseTest {
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
         vm.expectRevert();
-        stakingContract.stake(1, 1, stakeAmount);
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
     }
 
     // Stake reverts if caller does not have membership
@@ -100,8 +100,8 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.NoMembership.selector, user1, 1, 1));
-        stakingContract.stake(1, 1, stakeAmount);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.NoMembership.selector, user1, bytes32(uint256(1)), bytes32(uint256(1))));
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
     }
 
     // ----------------------------------------------------------------
@@ -119,10 +119,10 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        stakingContract.stake(1, 1, stakeAmount);
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
 
         // Assert
-        assertEq(stakingContract.getUserStaked(user1, 1, 1), stakeAmount);
+        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1)), bytes32(uint256(1))), stakeAmount);
     }
 }
 

@@ -276,39 +276,6 @@ contract Staking is
         emit Unstaked(user, franchiseId, tournamentId, unstakeAmount);
     }
 
-    // ------- Backward-compatible overloads (uint256 -> bytes32) -------
-    function setFranchiseTreasury(uint256 franchiseId, address treasury) external onlyRole(ADMIN_ROLE) {
-        setFranchiseTreasury(bytes32(franchiseId), treasury);
-    }
-
-    function setMembershipNft(uint256 franchiseId, uint256 tournamentId, address nft) external onlyRole(ADMIN_ROLE) {
-        setMembershipNft(bytes32(franchiseId), bytes32(tournamentId), nft);
-    }
-
-    function setTournamentWindow(uint256 tournamentId, uint64 startTime, uint64 endTime) external onlyRole(ADMIN_ROLE) {
-        setTournamentWindow(bytes32(tournamentId), startTime, endTime);
-    }
-
-    function getUserStaked(address user, uint256 franchiseId, uint256 tournamentId) external view returns (uint256) {
-        return userStakeBalance[user][bytes32(franchiseId)][bytes32(tournamentId)];
-    }
-
-    function stake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external {
-        stake(bytes32(franchiseId), bytes32(tournamentId), amount);
-    }
-
-    function unstake(uint256 franchiseId, uint256 tournamentId, uint256 amount) external {
-        unstake(bytes32(franchiseId), bytes32(tournamentId), amount);
-    }
-
-    function unstakeAll(uint256 franchiseId, uint256 tournamentId) external {
-        unstakeAll(bytes32(franchiseId), bytes32(tournamentId));
-    }
-
-    function purchaseMembership(uint256 franchiseId, uint256 tournamentId) external {
-        purchaseMembership(bytes32(franchiseId), bytes32(tournamentId));
-    }
-
     /*//////////////////////////////////////////////////////////////
                         UUPS UPGRADE FUNCTIONS
     //////////////////////////////////////////////////////////////*/
