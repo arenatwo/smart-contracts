@@ -76,8 +76,8 @@
       "inputs": [
         {
           "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ],
       "outputs": [
@@ -119,13 +119,13 @@
         },
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ],
       "outputs": [
@@ -208,13 +208,13 @@
       "inputs": [
         {
           "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ],
       "outputs": [
@@ -278,13 +278,13 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ],
       "outputs": [],
@@ -332,8 +332,8 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "treasury",
@@ -350,13 +350,13 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "nft",
@@ -399,8 +399,8 @@
       "inputs": [
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "startTime",
@@ -435,13 +435,13 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "amount",
@@ -490,8 +490,8 @@
       "inputs": [
         {
           "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ],
       "outputs": [
@@ -521,13 +521,13 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "amount",
@@ -544,13 +544,13 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ],
       "outputs": [],
@@ -585,13 +585,13 @@
         },
         {
           "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ],
       "outputs": [
@@ -609,9 +609,9 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": true,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "treasury",
@@ -641,15 +641,15 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": true,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": true,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "nft",
@@ -786,15 +786,15 @@
         },
         {
           "name": "franchiseId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": false,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": false,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "amount",
@@ -811,9 +811,9 @@
       "inputs": [
         {
           "name": "tournamentId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": true,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "startTime",
@@ -855,15 +855,15 @@
         },
         {
           "name": "franchiseId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": false,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
+          "type": "bytes32",
           "indexed": false,
-          "internalType": "uint256"
+          "internalType": "bytes32"
         },
         {
           "name": "amount",
@@ -935,13 +935,13 @@
         },
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ]
     },
@@ -1008,8 +1008,8 @@
       "inputs": [
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "startTime",
@@ -1029,13 +1029,13 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ]
     },
@@ -1055,13 +1055,13 @@
         },
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ]
     },
@@ -1076,13 +1076,13 @@
         },
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ]
     },
@@ -1118,8 +1118,8 @@
       "inputs": [
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "startTime",
@@ -1144,8 +1144,8 @@
       "inputs": [
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
           "name": "startTime",
@@ -1170,8 +1170,8 @@
       "inputs": [
         {
           "name": "tournamentId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ]
     },
@@ -1181,8 +1181,8 @@
       "inputs": [
         {
           "name": "franchiseId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "type": "bytes32",
+          "internalType": "bytes32"
         }
       ]
     },

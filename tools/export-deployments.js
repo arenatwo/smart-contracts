@@ -160,6 +160,16 @@ function exportAddresses({ broadcastDir, outputDir }) {
   }
 
   const written = [];
+  // Only keep a curated subset of contract addresses in alias files
+  const ALLOWED_KEYS = new Set([
+    "StableCoinMock",
+    "ArenaTwo",
+    "Voting",
+    "Staking",
+  ]);
+  // Enforce deterministic order in output files
+  const ORDER = ["StableCoinMock", "ArenaTwo", "Staking", "Voting"];
+
   for (const [chain, map] of chainToAddresses.entries()) {
     const outDirPerChain = path.join(outputDir, "addresses");
     // Only write human-friendly alias files (no numeric id files)
@@ -170,7 +180,13 @@ function exportAddresses({ broadcastDir, outputDir }) {
     const aliases = CHAIN_ALIASES[String(chain)] || [];
     for (const alias of aliases) {
       const aliasPath = path.join(outDirPerChain, `${alias}.json`);
-      writeJson(aliasPath, map);
+      const filtered = {};
+      for (const key of ORDER) {
+        if (ALLOWED_KEYS.has(key) && map[key]) {
+          filtered[key] = map[key];
+        }
+      }
+      writeJson(aliasPath, filtered);
       written.push(aliasPath);
     }
   }

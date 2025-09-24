@@ -13,9 +13,9 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
 contract DeployMembership is Script {
     address public constant STAKING_ADDRESS = 0x46caf401f69249F81f50fe3121Ce3b9dc4213ebE;
     
-    string public constant NAME = "Franquise 1 - Tournament 1 - Membership";
-    string public constant SYMBOL = "FRANQUISE1-TOURNAMENT1-MEM";
-    string public constant BASE_URI = "ipfs://Qm.../"; // TODO update
+    string public constant NAME = "Franquise 0 - Tournament 0 - Membership";
+    string public constant SYMBOL = "FRANQUISE0-TOURNAMENT0-MEM";
+    string public constant BASE_URI = "ipfs://bafybeiazuzfw2ovb3sxpzexqbdhwpnxlwixi4fnn4fcuukwuwdpdpaiwpa/";
 
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
