@@ -41,6 +41,7 @@ contract Distributor is
 
     /// @dev ATWO token used for distribution
     IERC20 public atwo;
+    
     /// @dev Presale contract used to read purchased ATWO amounts
     IPresale public presale;
 
