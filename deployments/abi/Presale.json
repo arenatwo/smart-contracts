@@ -33,6 +33,32 @@
     },
     {
       "type": "function",
+      "name": "PAUSER_ROLE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "UNPAUSER_ROLE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "UPGRADE_INTERFACE_VERSION",
       "inputs": [],
       "outputs": [
@@ -80,30 +106,6 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "contributed",
-      "inputs": [
-        {
-          "name": "user",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "token",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "tokenAmt",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
-      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -245,25 +247,6 @@
           "name": "",
           "type": "bool",
           "internalType": "bool"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "price",
-      "inputs": [
-        {
-          "name": "token",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -475,7 +458,7 @@
         {
           "name": "",
           "type": "uint8",
-          "internalType": "enum Presale.SaleStatus"
+          "internalType": "enum IPresale.SaleStatus"
         }
       ],
       "stateMutability": "view"
@@ -825,6 +808,11 @@
     },
     {
       "type": "error",
+      "name": "AmountZero",
+      "inputs": []
+    },
+    {
+      "type": "error",
       "name": "ERC1967InvalidImplementation",
       "inputs": [
         {
@@ -856,13 +844,56 @@
     },
     {
       "type": "error",
+      "name": "HardCapExceeded",
+      "inputs": [
+        {
+          "name": "attemptedTotal",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "hardCapAtwo",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ]
+    },
+    {
+      "type": "error",
       "name": "InvalidInitialization",
       "inputs": []
     },
     {
       "type": "error",
+      "name": "InvalidTimes",
+      "inputs": [
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ]
+    },
+    {
+      "type": "error",
       "name": "NotInitializing",
       "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "PriceZero",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
     },
     {
       "type": "error",
@@ -879,6 +910,32 @@
           "internalType": "address"
         }
       ]
+    },
+    {
+      "type": "error",
+      "name": "SaleLive",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "SaleNotLive",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "TokenNotAllowed",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "TooSmallPurchase",
+      "inputs": []
     },
     {
       "type": "error",
