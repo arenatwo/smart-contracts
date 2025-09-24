@@ -4,6 +4,7 @@ pragma solidity ^0.8.22;
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 import {MembershipNFT} from "../../src/contracts/MembershipNFT.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 /**
  * @title DeployMembership
@@ -24,7 +25,10 @@ contract DeployMembership is Script {
         console2.log("Deployer:", deployer);
 
         vm.startBroadcast(deployerPrivateKey);
-        MembershipNFT nft = new MembershipNFT(NAME, SYMBOL);
+        MembershipNFT impl = new MembershipNFT();
+        bytes memory initData = abi.encodeCall(MembershipNFT.initialize, (NAME, SYMBOL, deployer));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        MembershipNFT nft = MembershipNFT(address(proxy));
         nft.setBaseUri(BASE_URI);
 
         // Grant minter role to staking contract
@@ -32,7 +36,8 @@ contract DeployMembership is Script {
 
         vm.stopBroadcast();
 
-        console2.log("MembershipNFT deployed at:", address(nft));
+        console2.log("MembershipNFT impl:", address(impl));
+        console2.log("MembershipNFT proxy:", address(nft));
         console2.log("BaseURI:", BASE_URI);
     }
 }

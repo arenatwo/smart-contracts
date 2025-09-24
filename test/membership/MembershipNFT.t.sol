@@ -3,6 +3,16 @@ pragma solidity ^0.8.22;
 
 import {Test} from "forge-std/Test.sol";
 import {MembershipNFT} from "../../src/contracts/MembershipNFT.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
+// Simple upgraded implementation to test UUPS upgrade
+contract MembershipNFTV2 is MembershipNFT {
+    function version() external pure returns (uint256) { return 2; }
+}
+
+interface IUUPSUpgradableCaller {
+    function upgradeToAndCall(address newImplementation, bytes calldata data) external payable;
+}
 
 contract MembershipNFTTest is Test {
     MembershipNFT private nft;
@@ -10,13 +20,19 @@ contract MembershipNFTTest is Test {
     address private minter;
     address private user;
 
+    // Mirror OZ AccessControl custom error for precise revert matching (account, role)
+    error AccessControlUnauthorizedAccount(address account, bytes32 role);
+
     function setUp() public {
         owner = makeAddr("owner");
         minter = owner; // constructor grants ADMIN_ROLE and MINTER_ROLE to deployer
         user = makeAddr("user");
 
         vm.prank(owner);
-        nft = new MembershipNFT("Membership", "MEM");
+        MembershipNFT impl = new MembershipNFT();
+        bytes memory initData = abi.encodeCall(MembershipNFT.initialize, ("Membership", "MEM", owner));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        nft = MembershipNFT(address(proxy));
     }
 
     function testSetBaseUriEmitsEvent() public {
@@ -41,7 +57,7 @@ contract MembershipNFTTest is Test {
 
         // tokenId starts at 1
         string memory uri = nft.tokenURI(1);
-        assertEq(uri, string.concat(newBase, "1"));
+        assertEq(uri, string.concat(newBase, "1.json"));
     }
 
     function testSupportsInterface() public view {
@@ -53,6 +69,30 @@ contract MembershipNFTTest is Test {
         assertTrue(nft.supportsInterface(0x7965db0b));
         // random interface should be false
         assertFalse(nft.supportsInterface(0xffffffff));
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                               UUPS UPGRADE
+    //////////////////////////////////////////////////////////////*/
+
+    function testUpgrade_Reverts_WhenUnauthorized() public {
+        MembershipNFTV2 newImpl = new MembershipNFTV2();
+        bytes32 adminRole = nft.ADMIN_ROLE();
+
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, adminRole));
+        IUUPSUpgradableCaller(address(nft)).upgradeToAndCall(address(newImpl), "");
+    }
+
+    function testUpgrade_Succeeds_AsAdmin() public {
+        MembershipNFTV2 newImpl = new MembershipNFTV2();
+
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(nft)).upgradeToAndCall(address(newImpl), "");
+
+        // verify new implementation method reachable via proxy
+        uint256 v = MembershipNFTV2(address(nft)).version();
+        assertEq(v, 2);
     }
 }
 

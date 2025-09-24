@@ -51,10 +51,12 @@ abstract contract StakingBaseTest is Test {
         ERC1967Proxy proxy = new ERC1967Proxy(address(implementation), initData);
         stakingContract = Staking(address(proxy));
 
-        // Deploy Membership NFT and configure
-        vm.prank(owner);
-        membershipNft = new MembershipNFT("Membership", "MEM");
+        // Deploy Membership NFT (UUPS) and configure
         vm.startPrank(owner);
+        MembershipNFT mImpl = new MembershipNFT();
+        bytes memory mInit = abi.encodeCall(MembershipNFT.initialize, ("Membership", "MEM", owner));
+        ERC1967Proxy mProxy = new ERC1967Proxy(address(mImpl), mInit);
+        membershipNft = MembershipNFT(address(mProxy));
         membershipNft.grantRole(membershipNft.MINTER_ROLE(), address(stakingContract));
         vm.stopPrank();
 

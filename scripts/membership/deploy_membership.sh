@@ -89,7 +89,7 @@ print_status "=== Arena Two - MembershipNFT Deployment ==="
 print_status "Network: \"${NETWORK:-(env)}\""
 print_status "RPC URL: \"$RPC_URL_DISPLAY\""
 echo
-print_warning "IMPORTANT: Review DeployMembership.s.sol parameters and ensure sufficient gas."
+print_warning "IMPORTANT: Ensure NAME, SYMBOL, BASE_URI and STAKING_ADDRESS in DeployMembership.s.sol are correct."
 echo
 
 confirm_action() {
