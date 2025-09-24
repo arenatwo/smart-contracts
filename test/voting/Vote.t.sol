@@ -11,7 +11,7 @@ contract VotingVoteTest is VotingBaseTest {
                            NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
-    function testVote_Reverts_PollNotOpen() public {
+    function test_Vote_Reverts_PollNotOpen() public {
         // Close poll in base setup
         vm.prank(admin);
         voting.closePoll(TOURNAMENT_ID, MATCH_ID, POLL_ID);
@@ -21,7 +21,7 @@ contract VotingVoteTest is VotingBaseTest {
         voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), 1);
     }
 
-    function testVote_Reverts_PriceNotSet() public {
+    function test_Vote_Reverts_PriceNotSet() public {
         // Open a new poll without price in base setup
         uint256 t = 9; uint256 m = 9; uint256 p = 9;
         vm.prank(admin);
@@ -33,7 +33,7 @@ contract VotingVoteTest is VotingBaseTest {
         voting.vote(bytes32(t), bytes32(m), bytes32(p), bytes32(uint256(1)), 1);
     }
 
-    function testVote_Reverts_InvalidVoteCount_Zero() public {
+    function test_Vote_Reverts_InvalidVoteCount_Zero() public {
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(IVoting.InvalidVoteCount.selector, 0));
         voting.vote(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), 0);
@@ -43,7 +43,7 @@ contract VotingVoteTest is VotingBaseTest {
                            POSITIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
-    function testVote_Succeeds_TransfersAndEmits() public {
+    function test_Vote_Succeeds_TransfersAndEmits() public {
         uint256 userBalBefore = ArenaTwo(address(atwo)).balanceOf(user);
         uint256 treasuryBalBefore = ArenaTwo(address(atwo)).balanceOf(treasury);
 
@@ -67,7 +67,7 @@ contract VotingVoteTest is VotingBaseTest {
         assertEq(voting.getPricePerVote(TOURNAMENT_ID, MATCH_ID, POLL_ID), 1 ether);
     }
 
-    function testVote_Reverts_OptionDisabled() public {
+    function test_Vote_Reverts_OptionDisabled() public {
         // Disable option 1
         vm.prank(admin);
         voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), false);

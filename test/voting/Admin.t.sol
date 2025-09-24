@@ -5,8 +5,6 @@ import {VotingBaseTest} from "./helpers/VotingBase.t.sol";
 import {Voting} from "../../src/contracts/Voting.sol";
 import {IVoting} from "../../src/interfaces/IVoting.sol";
 
-error AccessControlUnauthorizedAccount(address account, bytes32 role);
-
 interface IUUPSUpgradableCaller {
     function upgradeToAndCall(address newImplementation, bytes calldata data) external payable;
 }
@@ -16,28 +14,44 @@ contract VotingV2 is Voting {
 }
 
 contract VotingAdminTest is VotingBaseTest {
-    
-    /*//////////////////////////////////////////////////////////////
-                           ROLE RESTRICTIONS
-    //////////////////////////////////////////////////////////////*/
-    
-    function testPauseUnpause_RoleRestrictions() public {
-        // Only PAUSER_ROLE can pause
-        bytes32 pauser = Voting(address(voting)).PAUSER_ROLE();
-        vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, pauser));
-        voting.pause();
 
+    // Mirror OZ AccessControl custom error for precise revert matching (account, role)
+    error AccessControlUnauthorizedAccount(address account, bytes32 role);
+
+    /*//////////////////////////////////////////////////////////////
+                               PAUSABLE
+    //////////////////////////////////////////////////////////////*/
+
+    function test_Pause_RevertWhenCallerNotPauser() public {
+        bytes32 pauserRole = Voting(address(voting)).PAUSER_ROLE();
+        vm.startPrank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, pauserRole));
+        voting.pause();
+        vm.stopPrank();
+    }
+
+    function test_Pause_SucceedsForPauser() public {
+        assertFalse(voting.paused());
         vm.prank(admin);
         voting.pause();
         assertTrue(voting.paused());
+    }
 
-        // Only UNPAUSER_ROLE can unpause
-        bytes32 unpauser = Voting(address(voting)).UNPAUSER_ROLE();
-        vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, unpauser));
+    function test_Unpause_RevertWhenCallerNotUnpauser() public {
+        vm.prank(admin);
+        voting.pause();
+        assertTrue(voting.paused());
+        bytes32 unpauserRole = Voting(address(voting)).UNPAUSER_ROLE();
+        vm.startPrank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, unpauserRole));
         voting.unpause();
+        vm.stopPrank();
+    }
 
+    function test_Unpause_SucceedsForUnpauser() public {
+        vm.prank(admin);
+        voting.pause();
+        assertTrue(voting.paused());
         vm.prank(admin);
         voting.unpause();
         assertFalse(voting.paused());
@@ -46,13 +60,14 @@ contract VotingAdminTest is VotingBaseTest {
     /*//////////////////////////////////////////////////////////////
                            ADMIN CONFIGURATION
     //////////////////////////////////////////////////////////////*/
-    function testSetTreasury_Reverts_ZeroAddress() public {
+
+    function test_SetTreasury_Reverts_ZeroAddress() public {
         vm.prank(admin);
         vm.expectRevert(abi.encodeWithSelector(IVoting.AddressZero.selector));
         voting.setTreasury(address(0));
     }
 
-    function testSetTreasury_EmitsEvent() public {
+    function test_SetTreasury_EmitsEvent() public {
         address newTreasury = makeAddr("newTreasury");
         vm.prank(admin);
         vm.expectEmit();
@@ -60,14 +75,14 @@ contract VotingAdminTest is VotingBaseTest {
         voting.setTreasury(newTreasury);
     }
 
-    function testSetPricePerVote_EmitsEvent() public {
+    function test_SetPricePerVote_EmitsEvent() public {
         vm.prank(admin);
         vm.expectEmit();
         emit IVoting.PricePerVoteUpdated(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
         voting.setPricePerVote(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
     }
 
-    function testOpenClosePoll_Emits() public {
+    function test_OpenClosePoll_Emits() public {
         vm.prank(admin);
         vm.expectEmit();
         emit IVoting.PollOpened(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
@@ -79,7 +94,7 @@ contract VotingAdminTest is VotingBaseTest {
         voting.closePoll(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
     }
 
-    function testSetPollOptions_BatchEnable() public {
+    function test_SetPollOptions_BatchEnable() public {
         vm.startPrank(admin);
         voting.openPoll(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)));
         bytes32[] memory options = new bytes32[](3);
@@ -95,7 +110,8 @@ contract VotingAdminTest is VotingBaseTest {
     /*//////////////////////////////////////////////////////////////
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
-    function testUpgrade_Reverts_WhenUnauthorized() public {
+    
+    function test_Upgrade_Reverts_WhenUnauthorized() public {
         VotingV2 newImpl = new VotingV2();
         bytes32 adminRole = Voting(address(voting)).ADMIN_ROLE();
 
@@ -104,7 +120,7 @@ contract VotingAdminTest is VotingBaseTest {
         IUUPSUpgradableCaller(address(voting)).upgradeToAndCall(address(newImpl), "");
     }
 
-    function testUpgrade_Succeeds_AsAdmin() public {
+    function test_Upgrade_Succeeds_AsAdmin() public {
         VotingV2 newImpl = new VotingV2();
 
         vm.prank(admin);

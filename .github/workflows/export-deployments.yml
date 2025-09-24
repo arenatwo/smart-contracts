@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      - master
-      - develop
     paths:
       - "broadcast/**/run-latest.json"
       - "tools/export-deployments.js"

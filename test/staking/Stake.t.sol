@@ -11,7 +11,7 @@ contract StakingStakeTest is StakingBaseTest {
     //////////////////////////////////////////////////////////////*/
     
     // Stake reverts if tournament window is not scheduled
-    function testStake_Reverts_TournamentNotScheduled() public {
+    function test_Stake_Reverts_TournamentNotScheduled() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
@@ -26,7 +26,7 @@ contract StakingStakeTest is StakingBaseTest {
     }
 
     // Stake reverts if tournament not yet active
-    function testStake_Reverts_TournamentNotActive_BeforeStart() public {
+    function test_Stake_Reverts_TournamentNotActive_BeforeStart() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.warp(1_000_000);
@@ -44,7 +44,7 @@ contract StakingStakeTest is StakingBaseTest {
     }
 
     // Stake reverts if tournament already finished
-    function testStake_Reverts_TournamentNotActive_AfterEnd() public {
+    function test_Stake_Reverts_TournamentNotActive_AfterEnd() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.warp(2_000_000);
@@ -62,7 +62,7 @@ contract StakingStakeTest is StakingBaseTest {
     }
 
     // Stake reverts if membership NFT not configured
-    function testStake_Reverts_MembershipNftNotSet() public {
+    function test_Stake_Reverts_MembershipNftNotSet() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
@@ -77,7 +77,7 @@ contract StakingStakeTest is StakingBaseTest {
     }
     
     // Stake reverts if contract is paused
-    function testStake_Reverts_WhenPaused() public {
+    function test_Stake_Reverts_WhenPaused() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
@@ -92,7 +92,7 @@ contract StakingStakeTest is StakingBaseTest {
     }
 
     // Stake reverts if caller does not have membership
-    function testStake_Reverts_NoMembership() public {
+    function test_Stake_Reverts_NoMembership() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
 
@@ -104,12 +104,12 @@ contract StakingStakeTest is StakingBaseTest {
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
     }
 
-    // ----------------------------------------------------------------
-    // Positive tests
-    // ----------------------------------------------------------------
+    /*//////////////////////////////////////////////////////////////
+                           POSITIVE TESTS
+    //////////////////////////////////////////////////////////////*/
 
     // Stake succeeds when caller holds membership, contract not paused, and within window
-    function testStake_Succeeds() public {
+    function test_Stake_Succeeds() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);

@@ -6,6 +6,7 @@ import {IStaking} from "../../src/interfaces/IStaking.sol";
 import {StakingV2, IUUPSUpgradableCaller} from "./helpers/StakingBase.t.sol";
 
 contract StakingAdminTest is StakingBaseTest {
+    
     // Mirror OZ AccessControl custom error for precise revert matching (account, role)
     error AccessControlUnauthorizedAccount(address account, bytes32 role);
 
@@ -13,7 +14,7 @@ contract StakingAdminTest is StakingBaseTest {
                                  PAUSE
     //////////////////////////////////////////////////////////////*/
 
-    function testPause_RevertWhenCallerNotPauser() public {
+    function test_Pause_RevertWhenCallerNotPauser() public {
         // Non-pauser cannot pause
         bytes32 pauserRole = stakingContract.PAUSER_ROLE();
         vm.startPrank(user1);
@@ -22,7 +23,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.stopPrank();
     }
 
-    function testPause_SucceedsForPauser() public {
+    function test_Pause_SucceedsForPauser() public {
         // Owner (pauser) can pause
         assertFalse(stakingContract.paused());
         vm.prank(owner);
@@ -34,7 +35,7 @@ contract StakingAdminTest is StakingBaseTest {
                                 UNPAUSE
     //////////////////////////////////////////////////////////////*/
 
-    function testUnpause_RevertWhenCallerNotUnpauser() public {
+    function test_Unpause_RevertWhenCallerNotUnpauser() public {
         // First pause by owner
         vm.prank(owner);
         stakingContract.pause();
@@ -48,7 +49,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.stopPrank();
     }
 
-    function testUnpause_SucceedsForUnpauser() public {
+    function test_Unpause_SucceedsForUnpauser() public {
         // First pause by owner
         vm.prank(owner);
         stakingContract.pause();
@@ -64,7 +65,7 @@ contract StakingAdminTest is StakingBaseTest {
                            SET STABLE TOKEN
     //////////////////////////////////////////////////////////////*/
 
-    function testSetStableToken_RevertsAddressZero() public {
+    function test_SetStableToken_RevertsAddressZero() public {
         // Arrange
         vm.prank(owner);
         
@@ -73,7 +74,7 @@ contract StakingAdminTest is StakingBaseTest {
         stakingContract.setStableToken(address(0));
     }
 
-    function testSetStableToken_EmitsEvent() public {
+    function test_SetStableToken_EmitsEvent() public {
         // Arrange
         vm.prank(owner);
         StableMock stable = new StableMock();
@@ -89,7 +90,7 @@ contract StakingAdminTest is StakingBaseTest {
                         SET FRANCHISE TREASURY
     //////////////////////////////////////////////////////////////*/
 
-    function testSetFranchiseTreasury_RevertsAddressZero() public {
+    function test_SetFranchiseTreasury_RevertsAddressZero() public {
         // Arrange
         vm.prank(owner);
         
@@ -98,7 +99,7 @@ contract StakingAdminTest is StakingBaseTest {
         stakingContract.setFranchiseTreasury(bytes32(uint256(99)), address(0));
     }
 
-    function testSetFranchiseTreasury_EmitsEvent() public {
+    function test_SetFranchiseTreasury_EmitsEvent() public {
         // Arrange
         uint256 fid = 77;
         address treasury = makeAddr("treasury");
@@ -114,7 +115,7 @@ contract StakingAdminTest is StakingBaseTest {
                          SET MEMBERSHIP NFT
     //////////////////////////////////////////////////////////////*/
 
-    function testSetMembershipNft_RevertsAddressZero() public {
+    function test_SetMembershipNft_RevertsAddressZero() public {
         // Arrange
         vm.prank(owner);
         
@@ -123,7 +124,7 @@ contract StakingAdminTest is StakingBaseTest {
         stakingContract.setMembershipNft(bytes32(uint256(42)), bytes32(uint256(24)), address(0));
     }
 
-    function testSetMembershipNft_EmitsEvent() public {
+    function test_SetMembershipNft_EmitsEvent() public {
         // Arrange
         uint256 fid = 88;
         uint256 tid = 99;
@@ -140,7 +141,7 @@ contract StakingAdminTest is StakingBaseTest {
                         SET TOURNAMENT WINDOW
     //////////////////////////////////////////////////////////////*/
 
-    function testSetTournamentWindow_Reverts_InvalidWindow() public {
+    function test_SetTournamentWindow_Reverts_InvalidWindow() public {
         uint256 tid = 123;
         uint64 start = 0;
         uint64 end = 1000;
@@ -149,7 +150,7 @@ contract StakingAdminTest is StakingBaseTest {
         stakingContract.setTournamentWindow(bytes32(tid), start, end);
     }
 
-    function testSetTournamentWindow_EmitsEvent_Succeeds() public {
+    function test_SetTournamentWindow_EmitsEvent_Succeeds() public {
         // Arrange
         uint256 tid = 124;
         uint64 start = uint64(block.timestamp + 10);
@@ -166,7 +167,7 @@ contract StakingAdminTest is StakingBaseTest {
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
 
-    function testUpgrade_Reverts_WhenUnauthorized() public {
+    function test_Upgrade_Reverts_WhenUnauthorized() public {
         StakingV2 newImpl = new StakingV2();
         bytes32 adminRole = stakingContract.ADMIN_ROLE();
 
@@ -175,7 +176,7 @@ contract StakingAdminTest is StakingBaseTest {
         IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl), "");
     }
 
-    function testUpgrade_Succeeds_AsAdmin() public {
+    function test_Upgrade_Succeeds_AsAdmin() public {
         StakingV2 newImpl = new StakingV2();
 
         vm.prank(owner);

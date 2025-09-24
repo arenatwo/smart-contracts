@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+/**
+ * @title IPresale
+ * @notice Interface for the Presale contract
+ */
+interface IPresale {
+
+    /*//////////////////////////////////////////////////////////////
+                              STRUCTS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Sale lifecycle states
+     */
+    enum SaleStatus { NotStarted, Live, Ended, Finalized }
+
+    /*//////////////////////////////////////////////////////////////
+                                 ERRORS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Thrown when provided sale window is invalid
+     */
+    error InvalidTimes(uint64 startTime, uint64 endTime);
+
+    /**
+     * @dev Thrown when attempting an action not allowed while sale is live
+     */
+    error SaleLive();
+
+    /**
+     * @dev Thrown when sale is not currently live
+     */
+    error SaleNotLive();
+
+    /**
+     * @dev Thrown when token is not allowed for contribution
+     */
+    error TokenNotAllowed(address token);
+
+    /**
+     * @dev Thrown when a zero amount is provided
+     */
+    error AmountZero();
+
+    /**
+     * @dev Thrown when price for a token is zero/not set
+     */
+    error PriceZero(address token);
+
+    /**
+     * @dev Thrown when computed purchased amount is zero due to precision/amount
+     */
+    error TooSmallPurchase();
+    
+    /**
+     * @dev Thrown when hard cap would be exceeded
+     */
+    error HardCapExceeded(uint256 attemptedTotal, uint256 hardCapAtwo);
+
+    /*//////////////////////////////////////////////////////////////
+                                  EVENTS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Emitted on successful contribution
+     */
+    event Contributed(address indexed user, address indexed token, uint256 amountToken, uint256 purchasedAtwo);
+    
+    /**
+     * @dev Emitted when times are updated
+     */
+    event TimesUpdated(uint64 startTime, uint64 endTime);
+
+    /**
+     * @dev Emitted when hard cap is updated
+     */
+    event HardCapUpdated(uint256 hardCapAtwo);
+
+    /**
+     * @dev Emitted when token allowlist flag changes
+     */
+    event TokenAllowed(address indexed token, bool allowed);
+
+    /**
+     * @dev Emitted when price per ATWO is updated for a token
+     */
+    event TokenPriceUpdated(address indexed token, uint256 pricePerATWO);
+
+    /**
+     * @dev Emitted when treasury is updated
+     */
+    event TreasuryUpdated(address treasury);
+
+    /*//////////////////////////////////////////////////////////////
+                                INITIALIZE
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @notice Initialize the presale contract and set the admin role
+     * @param admin Address that will be granted ADMIN_ROLE and authorized to manage parameters
+     */
+    function initialize(address admin) external;
+
+    /*//////////////////////////////////////////////////////////////
+                        EXTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @notice Pause contributions and sensitive functions
+     */
+    function pause() external;
+
+    /**
+     * @notice Unpause contributions and sensitive functions
+     */
+    function unpause() external;
+
+    /**
+     * @notice Set the sale window
+     * @param _startTime Start timestamp (unix seconds)
+     * @param _endTime End timestamp (unix seconds)
+     * @dev Reverts with InvalidTimes if start >= end; reverts with SaleLive if called while sale is Live
+     */
+    function setTimes(uint64 _startTime, uint64 _endTime) external;
+
+    /**
+     * @notice Set the hard cap in ATWO units for the presale
+     * @param _hardCapAtwo New hard cap in ATWO units
+     */
+    function setHardCapAtwo(uint256 _hardCapAtwo) external;
+
+    /**
+     * @notice Allow or disallow a contribution token
+     * @param token Address of the token
+     * @param allowed Whether the token is allowed (true) or not (false)
+     */
+    function setTokenAllowed(address token, bool allowed) external;
+
+    /**
+     * @notice Set price per 1 ATWO for an allowed token
+     * @param token Address of the allowed token
+     * @param _pricePerATWO Price per 1 ATWO expressed in token decimals
+     * @dev Reverts with TokenNotAllowed if the token is not allowed
+     */
+    function setTokenPrice(address token, uint256 _pricePerATWO) external;
+
+    /**
+     * @notice Set the treasury address that will receive contributions immediately (if set)
+     * @param _treasury Address of the treasury (can be zero to keep funds in-contract)
+     */
+    function setTreasury(address _treasury) external;
+
+    /**
+     * @notice Get the current lifecycle status of the sale
+     * @return current sale lifecycle status
+     */
+    function status() external view returns (SaleStatus);
+
+    /**
+     * @notice Contribute with an allowed stable token during the live sale window
+     * @param token Address of an allowed stable token
+     * @param amount Amount of token to contribute
+     * @dev Reverts with SaleNotLive, TokenNotAllowed, AmountZero, PriceZero, TooSmallPurchase, HardCapExceeded
+     */
+    function contributeToken(address token, uint256 amount) external;
+
+    /**
+     * @notice Get the total ATWO purchased by a user across contributions
+     * @param user Address of the contributor
+     * @return total ATWO purchased by user across contributions
+     */
+    function purchasedAtwo(address user) external view returns (uint256);
+}
+
+

@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {PresaleBaseTest, PresaleV2, IUUPSUpgradableCaller} from "./helpers/PresaleBase.t.sol";
+import {IPresale} from "../../src/interfaces/IPresale.sol";
+import {Presale} from "../../src/contracts/Presale.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+
+contract Presale_Admin is PresaleBaseTest {
+
+    // Mirror OZ AccessControl custom error for precise revert matching (account, role)
+    error AccessControlUnauthorizedAccount(address account, bytes32 role);
+
+    /*//////////////////////////////////////////////////////////////
+                               PAUSABLE
+    //////////////////////////////////////////////////////////////*/
+
+    function test_Pause_RevertWhenCallerNotPauser() public {
+        bytes32 pauserRole = presale.PAUSER_ROLE();
+        vm.startPrank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, pauserRole));
+        presale.pause();
+        vm.stopPrank();
+    }
+
+    function test_Pause_SucceedsForPauser() public {
+        assertFalse(presale.paused());
+        vm.prank(admin);
+        presale.pause();
+        assertTrue(presale.paused());
+    }
+
+    function test_Unpause_RevertWhenCallerNotUnpauser() public {
+        vm.prank(admin);
+        presale.pause();
+        assertTrue(presale.paused());
+
+        bytes32 unpauserRole = presale.UNPAUSER_ROLE();
+        vm.startPrank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, unpauserRole));
+        presale.unpause();
+        vm.stopPrank();
+    }
+
+    function test_Unpause_SucceedsForUnpauser() public {
+        vm.prank(admin);
+        presale.pause();
+        assertTrue(presale.paused());
+
+        vm.prank(admin);
+        presale.unpause();
+        assertFalse(presale.paused());
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                               SETTERS
+    //////////////////////////////////////////////////////////////*/
+
+    function test_Admin_Setters() public {
+        // Move out of live window
+        vm.warp(block.timestamp - 2);
+        vm.prank(admin);
+        presale.setTimes(uint64(block.timestamp + 100), uint64(block.timestamp + 200));
+        vm.prank(admin);
+        presale.setHardCapAtwo(123e18);
+        vm.prank(admin);
+        presale.setTokenAllowed(address(0xBEEF), true);
+        vm.prank(admin);
+        presale.setTokenPrice(address(0xBEEF), 42);
+        vm.prank(admin);
+        presale.setTreasury(address(0xCAFE));
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                NEGATIVE
+    //////////////////////////////////////////////////////////////*/
+
+    function test_SetTimes_Reverts_SaleLive() public {
+        // Base leaves sale Live; changing times should revert
+        vm.prank(admin);
+        vm.expectRevert(IPresale.SaleLive.selector);
+        presale.setTimes(uint64(block.timestamp + 1000), uint64(block.timestamp + 2000));
+    }
+
+    function test_SetTimes_Reverts_InvalidTimes() public {
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(IPresale.InvalidTimes.selector, uint64(100), uint64(100)));
+        presale.setTimes(100, 100);
+    }
+
+    function test_SetTokenPrice_Reverts_TokenNotAllowed() public {
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(IPresale.TokenNotAllowed.selector, address(0xBEEF)));
+        presale.setTokenPrice(address(0xBEEF), 1);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                  VIEWS
+    //////////////////////////////////////////////////////////////*/
+
+    function test_Status_Returns_NotStarted_Live_Ended() public {
+        Presale impl = new Presale();
+        bytes memory initData = abi.encodeCall(Presale.initialize, (admin));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        Presale p = Presale(address(proxy));
+
+        vm.prank(admin);
+        p.setTimes(uint64(block.timestamp + 100), uint64(block.timestamp + 200));
+        assertEq(uint8(p.status()), uint8(IPresale.SaleStatus.NotStarted));
+
+        vm.warp(block.timestamp + 150);
+        assertEq(uint8(p.status()), uint8(IPresale.SaleStatus.Live));
+
+        vm.warp(block.timestamp + 100);
+        assertEq(uint8(p.status()), uint8(IPresale.SaleStatus.Ended));
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                               UUPS UPGRADE
+    //////////////////////////////////////////////////////////////*/
+
+    function test_Upgrade_Reverts_WhenUnauthorized() public {
+        PresaleV2 newImpl = new PresaleV2();
+        bytes32 adminRole = presale.ADMIN_ROLE();
+
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, adminRole));
+        IUUPSUpgradableCaller(address(presale)).upgradeToAndCall(address(newImpl), "");
+    }
+
+    function test_Upgrade_Succeeds_AsAdmin() public {
+        PresaleV2 newImpl = new PresaleV2();
+
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(presale)).upgradeToAndCall(address(newImpl), "");
+
+        uint256 v = PresaleV2(address(presale)).version();
+        assertEq(v, 2);
+    }
+
+
+}
+
+

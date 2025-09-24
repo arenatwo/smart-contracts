@@ -11,7 +11,7 @@ contract StakingUnstakeTest is StakingBaseTest {
     //////////////////////////////////////////////////////////////*/
     
     // Unstake reverts when user has no stake
-    function testUnstake_Reverts_NoStake() public {
+    function test_Unstake_Reverts_NoStake() public {
         // Arrange
         vm.warp(block.timestamp + 8 days);
 
@@ -22,7 +22,7 @@ contract StakingUnstakeTest is StakingBaseTest {
     }
 
     // Unstake reverts when requesting more than staked
-    function testUnstake_Reverts_Insufficient() public {
+    function test_Unstake_Reverts_Insufficient() public {
         // Arrange
         uint256 stakeAmount = 500 * 10**18;
         uint256 request = 700 * 10**18;
@@ -53,12 +53,12 @@ contract StakingUnstakeTest is StakingBaseTest {
         stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), request);
     }
 
-    // ----------------------------------------------------------------
-    // Positive tests
-    // ----------------------------------------------------------------
+    /*//////////////////////////////////////////////////////////////
+                           POSITIVE TESTS
+    //////////////////////////////////////////////////////////////*/
 
     // Unstake all after tournament window closes
-    function testUnstakeAll_Succeeds() public {
+    function test_UnstakeAll_Succeeds() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
@@ -78,7 +78,7 @@ contract StakingUnstakeTest is StakingBaseTest {
     }
 
     // Unstake partial amount returns only requested tokens and updates balance
-    function testUnstake_Partial_Succeeds() public {
+    function test_Unstake_Partial_Succeeds() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         uint256 partialAmount = 400 * 10**18;

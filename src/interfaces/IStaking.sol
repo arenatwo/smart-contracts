@@ -80,7 +80,6 @@ interface IStaking {
                               EVENTS
     //////////////////////////////////////////////////////////////*/
 
-
     /**
      * @dev Emitted when the stable token used for payments is updated
      * @param token Stable token address

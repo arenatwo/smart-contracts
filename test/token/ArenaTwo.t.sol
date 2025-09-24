@@ -28,7 +28,7 @@ contract ArenaTwoTokenTest is Test {
         token = new ArenaTwo();
     }
     
-    function testInitialState() public view {
+    function test_InitialState() public view {
         assertEq(token.name(), "ArenaTwo");
         assertEq(token.symbol(), "ATWO");
         assertEq(token.decimals(), 18);
@@ -36,7 +36,7 @@ contract ArenaTwoTokenTest is Test {
         assertEq(token.balanceOf(owner), 1_000_000 * 10**18);
     }
 
-    function testBurn() public {
+    function test_Burn() public {
         uint256 burnAmount = 1000 * 10**18;
         
         // Give some tokens to user1
@@ -52,7 +52,7 @@ contract ArenaTwoTokenTest is Test {
         assertEq(token.totalSupply(), 1_000_000 * 10**18 - burnAmount);
     }
 
-    function testBurnInsufficientBalance() public {
+    function test_Burn_InsufficientBalance() public {
         uint256 burnAmount = 1000 * 10**18;
         
         // User1 tries to burn more tokens than they have
@@ -61,7 +61,7 @@ contract ArenaTwoTokenTest is Test {
         token.burn(burnAmount);
     }
 
-    function testTransfer() public {
+    function test_Transfer() public {
         uint256 transferAmount = 1000 * 10**18;
         
         vm.prank(owner);
@@ -72,7 +72,7 @@ contract ArenaTwoTokenTest is Test {
         assertEq(token.balanceOf(owner), 1_000_000 * 10**18 - transferAmount);
     }
 
-    function testTransferFrom() public {
+    function test_TransferFrom() public {
         uint256 transferAmount = 1000 * 10**18;
         
         // Approve user1 to spend owner's tokens

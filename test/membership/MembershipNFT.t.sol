@@ -35,7 +35,7 @@ contract MembershipNFTTest is Test {
         nft = MembershipNFT(address(proxy));
     }
 
-    function testSetBaseUriEmitsEvent() public {
+    function test_SetBaseUri_EmitsEvent() public {
         string memory newBase = "ipfs://base/";
 
         vm.prank(owner);
@@ -45,7 +45,7 @@ contract MembershipNFTTest is Test {
         nft.setBaseUri(newBase);
     }
 
-    function testTokenURIConcatenation() public {
+    function test_TokenURI_Concatenation() public {
         // set base URI
         string memory newBase = "ipfs://metadata/";
         vm.prank(owner);
@@ -60,7 +60,7 @@ contract MembershipNFTTest is Test {
         assertEq(uri, string.concat(newBase, "1.json"));
     }
 
-    function testSupportsInterface() public view {
+    function test_SupportsInterface() public view {
         // ERC165
         assertTrue(nft.supportsInterface(0x01ffc9a7));
         // ERC721
@@ -75,7 +75,7 @@ contract MembershipNFTTest is Test {
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
 
-    function testUpgrade_Reverts_WhenUnauthorized() public {
+    function test_Upgrade_Reverts_WhenUnauthorized() public {
         MembershipNFTV2 newImpl = new MembershipNFTV2();
         bytes32 adminRole = nft.ADMIN_ROLE();
 
@@ -84,7 +84,7 @@ contract MembershipNFTTest is Test {
         IUUPSUpgradableCaller(address(nft)).upgradeToAndCall(address(newImpl), "");
     }
 
-    function testUpgrade_Succeeds_AsAdmin() public {
+    function test_Upgrade_Succeeds_AsAdmin() public {
         MembershipNFTV2 newImpl = new MembershipNFTV2();
 
         vm.prank(owner);

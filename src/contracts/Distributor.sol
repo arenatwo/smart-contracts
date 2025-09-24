@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
+import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
+import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+
+import {IDistributor} from "../interfaces/IDistributor.sol";
+import {IPresale} from "../interfaces/IPresale.sol";
+
+/**
+ * @title Distributor
+ * @dev Holds ATWO and lets users claim 100% at/after TGE based on Presale contributions.
+ */
+contract Distributor is 
+    Initializable, 
+    AccessControlUpgradeable, 
+    PausableUpgradeable,
+    ReentrancyGuardUpgradeable, 
+    UUPSUpgradeable, 
+    IDistributor 
+{
+
+    using SafeERC20 for IERC20;
+
+    /*//////////////////////////////////////////////////////////////
+                                CONSTANTS
+    //////////////////////////////////////////////////////////////*/
+
+    bytes32 public constant ADMIN_ROLE = keccak256("ADMIN_ROLE");
+    bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
+    bytes32 public constant UNPAUSER_ROLE = keccak256("UNPAUSER_ROLE");
+
+    /*//////////////////////////////////////////////////////////////
+                                VARIABLES
+    //////////////////////////////////////////////////////////////*/
+
+    /// @dev ATWO token used for distribution
+    IERC20 public atwo;
+    /// @dev Presale contract used to read purchased ATWO amounts
+    IPresale public presale;
+
+    /// @dev TGE timestamp (unix seconds) after which claims are enabled
+    uint64 public tgeTimestamp;
+
+    /// @dev Amount already claimed per user
+    mapping(address => uint256) public claimed;
+
+    /*//////////////////////////////////////////////////////////////
+                           CONSTRUCTOR
+    //////////////////////////////////////////////////////////////*/
+
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                           INITIALIZE
+    //////////////////////////////////////////////////////////////*/
+
+    function initialize(address _atwo, address _presale, address admin) public initializer {
+        if (_atwo == address(0) || _presale == address(0)) revert ZeroAddress();
+
+        __AccessControl_init();
+        __Pausable_init();
+        __ReentrancyGuard_init();       
+        __UUPSUpgradeable_init();
+
+        atwo = IERC20(_atwo);
+        presale = IPresale(_presale);
+
+        _grantRole(ADMIN_ROLE, admin);
+        _grantRole(PAUSER_ROLE, admin);
+        _grantRole(UNPAUSER_ROLE, admin);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                            ADMIN FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    function pause() external onlyRole(PAUSER_ROLE) {
+        _pause();
+    }
+
+    function unpause() external onlyRole(UNPAUSER_ROLE) {
+        _unpause();
+    }
+
+    function setTgeTimestamp(uint64 ts) external onlyRole(ADMIN_ROLE) {
+        tgeTimestamp = ts;
+
+        emit TgeUpdated(ts);
+    }
+
+    function seed(uint256 amount) external onlyRole(ADMIN_ROLE) {
+        atwo.safeTransferFrom(msg.sender, address(this), amount);
+    }
+
+    function recover(address to, uint256 amount) external onlyRole(ADMIN_ROLE) {
+        atwo.safeTransfer(to, amount);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                          EXTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    function claim() external nonReentrant whenNotPaused {
+        if (!(block.timestamp >= tgeTimestamp && tgeTimestamp != 0)) revert NotTGE(uint64(block.timestamp), tgeTimestamp);
+        
+        uint256 amount = claimable(msg.sender);
+        if (amount == 0) revert NothingToClaim();
+
+        claimed[msg.sender] += amount;
+        atwo.safeTransfer(msg.sender, amount);
+
+        emit Claimed(msg.sender, amount);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                             VIEW FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    function claimable(address user) public view returns (uint256) {
+        uint256 total = presale.purchasedAtwo(user);
+        uint256 already = claimed[user];
+
+        if (total <= already) return 0;
+        
+        return total - already;
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                 UUPS
+    //////////////////////////////////////////////////////////////*/
+
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
+}
+
+
