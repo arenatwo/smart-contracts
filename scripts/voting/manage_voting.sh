@@ -35,11 +35,6 @@ if [[ -f .env ]]; then
   set -a; source .env; set +a
 fi
 
-# -------- Constants (edit per environment) --------
-VOTING_ADDR_TESTNET=${VOTING_ADDR_TESTNET:-0x3BA4ad201DB2a3bE6B0F0a0F05ae1608E7B6D733}
-VOTING_ADDR_MAINNET=${VOTING_ADDR_MAINNET:-0x0000000000000000000000000000000000000000}
-# -------------------------------------------------
-
 NETWORK=${1:-}
 ACTION=${2:-}
 
@@ -51,9 +46,9 @@ fi
 # Resolve RPC and tx type
 case "$NETWORK" in
   testnet)
-    RPC_URL="${BSC_TESTNET_RPC_URL:-}" ; VOTING_ADDR="$VOTING_ADDR_TESTNET" ;;
+    RPC_URL="${BSC_TESTNET_RPC_URL:-}" ; ;;
   mainnet)
-    RPC_URL="${BSC_MAINNET_RPC_URL:-}" ; VOTING_ADDR="$VOTING_ADDR_MAINNET" ;;
+    RPC_URL="${BSC_MAINNET_RPC_URL:-}" ; ;;
   *)
     echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
@@ -64,11 +59,6 @@ fi
 
 if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then
   echo "DEPLOYER_PRIVATE_KEY not set" >&2; exit 1
-fi
-
-if [[ "$VOTING_ADDR" == 0x0000000000000000000000000000000000000000 ]]; then
-  echo "VOTING_ADDR for $NETWORK is zero. Please set VOTING_ADDR_${NETWORK^^} in env or edit constants." >&2
-  exit 1
 fi
 
 TX_ARGS=()
@@ -85,7 +75,7 @@ print_header() {
   print_status "Network: ${NETWORK}"
   print_status "RPC URL: ${RPC_URL}"
   print_status "Deployer: ${DEPLOYER_ADDR}"
-  print_status "Contract: ${VOTING_ADDR}"
+  print_status "Contract: <resolved in script>"
   if [[ "${NETWORK}" == "testnet" ]]; then
     print_status "Tx Type: legacy"
     print_status "Gas (gwei): ${GAS_GWEI}"
@@ -106,9 +96,7 @@ confirm_or_exit() {
 
 run_script() {
   local script_path="$1"; shift
-  local sig="$1"; shift
   forge script "$script_path" \
-    --sig "$sig" "$@" \
     --rpc-url "$RPC_URL" \
     --broadcast \
     --private-key "$DEPLOYER_PRIVATE_KEY" \
@@ -119,19 +107,19 @@ run_script() {
 case "$ACTION" in
   open)
     print_header; confirm_or_exit
-    run_script script/voting/OpenPoll.s.sol "run(address)" "$VOTING_ADDR"
+    run_script script/voting/OpenPoll.s.sol
     ;;
   close)
     print_header; confirm_or_exit
-    run_script script/voting/ClosePoll.s.sol "run(address)" "$VOTING_ADDR"
+    run_script script/voting/ClosePoll.s.sol
     ;;
   set-price)
     print_header; confirm_or_exit
-    run_script script/voting/SetPricePerVote.s.sol "run(address)" "$VOTING_ADDR"
+    run_script script/voting/SetPricePerVote.s.sol
     ;;
   set-options)
     print_header; confirm_or_exit
-    run_script script/voting/SetPollOptions.s.sol "run(address)" "$VOTING_ADDR"
+    run_script script/voting/SetPollOptions.s.sol
     ;;
   *)
     echo "Unknown action: $ACTION" >&2; exit 1 ;;

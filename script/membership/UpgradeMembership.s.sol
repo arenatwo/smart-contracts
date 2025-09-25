@@ -10,8 +10,8 @@ import {MembershipNFT} from "../../src/contracts/MembershipNFT.sol";
 
 contract UpgradeMembership is Script {
     function run(address proxyAddress) external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        vm.startBroadcast(pk);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        vm.startBroadcast(deployerPrivateKey);
 
         MembershipNFT newImpl = new MembershipNFT();
         console2.log("New MembershipNFT impl:", address(newImpl));

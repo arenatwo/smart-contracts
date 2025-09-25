@@ -15,8 +15,8 @@ contract SetTokenAllowed is Script {
     address public constant PRESALE_ADDRESS = 0x0000000000000000000000000000000000000000;
 
     function run() external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(pk);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        address deployer = vm.addr(deployerPrivateKey);
 
         console2.log("Configuring Presale.allowedToken...");
         console2.log("Deployer:", deployer);
@@ -34,11 +34,13 @@ contract SetTokenAllowed is Script {
 
         Presale presale = Presale(PRESALE_ADDRESS);
 
-        vm.startBroadcast(pk);
+        vm.startBroadcast(deployerPrivateKey);
+
         for (uint256 i = 0; i < tokens.length; i++) {
             presale.setTokenAllowed(tokens[i], flags[i]);
             console2.log("setTokenAllowed", tokens[i], flags[i]);
         }
+        
         vm.stopBroadcast();
     }
 }

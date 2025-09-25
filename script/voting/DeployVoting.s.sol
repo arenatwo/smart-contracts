@@ -5,26 +5,30 @@ import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 import {Voting} from "../../src/contracts/Voting.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
  * @title DeployVoting
  * @notice Deploys Voting implementation and a UUPS proxy initialized with it
  */
 contract DeployVoting is Script {
-    address public constant ATWO_TOKEN = 0xc96F9FdBA20b9689C90A46bdc1161d75f9D4fe6A; 
 
     function run() external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(pk);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        address deployer = vm.addr(deployerPrivateKey);
 
         console2.log("Deploying Voting...");
         console2.log("Deployer:", deployer);
 
-        vm.startBroadcast(pk);
+        address token = NetworkAddresses.atwoToken();
+
+        vm.startBroadcast(deployerPrivateKey);
+
         Voting implementation = new Voting();
-        bytes memory initData = abi.encodeCall(Voting.initialize, (ATWO_TOKEN, deployer));
+        bytes memory initData = abi.encodeCall(Voting.initialize, (token, deployer));
         ERC1967Proxy proxy = new ERC1967Proxy(address(implementation), initData);
         Voting voting = Voting(address(proxy));
+        
         vm.stopBroadcast();
 
         console2.log("Voting (proxy):", address(voting));

@@ -18,7 +18,9 @@ contract DeployToken is Script {
         console2.log("Deployer:", deployer);
 
         vm.startBroadcast(deployerPrivateKey);
+
         ArenaTwo token = new ArenaTwo();
+        
         vm.stopBroadcast();
 
         console2.log("Token deployed at:", address(token));

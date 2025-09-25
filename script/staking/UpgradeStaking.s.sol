@@ -4,6 +4,7 @@ pragma solidity ^0.8.22;
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 import {Staking} from "../../src/contracts/Staking.sol";
+import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 interface IUUPS {
     function upgradeToAndCall(address newImplementation, bytes calldata data) external payable;
@@ -14,18 +15,17 @@ interface IUUPS {
  * @notice Deploys a new Staking implementation and upgrades a UUPS proxy to it
  */
 contract UpgradeStaking is Script {
-    address public constant STAKING_PROXY = 0x46caf401f69249F81f50fe3121Ce3b9dc4213ebE; 
-
     function run() external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        vm.startBroadcast(pk);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        vm.startBroadcast(deployerPrivateKey);
 
         console2.log("Deploying new Staking implementation...");
         Staking newImpl = new Staking();
         console2.log("New implementation:", address(newImpl));
 
-        console2.log("Upgrading proxy:", STAKING_PROXY);
-        IUUPS(STAKING_PROXY).upgradeToAndCall(address(newImpl), "");
+        address proxy = NetworkAddresses.staking();
+        console2.log("Upgrading proxy:", proxy);
+        IUUPS(proxy).upgradeToAndCall(address(newImpl), "");
 
         vm.stopBroadcast();
 

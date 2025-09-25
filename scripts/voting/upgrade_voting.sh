@@ -86,14 +86,14 @@ print_status "=== Arena Two - Voting Upgrade (UUPS) ==="
 print_status "Network: \"${NETWORK:-(env)}\""
 print_status "RPC URL: \"$RPC_URL_DISPLAY\""
 echo
-print_warning "IMPORTANT: Review UpgradeVoting.s.sol (proxy address) and test thoroughly."
+print_warning "IMPORTANT: Review UpgradeVoting.s.sol. Proxy is resolved on-chain via NetworkAddresses; test thoroughly."
 echo
 
 confirm_action() {
     echo
     print_warning "This will upgrade the Voting proxy to a new implementation."
     print_warning "Make sure you have:"
-    print_warning "1. Updated VOTING_PROXY in UpgradeVoting.s.sol"
+    print_warning "1. Verified NetworkAddresses for this chain has correct votingProxy()"
     print_warning "2. Verified new implementation behavior in tests"
     print_warning "3. Backed up current state / have a rollback plan"
     print_warning "4. Sufficient funds for gas"

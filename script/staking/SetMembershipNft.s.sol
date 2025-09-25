@@ -4,6 +4,7 @@ pragma solidity ^0.8.22;
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 import {Staking} from "../../src/contracts/Staking.sol";
+import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
  * @title SetMembershipNft
@@ -14,14 +15,17 @@ contract SetMembershipNft is Script {
     bytes32 constant TOURNAMENT_ID = bytes32(uint256(1));
     address constant MEMBERSHIP_NFT = address(0);
 
-    function run(address stakingAddr) external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        vm.startBroadcast(pk);
+    function run() external {
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        vm.startBroadcast(deployerPrivateKey);
+
+        address stakingAddr = NetworkAddresses.staking();
 
         console2.log("Setting membership NFT");
         console2.log("franchiseId"); console2.logBytes32(FRANCHISE_ID);
         console2.log("tournamentId"); console2.logBytes32(TOURNAMENT_ID);
         console2.log("nft"); console2.logAddress(MEMBERSHIP_NFT);
+
         console2.log("staking"); console2.logAddress(stakingAddr);
         Staking(stakingAddr).setMembershipNft(FRANCHISE_ID, TOURNAMENT_ID, MEMBERSHIP_NFT);
 

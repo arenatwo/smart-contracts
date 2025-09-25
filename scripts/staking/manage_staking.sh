@@ -33,11 +33,6 @@ if [[ -f .env ]]; then
   set -a; source .env; set +a
 fi
 
-# -------- Constants (edit per environment) --------
-STAKING_ADDR_TESTNET=${STAKING_ADDR_TESTNET:-0x46caf401f69249F81f50fe3121Ce3b9dc4213ebE}
-STAKING_ADDR_MAINNET=${STAKING_ADDR_MAINNET:-0x0000000000000000000000000000000000000000}
-# -----------------------------------------------
-
 NETWORK=${1:-}
 ACTION=${2:-}
 
@@ -47,18 +42,13 @@ if [[ -z "$NETWORK" || -z "$ACTION" ]]; then
 fi
 
 case "$NETWORK" in
-  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ; STAKING_ADDR="$STAKING_ADDR_TESTNET" ;;
-  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ; STAKING_ADDR="$STAKING_ADDR_MAINNET" ;;
+  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ; ;;
+  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ; ;;
   *) echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
 
 [[ -n "$RPC_URL" ]] || { echo "Missing RPC URL for $NETWORK" >&2; exit 1; }
 [[ -n "${DEPLOYER_PRIVATE_KEY:-}" ]] || { echo "DEPLOYER_PRIVATE_KEY not set" >&2; exit 1; }
-
-if [[ "$STAKING_ADDR" == 0x0000000000000000000000000000000000000000 ]]; then
-  echo "STAKING_ADDR for $NETWORK is zero. Please set STAKING_ADDR_${NETWORK^^} or edit constants." >&2
-  exit 1
-fi
 
 TX_ARGS=()
 if [[ "$NETWORK" == "testnet" ]]; then
@@ -74,7 +64,7 @@ print_header() {
   print_status "Network: ${NETWORK}"
   print_status "RPC URL: ${RPC_URL}"
   print_status "Deployer: ${DEPLOYER_ADDR}"
-  print_status "Contract: ${STAKING_ADDR}"
+  print_status "Contract: <resolved in script>"
   if [[ "${NETWORK}" == "testnet" ]]; then
     print_status "Tx Type: legacy"
     print_status "Gas (gwei): ${GAS_GWEI}"
@@ -95,9 +85,7 @@ confirm_or_exit() {
 
 run_script() {
   local script_path="$1"; shift
-  local sig="$1"; shift
   forge script "$script_path" \
-    --sig "$sig" "$@" \
     --rpc-url "$RPC_URL" \
     --broadcast \
     --private-key "$DEPLOYER_PRIVATE_KEY" \
@@ -108,11 +96,11 @@ run_script() {
 case "$ACTION" in
   set-window)
     print_header; confirm_or_exit
-    run_script script/staking/SetTournamentWindow.s.sol "run(address)" "$STAKING_ADDR"
+    run_script script/staking/SetTournamentWindow.s.sol
     ;;
   set-membership)
     print_header; confirm_or_exit
-    run_script script/staking/SetMembershipNft.s.sol "run(address)" "$STAKING_ADDR"
+    run_script script/staking/SetMembershipNft.s.sol
     ;;
   *)
     echo "Unknown action: $ACTION" >&2; exit 1 ;;

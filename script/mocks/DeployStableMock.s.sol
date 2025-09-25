@@ -7,10 +7,10 @@ import {StableCoinMock} from "./StableCoinMock.sol";
 
 contract DeployStableMock is Script {
     function run() external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address owner = vm.addr(pk);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        address owner = vm.addr(deployerPrivateKey);
 
-        vm.startBroadcast(pk);
+        vm.startBroadcast(deployerPrivateKey);
 
         StableCoinMock stable = new StableCoinMock("MockUSD", "mUSD", owner);
 

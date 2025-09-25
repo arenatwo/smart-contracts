@@ -12,17 +12,19 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
  */
 contract DeployPresale is Script {
     function run() external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(pk);
+        uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        address deployer = vm.addr(deployerPrivateKey);
 
         console2.log("Deploying Presale (UUPS via ERC1967Proxy)...");
         console2.log("Deployer:", deployer);
 
-        vm.startBroadcast(pk);
+        vm.startBroadcast(deployerPrivateKey);
+
         Presale implementation = new Presale();
         bytes memory initData = abi.encodeCall(Presale.initialize, (deployer));
         ERC1967Proxy proxy = new ERC1967Proxy(address(implementation), initData);
         Presale presale = Presale(address(proxy));
+        
         vm.stopBroadcast();
 
         console2.log("Presale (proxy):", address(presale));
