@@ -35,14 +35,14 @@ library NetworkAddresses {
     }
 
     function presale() internal view returns (address) {
-        if (block.chainid == 97) return 0x46caf401f69249F81f50fe3121Ce3b9dc4213ebE;
+        if (block.chainid == 97) return 0xDFf79665c317fc175124c2fCa59dBD7d5868d30D;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
     }
 
     function distributor() internal view returns (address) {
-        if (block.chainid == 97) return address(0);
+        if (block.chainid == 97) return 0x1e15dB08BF6C29456a4f914047a8fA93F5676EaB;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);

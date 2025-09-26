@@ -164,11 +164,20 @@ function exportAddresses({ broadcastDir, outputDir }) {
   const ALLOWED_KEYS = new Set([
     "StableCoinMock",
     "ArenaTwo",
-    "Voting",
     "Staking",
+    "Voting",
+    "Presale",
+    "Distributor",
   ]);
   // Enforce deterministic order in output files
-  const ORDER = ["StableCoinMock", "ArenaTwo", "Staking", "Voting"];
+  const ORDER = [
+    "StableCoinMock",
+    "ArenaTwo",
+    "Staking",
+    "Voting",
+    "Presale",
+    "Distributor",
+  ];
 
   for (const [chain, map] of chainToAddresses.entries()) {
     const outDirPerChain = path.join(outputDir, "addresses");
