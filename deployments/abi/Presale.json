@@ -94,12 +94,12 @@
       "name": "contributeToken",
       "inputs": [
         {
-          "name": "token",
+          "name": "paymentToken",
           "type": "address",
           "internalType": "address"
         },
         {
-          "name": "amount",
+          "name": "amountPayment",
           "type": "uint256",
           "internalType": "uint256"
         }
