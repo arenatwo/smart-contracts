@@ -43,17 +43,23 @@ contract Presale is
 
     /// @dev Sale window
     uint64 public startTime;
+    /// @dev Sale window
     uint64 public endTime;
 
     /// @dev Allowed stablecoins and their fixed price per 1 ATWO (denominated in token's decimals)
     mapping(address => bool) public allowedToken;
-    mapping(address => uint256) public pricePerATWO; // e.g., for USDT(6): 0.01 USDT/ATWO => pricePerATWO=10000 (1e4);
+    /// @dev Price per 1 ATWO in payment token decimals
+    mapping(address => uint256) public pricePerATWO; 
 
     /// @dev Accounting per user per token plus aggregate purchased ATWO
-    mapping(address => mapping(address => uint256)) public contributedByToken; // user => token => amount
-    mapping(address => uint256) public purchasedAtwoByUser; // in ATWO units (18-decimal semantics)
-    uint256 public totalPurchasedAtwo; // global sold amount (ATWO units)
-    uint256 public hardCapAtwo; // max ATWO sold in presale
+    mapping(address => mapping(address => uint256)) public contributedByToken; 
+    /// @dev Per-user purchased
+    mapping(address => uint256) public purchasedAtwoByUser;
+
+    /// @dev Global purchased
+    uint256 public totalPurchasedAtwo; 
+    /// @dev Hard cap on total purchased ATWO
+    uint256 public hardCapAtwo; 
 
     /*//////////////////////////////////////////////////////////////
                             CONSTRUCTOR
@@ -145,34 +151,38 @@ contract Presale is
                           EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
-    function contributeToken(address token, uint256 amount) external nonReentrant whenNotPaused {
+    function contributeToken(address paymentToken, uint256 amountPayment) external nonReentrant whenNotPaused {
         if (status() != IPresale.SaleStatus.Live) revert SaleNotLive();
-        if (!allowedToken[token]) revert TokenNotAllowed(token);
-        if (amount == 0) revert AmountZero();
-        
-        uint256 p = pricePerATWO[token];
-        if (p == 0) revert PriceZero(token);
+        if (!allowedToken[paymentToken]) revert TokenNotAllowed(paymentToken);
+        if (amountPayment == 0) revert AmountZero();
+
+        // Get price per ATWO
+        uint256 price = pricePerATWO[paymentToken];
+        // Enforce price is set
+        if (price == 0) revert PriceZero(paymentToken);
 
         // Compute ATWO purchased in 18-decimal units: amount * 1e18 / price
-        uint256 purchased = (amount * 1e18) / p;
+        uint256 purchased = (amountPayment * 1e18) / price;
+        // Enforce minimum purchase
         if (purchased == 0) revert TooSmallPurchase();
 
         // Enforce hard cap on ATWO sold
         uint256 newTotal = totalPurchasedAtwo + purchased;
         if (hardCapAtwo != 0 && newTotal > hardCapAtwo) revert HardCapExceeded(newTotal, hardCapAtwo);
 
-        contributedByToken[msg.sender][token] += amount;
+        // Update per-user and global purchased
+        contributedByToken[msg.sender][paymentToken] += amountPayment;
         purchasedAtwoByUser[msg.sender] += purchased;
         totalPurchasedAtwo += purchased;
 
         // Forward funds to treasury if set; else hold in contract
         if (treasury != address(0)) {
-            IERC20(token).safeTransferFrom(msg.sender, treasury, amount);
+            IERC20(paymentToken).safeTransferFrom(msg.sender, treasury, amountPayment);
         } else {
-            IERC20(token).safeTransferFrom(msg.sender, address(this), amount);
+            IERC20(paymentToken).safeTransferFrom(msg.sender, address(this), amountPayment);
         }
 
-        emit Contributed(msg.sender, token, amount, purchased);
+        emit Contributed(msg.sender, paymentToken, amountPayment, purchased);
     }
 
     /*//////////////////////////////////////////////////////////////

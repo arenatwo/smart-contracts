@@ -18,16 +18,24 @@ interface IStaking {
 
     /**
      * @dev Thrown when provided tournament window is invalid (start >= end)
+     * @param tournamentId Tournament identifier
+     * @param startTime Start timestamp (unix seconds)
+     * @param endTime End timestamp (unix seconds)
      */
     error InvalidTournamentWindow(bytes32 tournamentId, uint64 startTime, uint64 endTime);
 
     /**
      * @dev Thrown when membership NFT is not configured for the (franchiseId, tournamentId)
+     * @param franchiseId Franchise identifier
+     * @param tournamentId Tournament identifier
      */
     error MembershipNftNotSet(bytes32 franchiseId, bytes32 tournamentId);
 
     /**
      * @dev Thrown when the caller already has an active membership
+     * @param user Address of the user
+     * @param franchiseId Franchise identifier
+     * @param tournamentId Tournament identifier
      */
     error AlreadyMember(address user, bytes32 franchiseId, bytes32 tournamentId);
 
@@ -43,36 +51,55 @@ interface IStaking {
 
     /**
      * @dev Thrown when a franchise treasury is not configured
+     * @param franchiseId Franchise identifier
      */
     error TreasuryNotSet(bytes32 franchiseId);
 
     /**
      * @dev Thrown when a tournament window is not scheduled
+     * @param tournamentId Tournament identifier
      */
     error TournamentNotScheduled(bytes32 tournamentId);
 
     /**
      * @dev Thrown when staking is attempted outside the tournament window
+     * @param tournamentId Tournament identifier
+     * @param startTime Start timestamp (unix seconds)
+     * @param endTime End timestamp (unix seconds)
+     * @param timestamp Current timestamp (unix seconds)
      */
     error TournamentNotActive(bytes32 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
 
     /**
      * @dev Thrown when the caller doesn't hold a required membership NFT
+     * @param user Address of the user
+     * @param franchiseId Franchise identifier
+     * @param tournamentId Tournament identifier
      */
     error NoMembership(address user, bytes32 franchiseId, bytes32 tournamentId);
 
     /**
      * @dev Thrown when unstaking is attempted while the tournament is in progress
+     * @param tournamentId Tournament identifier
+     * @param startTime Start timestamp (unix seconds)
+     * @param endTime End timestamp (unix seconds)
+     * @param timestamp Current timestamp (unix seconds)
      */
     error TournamentInProgress(bytes32 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
 
     /**
      * @dev Thrown when the caller has no stake to withdraw
+     * @param user Address of the user
+     * @param franchiseId Franchise identifier
+     * @param tournamentId Tournament identifier
      */
     error NoStake(address user, bytes32 franchiseId, bytes32 tournamentId);
 
     /**
      * @dev Thrown when the requested unstake amount exceeds staked balance
+     * @param user Address of the user
+     * @param requested Requested amount
+     * @param available Available amount
      */
     error InsufficientStaked(address user, uint256 requested, uint256 available);
     

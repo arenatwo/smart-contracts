@@ -18,21 +18,32 @@ interface IVoting {
 
     /**
      * @dev Thrown when a poll is not open for voting
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
      */
     error PollNotOpen(bytes32 tournamentId, bytes32 matchId, bytes32 pollId);
 
     /**
      * @dev Thrown when price per vote is not configured for the poll
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
      */
     error PricePerVoteNotSet(bytes32 tournamentId, bytes32 matchId, bytes32 pollId);
 
     /**
      * @dev Thrown when the number of votes requested is zero
+     * @param votes Number of votes requested
      */
     error InvalidVoteCount(uint256 votes);
 
     /**
      * @dev Thrown when a poll option is not enabled
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param optionId Option identifier
      */
     error OptionNotEnabled(bytes32 tournamentId, bytes32 matchId, bytes32 pollId, bytes32 optionId);
 
@@ -223,16 +234,29 @@ interface IVoting {
 
     /**
      * @dev Returns if a poll is currently open
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @return bool True if the poll is open
      */
     function isPollOpen(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external view returns (bool);
 
     /**
      * @dev Returns configured price per vote for a poll (0 if unset)
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @return uint256 Price per vote
      */
     function getPricePerVote(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external view returns (uint256);
 
     /**
      * @dev Returns whether a given option is enabled in a poll
+     * @param tournamentId Tournament identifier
+     * @param matchId Match identifier
+     * @param pollId Poll identifier
+     * @param optionId Option identifier
+     * @return bool True if the option is enabled
      */
     function isOptionEnabled(
         bytes32 tournamentId,

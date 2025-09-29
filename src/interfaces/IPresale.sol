@@ -22,6 +22,8 @@ interface IPresale {
 
     /**
      * @dev Thrown when provided sale window is invalid
+     * @param startTime Start timestamp (unix seconds)
+     * @param endTime End timestamp (unix seconds)
      */
     error InvalidTimes(uint64 startTime, uint64 endTime);
 
@@ -37,6 +39,7 @@ interface IPresale {
 
     /**
      * @dev Thrown when token is not allowed for contribution
+     * @param token Address of the token
      */
     error TokenNotAllowed(address token);
 
@@ -47,6 +50,7 @@ interface IPresale {
 
     /**
      * @dev Thrown when price for a token is zero/not set
+     * @param token Address of the token
      */
     error PriceZero(address token);
 
@@ -57,6 +61,8 @@ interface IPresale {
     
     /**
      * @dev Thrown when hard cap would be exceeded
+     * @param attemptedTotal Attempted total
+     * @param hardCapAtwo Hard cap in ATWO units
      */
     error HardCapExceeded(uint256 attemptedTotal, uint256 hardCapAtwo);
 
@@ -66,31 +72,43 @@ interface IPresale {
 
     /**
      * @dev Emitted on successful contribution
+     * @param user Address of the contributor
+     * @param token Address of the token
+     * @param amountToken Amount of token contributed
+     * @param purchasedAtwo Amount of ATWO purchased
      */
     event Contributed(address indexed user, address indexed token, uint256 amountToken, uint256 purchasedAtwo);
     
     /**
      * @dev Emitted when times are updated
+     * @param startTime Start timestamp (unix seconds)
+     * @param endTime End timestamp (unix seconds)
      */
     event TimesUpdated(uint64 startTime, uint64 endTime);
 
     /**
      * @dev Emitted when hard cap is updated
+     * @param hardCapAtwo Hard cap in ATWO units
      */
     event HardCapUpdated(uint256 hardCapAtwo);
 
     /**
      * @dev Emitted when token allowlist flag changes
+     * @param token Address of the token
+     * @param allowed Whether the token is allowed (true) or not (false)
      */
     event TokenAllowed(address indexed token, bool allowed);
 
     /**
      * @dev Emitted when price per ATWO is updated for a token
+     * @param token Address of the token
+     * @param pricePerATWO Price per 1 ATWO expressed in token decimals
      */
     event TokenPriceUpdated(address indexed token, uint256 pricePerATWO);
 
     /**
      * @dev Emitted when treasury is updated
+     * @param treasury Address of the treasury
      */
     event TreasuryUpdated(address treasury);
 
@@ -161,11 +179,11 @@ interface IPresale {
 
     /**
      * @notice Contribute with an allowed stable token during the live sale window
-     * @param token Address of an allowed stable token
-     * @param amount Amount of token to contribute
+     * @param paymentToken Address of an allowed stable token
+     * @param amountPayment Amount of payment token to contribute
      * @dev Reverts with SaleNotLive, TokenNotAllowed, AmountZero, PriceZero, TooSmallPurchase, HardCapExceeded
      */
-    function contributeToken(address token, uint256 amount) external;
+    function contributeToken(address paymentToken, uint256 amountPayment) external;
 
     /**
      * @notice Get the total ATWO purchased by a user across contributions

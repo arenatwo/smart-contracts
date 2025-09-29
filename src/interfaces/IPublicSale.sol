@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.22;
+
+/**
+ * @title IPublicSale
+ * @notice Interface for a public sale contract where users buy ATWO at a fixed price without claims.
+ */
+interface IPublicSale {
+
+    /*//////////////////////////////////////////////////////////////
+                                  STRUCTS & ENUMS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Sale lifecycle states
+     */
+    enum SaleStatus { NotStarted, Live }
+
+    /*//////////////////////////////////////////////////////////////
+                                   ERRORS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Thrown when sale is not started
+     */
+    error SaleNotStarted();
+
+    /**
+     * @dev Thrown when token is not allowed
+     * @param token Address of the token
+     */
+    error TokenNotAllowed(address token);
+
+    /**
+     * @dev Thrown when amount is zero
+     */
+    error AmountZero();
+
+    /**
+     * @dev Thrown when price is zero
+     * @param token Address of the token
+     */
+    error PriceZero(address token);
+
+    /**
+     * @dev Thrown when purchase is too small
+     */
+    error TooSmallPurchase();
+
+    /**
+     * @dev Thrown when hard cap is exceeded
+     * @param attemptedTotal Attempted total
+     * @param hardCapAtwo Hard cap in ATWO units
+     */
+    error HardCapExceeded(uint256 attemptedTotal, uint256 hardCapAtwo);
+
+    /**
+     * @dev Thrown when a zero address is provided for a critical parameter
+     */
+    error ZeroAddress();
+
+    /**
+     * @dev Thrown when inventory is insufficient
+     * @param requestedAtwo Requested ATWO
+     * @param availableAtwo Available ATWO
+     */
+    error InsufficientAtwoBalance(uint256 requestedAtwo, uint256 availableAtwo);
+
+    /*//////////////////////////////////////////////////////////////
+                                    EVENTS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Emitted cuando un usuario compra ATWO
+     */
+    event Purchased(address indexed user, address indexed paymentToken, uint256 amountPayment, uint256 purchasedAtwo);
+
+    /**
+     * @dev Emitted when start time is updated
+     * @param startTime Start timestamp (unix seconds)
+     */
+    event StartTimeUpdated(uint64 startTime);
+
+    /**
+     * @dev Emitted when hard cap is updated
+     * @param hardCapAtwo Hard cap in ATWO units
+     */
+    event HardCapUpdated(uint256 hardCapAtwo);
+
+    /**
+     * @dev Emitted when token is allowed
+     * @param token Address of the token
+     * @param allowed Whether the token is allowed (true) or not (false)
+     */
+    event TokenAllowed(address indexed token, bool allowed);
+
+    /**
+     * @dev Emitted when token price is updated
+     * @param token Address of the token
+     * @param pricePerATWO Price per 1 ATWO expressed in token decimals
+     */
+    event TokenPriceUpdated(address indexed token, uint256 pricePerATWO);
+
+    /*//////////////////////////////////////////////////////////////
+                                   INITIALIZE
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Initialize the public sale contract
+     */
+    function initialize(address atwoToken, address admin) external;
+
+    /*//////////////////////////////////////////////////////////////
+                              ADMIN FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @notice Pause contributions and sensitive functions
+     */
+    function pause() external;
+
+    /**
+     * @notice Unpause contributions and sensitive functions
+     */
+    function unpause() external;
+
+    /**
+     * @notice Set the start time
+     * @param _startTime Start timestamp (unix seconds)
+     */
+    function setStartTime(uint64 _startTime) external;
+
+    /**
+     * @notice Set the hard cap in ATWO units
+     * @param _hardCapAtwo Hard cap in ATWO units
+     */
+    function setHardCapAtwo(uint256 _hardCapAtwo) external;
+
+    /**
+     * @notice Allow or disallow a contribution token
+     * @param token Address of the token
+     * @param allowed Whether the token is allowed (true) or not (false)
+     */
+    function setTokenAllowed(address token, bool allowed) external;
+
+    /**
+     * @notice Set price per 1 ATWO for an allowed token
+     * @param token Address of the allowed token
+     * @param _pricePerATWO Price per 1 ATWO expressed in token decimals
+     */
+    function setTokenPrice(address token, uint256 _pricePerATWO) external;
+
+    /**
+     * @notice Seed the contract with ATWO
+     * @param amount Amount of ATWO to seed
+     */
+    function seed(uint256 amount) external;
+
+    /**
+     * @notice Recover a token from the contract
+     * @param token Address of the token
+     * @param to Recipient address
+     * @param amount Amount to recover
+     */
+    function recover(address token, address to, uint256 amount) external;
+
+    /*//////////////////////////////////////////////////////////////
+                               USER FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @notice Buy ATWO with a payment token
+     * @param paymentToken Address of the payment token
+     * @param amountPayment Amount of payment token to use
+     */
+    function buyToken(address paymentToken, uint256 amountPayment) external;
+
+    /*//////////////////////////////////////////////////////////////
+                                 VIEW FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @notice Get the current lifecycle status of the sale
+     */
+    function status() external view returns (SaleStatus);
+
+    /**
+     * @notice Get the amount of ATWO purchased by a user
+     */
+    function purchasedAtwo(address user) external view returns (uint256);
+}
+
+

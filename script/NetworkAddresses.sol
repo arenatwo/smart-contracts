@@ -47,6 +47,13 @@ library NetworkAddresses {
 
         revert UnsupportedChain(block.chainid);
     }
+
+    function publicSale() internal view returns (address) {
+        if (block.chainid == 97) return address(0);
+        if (block.chainid == 56) return address(0);
+
+        revert UnsupportedChain(block.chainid);
+    }
 }
 
 

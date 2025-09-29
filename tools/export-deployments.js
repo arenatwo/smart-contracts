@@ -168,6 +168,7 @@ function exportAddresses({ broadcastDir, outputDir }) {
     "Voting",
     "Presale",
     "Distributor",
+    "PublicSale",
   ]);
   // Enforce deterministic order in output files
   const ORDER = [
@@ -177,6 +178,7 @@ function exportAddresses({ broadcastDir, outputDir }) {
     "Voting",
     "Presale",
     "Distributor",
+    "PublicSale",
   ];
 
   for (const [chain, map] of chainToAddresses.entries()) {

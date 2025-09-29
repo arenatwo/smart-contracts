@@ -138,7 +138,6 @@ contract Presale_Admin is PresaleBaseTest {
         assertEq(v, 2);
     }
 
-
 }
 
 

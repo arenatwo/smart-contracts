@@ -13,6 +13,8 @@ interface IDistributor {
 
     /**
      * @dev Thrown when claim is attempted before TGE or when TGE is unset (zero)
+     * @param nowTs Current timestamp (unix seconds)
+     * @param tgeTs TGE timestamp (unix seconds)
      */ 
     error NotTGE(uint64 nowTs, uint64 tgeTs);
 
