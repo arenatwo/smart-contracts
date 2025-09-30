@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {Presale} from "../../../src/contracts/Presale.sol";
 import {Distributor} from "../../../src/contracts/Distributor.sol";
-import {ArenaTwo} from "../../../src/contracts/ArenaTwo.sol";
+import {ATWO} from "../../../src/contracts/ArenaTwo.sol";
 import {StableCoinMock} from "../../../script/mocks/StableCoinMock.sol";
 
 // Simple upgraded implementation to test UUPS upgrade
@@ -20,7 +20,7 @@ interface IUUPSUpgradableCaller {
 abstract contract DistributorBaseTest is Test {
     Presale internal presale;
     Distributor internal distributor;
-    ArenaTwo internal atwo;
+    ATWO internal atwo;
     StableCoinMock internal usdt;
 
     address internal admin;
@@ -32,7 +32,7 @@ abstract contract DistributorBaseTest is Test {
         user = makeAddr("user");
         treasury = makeAddr("treasury");
 
-        atwo = new ArenaTwo();
+        atwo = new ATWO();
         usdt = new StableCoinMock("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000e18);
 

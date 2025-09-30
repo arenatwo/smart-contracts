@@ -3,11 +3,11 @@ pragma solidity ^0.8.22;
 
 import {Test} from "forge-std/Test.sol";
 import {stdStorage, StdStorage} from "forge-std/StdStorage.sol";
-import {ArenaTwo} from "../../../src/contracts/ArenaTwo.sol";
+import {ATWO} from "../../../src/contracts/ArenaTwo.sol";
 import {Staking} from "../../../src/contracts/Staking.sol";
 import {IStaking} from "../../../src/interfaces/IStaking.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {MembershipNFT} from "../../../src/contracts/MembershipNFT.sol";
+import {ATWOMemberNFT} from "../../../src/contracts/MembershipNFT.sol";
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 // Minimal ERC20 stable mock for membership purchase tests
@@ -28,9 +28,9 @@ interface IUUPSUpgradableCaller {
 abstract contract StakingBaseTest is Test {
     using stdStorage for StdStorage;
 
-    ArenaTwo public token;
+    ATWO public token;
     Staking public stakingContract;
-    MembershipNFT public membershipNft;
+    ATWOMemberNFT public membershipNft;
     address public owner;
     address public user1;
     address public user2;
@@ -43,7 +43,7 @@ abstract contract StakingBaseTest is Test {
 
         // Deploy token
         vm.prank(owner);
-        token = new ArenaTwo();
+        token = new ATWO();
 
         // Deploy staking implementation and UUPS proxy
         Staking implementation = new Staking();
@@ -53,10 +53,10 @@ abstract contract StakingBaseTest is Test {
 
         // Deploy Membership NFT (UUPS) and configure
         vm.startPrank(owner);
-        MembershipNFT mImpl = new MembershipNFT();
-        bytes memory mInit = abi.encodeCall(MembershipNFT.initialize, ("Membership", "MEM", owner));
+        ATWOMemberNFT mImpl = new ATWOMemberNFT();
+        bytes memory mInit = abi.encodeCall(ATWOMemberNFT.initialize, ("Membership", "MEM", owner));
         ERC1967Proxy mProxy = new ERC1967Proxy(address(mImpl), mInit);
-        membershipNft = MembershipNFT(address(mProxy));
+        membershipNft = ATWOMemberNFT(address(mProxy));
         membershipNft.grantRole(membershipNft.MINTER_ROLE(), address(stakingContract));
         vm.stopPrank();
 

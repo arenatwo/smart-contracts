@@ -3,12 +3,12 @@ pragma solidity ^0.8.22;
 
 import {Test} from "forge-std/Test.sol";
 import {Voting} from "../../../src/contracts/Voting.sol";
-import {ArenaTwo} from "../../../src/contracts/ArenaTwo.sol";
+import {ATWO} from "../../../src/contracts/ArenaTwo.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract VotingBaseTest is Test {
     Voting internal voting;
-    ArenaTwo internal atwo;
+    ATWO internal atwo;
 
     address internal admin;
     address internal user;
@@ -23,7 +23,7 @@ contract VotingBaseTest is Test {
         user = makeAddr("user");
         treasury = makeAddr("treasury");
 
-        atwo = new ArenaTwo();
+        atwo = new ATWO();
 
         // Deploy Voting implementation and UUPS proxy with initializer
         Voting impl = new Voting();

@@ -8,10 +8,10 @@ import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Ini
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
  
 /**
- * @title MembershipNFT
+ * @title ATWOMemberNFT
  * @dev ERC721 representing membership for a (franchiseId, tournamentId).
  */
-contract MembershipNFT is Initializable, ERC721Upgradeable, AccessControlUpgradeable, UUPSUpgradeable {
+contract ATWOMemberNFT is Initializable, ERC721Upgradeable, AccessControlUpgradeable, UUPSUpgradeable {
     bytes32 public constant ADMIN_ROLE = DEFAULT_ADMIN_ROLE;
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
 

@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {VotingBaseTest} from "./helpers/VotingBase.t.sol";
 import {IVoting} from "../../src/interfaces/IVoting.sol";
-import {ArenaTwo} from "../../src/contracts/ArenaTwo.sol";
+import {ATWO} from "../../src/contracts/ArenaTwo.sol";
 
 contract VotingVoteTest is VotingBaseTest {
     
@@ -44,23 +44,23 @@ contract VotingVoteTest is VotingBaseTest {
     //////////////////////////////////////////////////////////////*/
 
     function test_Vote_Succeeds_TransfersAndEmits() public {
-        uint256 userBalBefore = ArenaTwo(address(atwo)).balanceOf(user);
-        uint256 treasuryBalBefore = ArenaTwo(address(atwo)).balanceOf(treasury);
+        uint256 userBalBefore = ATWO(address(atwo)).balanceOf(user);
+        uint256 treasuryBalBefore = ATWO(address(atwo)).balanceOf(treasury);
 
         // Verify views before
         assertTrue(voting.isQuestionOpen(LEAGUE_ID, MATCH_ID, QUESTION_ID));
         assertEq(voting.getPricePerVote(LEAGUE_ID, MATCH_ID, QUESTION_ID), 1 ether);
 
         vm.startPrank(user);
-        ArenaTwo(address(atwo)).approve(address(voting), type(uint256).max);
+        ATWO(address(atwo)).approve(address(voting), type(uint256).max);
         vm.expectEmit();
         emit IVoting.VoteCast(user, LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 3, 3 ether);
         // Option 1 is enabled in base setup
         voting.vote(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 3);
         vm.stopPrank();
 
-        assertEq(ArenaTwo(address(atwo)).balanceOf(user), userBalBefore - 3 ether);
-        assertEq(ArenaTwo(address(atwo)).balanceOf(treasury), treasuryBalBefore + 3 ether);
+        assertEq(ATWO(address(atwo)).balanceOf(user), userBalBefore - 3 ether);
+        assertEq(ATWO(address(atwo)).balanceOf(treasury), treasuryBalBefore + 3 ether);
 
         // Verify views after (unchanged for these values)
         assertTrue(voting.isQuestionOpen(LEAGUE_ID, MATCH_ID, QUESTION_ID));

@@ -6,7 +6,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
 import {Presale} from "../../../src/contracts/Presale.sol";
 import {Distributor} from "../../../src/contracts/Distributor.sol";
 import {IPresale} from "../../../src/interfaces/IPresale.sol";
-import {ArenaTwo} from "../../../src/contracts/ArenaTwo.sol";
+import {ATWO} from "../../../src/contracts/ArenaTwo.sol";
 import {StableCoinMock} from "../../../script/mocks/StableCoinMock.sol";
 
 // Simple upgraded implementation to test UUPS upgrade
@@ -22,7 +22,7 @@ abstract contract PresaleBaseTest is Test {
     Presale internal presale;
     Distributor internal distributor;
     StableCoinMock internal usdt;
-    ArenaTwo internal atwo;
+    ATWO internal atwo;
 
     address internal admin;
     address internal user;
@@ -35,7 +35,7 @@ abstract contract PresaleBaseTest is Test {
 
         usdt = new StableCoinMock("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000e18);
-        atwo = new ArenaTwo();
+        atwo = new ATWO();
 
         Presale impl = new Presale();
         bytes memory initData = abi.encodeCall(Presale.initialize, (admin));

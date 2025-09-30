@@ -85,7 +85,7 @@ RPC_URL_DISPLAY="$RPC_URL"
 if [[ -z "$RPC_URL_DISPLAY" ]]; then RPC_URL_DISPLAY="<not configured>"; fi
 
 echo
-print_status "=== Arena Two - MembershipNFT Deployment ==="
+print_status "=== Arena Two - ATWOMemberNFT Deployment ==="
 print_status "Network: \"${NETWORK:-(env)}\""
 print_status "RPC URL: \"$RPC_URL_DISPLAY\""
 echo
@@ -94,7 +94,7 @@ echo
 
 confirm_action() {
     echo
-    print_warning "This will deploy the MembershipNFT contract."
+    print_warning "This will deploy the ATWOMemberNFT contract."
     print_warning "Make sure you have:"
     print_warning "1. Reviewed constructor/script parameters"
     print_warning "2. Selected the correct network/RPC"

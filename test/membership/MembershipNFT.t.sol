@@ -2,11 +2,11 @@
 pragma solidity ^0.8.22;
 
 import {Test} from "forge-std/Test.sol";
-import {MembershipNFT} from "../../src/contracts/MembershipNFT.sol";
+import {ATWOMemberNFT} from "../../src/contracts/MembershipNFT.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 // Simple upgraded implementation to test UUPS upgrade
-contract MembershipNFTV2 is MembershipNFT {
+contract MembershipNFTV2 is ATWOMemberNFT {
     function version() external pure returns (uint256) { return 2; }
 }
 
@@ -15,7 +15,7 @@ interface IUUPSUpgradableCaller {
 }
 
 contract MembershipNFTTest is Test {
-    MembershipNFT private nft;
+    ATWOMemberNFT private nft;
     address private owner;
     address private minter;
     address private user;
@@ -29,10 +29,10 @@ contract MembershipNFTTest is Test {
         user = makeAddr("user");
 
         vm.prank(owner);
-        MembershipNFT impl = new MembershipNFT();
-        bytes memory initData = abi.encodeCall(MembershipNFT.initialize, ("Membership", "MEM", owner));
+        ATWOMemberNFT impl = new ATWOMemberNFT();
+        bytes memory initData = abi.encodeCall(ATWOMemberNFT.initialize, ("Membership", "MEM", owner));
         ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
-        nft = MembershipNFT(address(proxy));
+        nft = ATWOMemberNFT(address(proxy));
     }
 
     function test_SetBaseUri_EmitsEvent() public {
@@ -40,7 +40,7 @@ contract MembershipNFTTest is Test {
 
         vm.prank(owner);
         vm.expectEmit(false, false, false, true, address(nft));
-        emit MembershipNFT.BaseUriUpdated(newBase);
+        emit ATWOMemberNFT.BaseUriUpdated(newBase);
 
         nft.setBaseUri(newBase);
     }

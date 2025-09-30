@@ -42,10 +42,10 @@ esac
 if [[ -z "$RPC_URL" ]]; then print_error "RPC URL missing for $NETWORK"; exit 1; fi
 if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then print_error "DEPLOYER_PRIVATE_KEY missing"; exit 1; fi
 
-print_status "Upgrading MembershipNFT at $PROXY_ADDR on $NETWORK"
+print_status "Upgrading ATWOMemberNFT at $PROXY_ADDR on $NETWORK"
 
 confirm() {
-  print_warning "This will upgrade the MembershipNFT proxy implementation."
+  print_warning "This will upgrade the ATWOMemberNFT proxy implementation."
   read -p "Proceed? (y/N): " -n 1 -r; echo
   [[ $REPLY =~ ^[Yy]$ ]] || { print_status "Aborted"; exit 0; }
 }

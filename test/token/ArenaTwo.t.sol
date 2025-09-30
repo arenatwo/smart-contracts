@@ -2,14 +2,14 @@
 pragma solidity ^0.8.22;
 
 import {Test} from "forge-std/Test.sol";
-import {ArenaTwo} from "../../src/contracts/ArenaTwo.sol";
+import {ATWO} from "../../src/contracts/ArenaTwo.sol";
 
 /**
  * @title ERC20TokenTest
  * @dev Test contract for ERC20Token
  */
 contract ArenaTwoTokenTest is Test {
-    ArenaTwo public token;
+    ATWO public token;
     address public owner;
     address public user1;
     address public user2;
@@ -25,11 +25,11 @@ contract ArenaTwoTokenTest is Test {
         user2 = makeAddr("user2");
         
         vm.prank(owner);
-        token = new ArenaTwo();
+        token = new ATWO();
     }
     
     function test_InitialState() public view {
-        assertEq(token.name(), "ArenaTwo");
+        assertEq(token.name(), "ATWO");
         assertEq(token.symbol(), "ATWO");
         assertEq(token.decimals(), 18);
         assertEq(token.totalSupply(), 1_000_000 * 10**18);
