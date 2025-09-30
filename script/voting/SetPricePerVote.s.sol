@@ -8,12 +8,12 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
  * @title SetPricePerVote
- * @notice Sets price per vote for a poll
+ * @notice Sets price per vote for a question
  */
 contract SetPricePerVote is Script {
-    bytes32 constant TOURNAMENT_ID = bytes32(uint256(1));
+    bytes32 constant LEAGUE_ID = bytes32(uint256(1));
     bytes32 constant MATCH_ID = bytes32(uint256(1));
-    bytes32 constant POLL_ID = bytes32(uint256(1));
+    bytes32 constant QUESTION_ID = bytes32(uint256(1));
     uint256 constant PRICE_PER_VOTE_WEI = 1e18;
 
     function run() external {
@@ -23,13 +23,13 @@ contract SetPricePerVote is Script {
         address votingAddr = NetworkAddresses.voting();
 
         console2.log("Setting price per vote");
-        console2.log("tournamentId"); console2.logBytes32(TOURNAMENT_ID);
+        console2.log("leagueId"); console2.logBytes32(LEAGUE_ID);
         console2.log("matchId"); console2.logBytes32(MATCH_ID);
-        console2.log("pollId"); console2.logBytes32(POLL_ID);
+        console2.log("questionId"); console2.logBytes32(QUESTION_ID);
         console2.log("price"); console2.logUint(PRICE_PER_VOTE_WEI);
 
         console2.log("voting"); console2.logAddress(votingAddr);
-        Voting(votingAddr).setPricePerVote(TOURNAMENT_ID, MATCH_ID, POLL_ID, PRICE_PER_VOTE_WEI);
+        Voting(votingAddr).setPricePerVote(LEAGUE_ID, MATCH_ID, QUESTION_ID, PRICE_PER_VOTE_WEI);
 
         vm.stopBroadcast();
     }

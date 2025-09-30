@@ -18,26 +18,26 @@ interface IStaking {
 
     /**
      * @dev Thrown when provided tournament window is invalid (start >= end)
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
      */
-    error InvalidTournamentWindow(bytes32 tournamentId, uint64 startTime, uint64 endTime);
+    error InvalidLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime);
 
     /**
-     * @dev Thrown when membership NFT is not configured for the (franchiseId, tournamentId)
+    * @dev Thrown when membership NFT is not configured for the (franchiseId, leagueId)
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      */
-    error MembershipNftNotSet(bytes32 franchiseId, bytes32 tournamentId);
+    error MembershipNftNotSet(bytes32 franchiseId, bytes32 leagueId);
 
     /**
      * @dev Thrown when the caller already has an active membership
      * @param user Address of the user
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      */
-    error AlreadyMember(address user, bytes32 franchiseId, bytes32 tournamentId);
+    error AlreadyMember(address user, bytes32 franchiseId, bytes32 leagueId);
 
     /**
      * @dev Thrown when the stable token address is not set
@@ -57,43 +57,43 @@ interface IStaking {
 
     /**
      * @dev Thrown when a tournament window is not scheduled
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      */
-    error TournamentNotScheduled(bytes32 tournamentId);
+    error LeagueNotScheduled(bytes32 leagueId);
 
     /**
      * @dev Thrown when staking is attempted outside the tournament window
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
      * @param timestamp Current timestamp (unix seconds)
      */
-    error TournamentNotActive(bytes32 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
+    error LeagueNotActive(bytes32 leagueId, uint64 startTime, uint64 endTime, uint64 timestamp);
 
     /**
      * @dev Thrown when the caller doesn't hold a required membership NFT
      * @param user Address of the user
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      */
-    error NoMembership(address user, bytes32 franchiseId, bytes32 tournamentId);
+    error NoMembership(address user, bytes32 franchiseId, bytes32 leagueId);
 
     /**
      * @dev Thrown when unstaking is attempted while the tournament is in progress
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
      * @param timestamp Current timestamp (unix seconds)
      */
-    error TournamentInProgress(bytes32 tournamentId, uint64 startTime, uint64 endTime, uint64 timestamp);
+    error LeagueInProgress(bytes32 leagueId, uint64 startTime, uint64 endTime, uint64 timestamp);
 
     /**
      * @dev Thrown when the caller has no stake to withdraw
      * @param user Address of the user
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      */
-    error NoStake(address user, bytes32 franchiseId, bytes32 tournamentId);
+    error NoStake(address user, bytes32 franchiseId, bytes32 leagueId);
 
     /**
      * @dev Thrown when the requested unstake amount exceeds staked balance
@@ -129,36 +129,36 @@ interface IStaking {
     /**
      * @dev Emitted when a membership NFT is set/updated for a franchise+tournament
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param nft Membership NFT contract address
      */
-    event MembershipNftUpdated(bytes32 indexed franchiseId, bytes32 indexed tournamentId, address nft);
+    event MembershipNftUpdated(bytes32 indexed franchiseId, bytes32 indexed leagueId, address nft);
 
     /**
      * @dev Emitted when a tournament window is updated
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
      */
-    event TournamentWindowUpdated(bytes32 indexed tournamentId, uint64 startTime, uint64 endTime);
+    event LeagueWindowUpdated(bytes32 indexed leagueId, uint64 startTime, uint64 endTime);
 
     /**
      * @dev Emitted when a user stakes ATWO
      * @param user The staker address
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param amount Net amount staked (after fee)
      */
-    event Staked(address indexed user, bytes32 franchiseId, bytes32 tournamentId, uint256 amount);
+    event Staked(address indexed user, bytes32 franchiseId, bytes32 leagueId, uint256 amount);
 
     /**
      * @dev Emitted when a user unstakes ATWO
      * @param user The unstaker address
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param amount Amount unstaked
      */
-    event Unstaked(address indexed user, bytes32 franchiseId, bytes32 tournamentId, uint256 amount);
+    event Unstaked(address indexed user, bytes32 franchiseId, bytes32 leagueId, uint256 amount);
 
     /*//////////////////////////////////////////////////////////////
                                INITIALIZE
@@ -210,69 +210,69 @@ interface IStaking {
     function setFranchiseTreasury(bytes32 franchiseId, address treasury) external;
 
     /**
-     * @dev Set the membership NFT contract for a franchise+tournament
+    * @dev Set the membership NFT contract for a franchise+league
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param nft Membership NFT contract address
      */
-    function setMembershipNft(bytes32 franchiseId, bytes32 tournamentId, address nft) external;
+    function setMembershipNft(bytes32 franchiseId, bytes32 leagueId, address nft) external;
 
     /**
-     * @dev Set tournament window (applies to all franchises for given tournament)
-     * @param tournamentId Tournament identifier
+    * @dev Set league window (applies to all franchises for given league)
+    * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
-     * @notice Emits {TournamentWindowUpdated}
+    * @notice Emits {LeagueWindowUpdated}
      */
-    function setTournamentWindow(bytes32 tournamentId, uint64 startTime, uint64 endTime) external;
+    function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) external;
 
     /**
-     * @dev Get the amount of ATWO staked by a user in a franchise+tournament
+    * @dev Get the amount of ATWO staked by a user in a franchise+league
      * @param user The address of the user
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+    * @param leagueId League identifier
      * @return amount The staked amount
      */
-    function getUserStaked(address user, bytes32 franchiseId, bytes32 tournamentId) external view returns (uint256 amount);
+    function getUserStaked(address user, bytes32 franchiseId, bytes32 leagueId) external view returns (uint256 amount);
 
     /**
-     * @dev Stake ATWO into the Staking contract for a specific franchise and tournament
+    * @dev Stake ATWO into the Staking contract for a specific franchise and league
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+    * @param leagueId League identifier
      * @param amount Amount of ATWO to stake
      *
-     * @notice Requires caller to hold a membership NFT for (franchiseId, tournamentId)
+    * @notice Requires caller to hold a membership NFT for (franchiseId, leagueId)
      * @notice Emits {Staked}
      */
-    function stake(bytes32 franchiseId, bytes32 tournamentId, uint256 amount) external;
+    function stake(bytes32 franchiseId, bytes32 leagueId, uint256 amount) external;
 
     /**
-     * @dev Unstake previously staked ATWO
+    * @dev Unstake previously staked ATWO
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+    * @param leagueId League identifier
      * @param amount Amount to unstake (0 to unstake all)
      *
      * @notice Emits {Unstaked}
      */
-    function unstake(bytes32 franchiseId, bytes32 tournamentId, uint256 amount) external;
+    function unstake(bytes32 franchiseId, bytes32 leagueId, uint256 amount) external;
 
     /**
-     * @dev Unstake all previously staked ATWO for a franchise+tournament
+    * @dev Unstake all previously staked ATWO for a franchise+league
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+    * @param leagueId League identifier
      *
      * @notice Emits {Unstaked}
      */
-    function unstakeAll(bytes32 franchiseId, bytes32 tournamentId) external;
+    function unstakeAll(bytes32 franchiseId, bytes32 leagueId) external;
 
     /**
-     * @dev Purchase membership NFT for a specific franchise and tournament
+    * @dev Purchase membership NFT for a specific franchise and league
      * @param franchiseId Franchise identifier
-     * @param tournamentId Tournament identifier
+    * @param leagueId League identifier
      *
      * @notice Payment is made in the configured stable token to the franchise treasury
      */
-    function purchaseMembership(bytes32 franchiseId, bytes32 tournamentId) external;
+    function purchaseMembership(bytes32 franchiseId, bytes32 leagueId) external;
 }
 
 

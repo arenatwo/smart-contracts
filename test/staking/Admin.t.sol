@@ -138,19 +138,19 @@ contract StakingAdminTest is StakingBaseTest {
     }
 
     /*//////////////////////////////////////////////////////////////
-                        SET TOURNAMENT WINDOW
+                        SET LEAGUE WINDOW
     //////////////////////////////////////////////////////////////*/
 
-    function test_SetTournamentWindow_Reverts_InvalidWindow() public {
+    function test_SetLeagueWindow_Reverts_InvalidWindow() public {
         uint256 tid = 123;
         uint64 start = 0;
         uint64 end = 1000;
         vm.prank(owner);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.InvalidTournamentWindow.selector, bytes32(tid), start, end));
-        stakingContract.setTournamentWindow(bytes32(tid), start, end);
+        vm.expectRevert(abi.encodeWithSelector(IStaking.InvalidLeagueWindow.selector, bytes32(tid), start, end));
+        stakingContract.setLeagueWindow(bytes32(tid), start, end);
     }
 
-    function test_SetTournamentWindow_EmitsEvent_Succeeds() public {
+    function test_SetLeagueWindow_EmitsEvent_Succeeds() public {
         // Arrange
         uint256 tid = 124;
         uint64 start = uint64(block.timestamp + 10);
@@ -159,8 +159,8 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
-        emit IStaking.TournamentWindowUpdated(bytes32(tid), start, end);
-        stakingContract.setTournamentWindow(bytes32(tid), start, end);
+        emit IStaking.LeagueWindowUpdated(bytes32(tid), start, end);
+        stakingContract.setLeagueWindow(bytes32(tid), start, end);
     }
 
     /*//////////////////////////////////////////////////////////////

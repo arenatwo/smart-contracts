@@ -82,24 +82,24 @@ contract VotingAdminTest is VotingBaseTest {
         voting.setPricePerVote(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
     }
 
-    function test_OpenClosePoll_Emits() public {
+    function test_OpenCloseQuestion_Emits() public {
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.PollOpened(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
-        voting.openPoll(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
+        emit IVoting.QuestionOpened(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
+        voting.openQuestion(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
 
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.PollClosed(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
-        voting.closePoll(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
+        emit IVoting.QuestionClosed(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
+        voting.closeQuestion(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
     }
 
-    function test_SetPollOptions_BatchEnable() public {
+    function test_SetQuestionOptions_BatchEnable() public {
         vm.startPrank(admin);
-        voting.openPoll(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)));
+        voting.openQuestion(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)));
         bytes32[] memory options = new bytes32[](3);
         options[0] = bytes32(uint256(1)); options[1] = bytes32(uint256(2)); options[2] = bytes32(uint256(3));
-        voting.setPollOptions(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)), options, true);
+        voting.setQuestionOptions(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)), options, true);
         vm.stopPrank();
 
         assertTrue(voting.isOptionEnabled(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)), bytes32(uint256(1))));

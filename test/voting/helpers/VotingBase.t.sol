@@ -14,9 +14,9 @@ contract VotingBaseTest is Test {
     address internal user;
     address internal treasury;
 
-    bytes32 internal constant TOURNAMENT_ID = bytes32(uint256(1));
+    bytes32 internal constant LEAGUE_ID = bytes32(uint256(1));
     bytes32 internal constant MATCH_ID = bytes32(uint256(1));
-    bytes32 internal constant POLL_ID = bytes32(uint256(1));
+    bytes32 internal constant QUESTION_ID = bytes32(uint256(1));
 
     function setUp() public virtual {
         admin = makeAddr("admin");
@@ -39,13 +39,13 @@ contract VotingBaseTest is Test {
         voting.setTreasury(treasury);
 
         vm.prank(admin);
-        voting.setPricePerVote(TOURNAMENT_ID, MATCH_ID, POLL_ID, 1 ether);
+        voting.setPricePerVote(LEAGUE_ID, MATCH_ID, QUESTION_ID, 1 ether);
 
         vm.prank(admin);
-        voting.openPoll(TOURNAMENT_ID, MATCH_ID, POLL_ID);
+        voting.openQuestion(LEAGUE_ID, MATCH_ID, QUESTION_ID);
 
         // enable default option 1 for base poll
         vm.prank(admin);
-        voting.setPollOption(TOURNAMENT_ID, MATCH_ID, POLL_ID, bytes32(uint256(1)), true);
+        voting.setQuestionOption(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), true);
     }
 }

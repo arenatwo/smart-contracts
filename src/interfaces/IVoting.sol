@@ -17,20 +17,20 @@ interface IVoting {
     error AddressZero();
 
     /**
-     * @dev Thrown when a poll is not open for voting
-     * @param tournamentId Tournament identifier
+     * @dev Thrown when a question is not open for voting
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      */
-    error PollNotOpen(bytes32 tournamentId, bytes32 matchId, bytes32 pollId);
+    error QuestionNotOpen(bytes32 leagueId, bytes32 matchId, bytes32 questionId);
 
     /**
-     * @dev Thrown when price per vote is not configured for the poll
-     * @param tournamentId Tournament identifier
+     * @dev Thrown when price per vote is not configured for the question
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      */
-    error PricePerVoteNotSet(bytes32 tournamentId, bytes32 matchId, bytes32 pollId);
+    error PricePerVoteNotSet(bytes32 leagueId, bytes32 matchId, bytes32 questionId);
 
     /**
      * @dev Thrown when the number of votes requested is zero
@@ -39,13 +39,13 @@ interface IVoting {
     error InvalidVoteCount(uint256 votes);
 
     /**
-     * @dev Thrown when a poll option is not enabled
-     * @param tournamentId Tournament identifier
+     * @dev Thrown when a question option is not enabled
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param optionId Option identifier
      */
-    error OptionNotEnabled(bytes32 tournamentId, bytes32 matchId, bytes32 pollId, bytes32 optionId);
+    error OptionNotEnabled(bytes32 leagueId, bytes32 matchId, bytes32 questionId, bytes32 optionId);
 
     /*//////////////////////////////////////////////////////////////
                                   EVENTS
@@ -58,62 +58,62 @@ interface IVoting {
     event TreasuryUpdated(address treasury);
 
     /**
-     * @dev Emitted when price per vote is updated for a poll
-     * @param tournamentId Tournament identifier
+     * @dev Emitted when price per vote is updated for a question
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param pricePerVote New price per vote (denominated in ATWO smallest units)
      */
-    event PricePerVoteUpdated(bytes32 indexed tournamentId, bytes32 indexed matchId, bytes32 indexed pollId, uint256 pricePerVote);
+    event PricePerVoteUpdated(bytes32 indexed leagueId, bytes32 indexed matchId, bytes32 indexed questionId, uint256 pricePerVote);
 
     /**
-     * @dev Emitted when a poll is opened for voting
-     * @param tournamentId Tournament identifier
+     * @dev Emitted when a question is opened for voting
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      */
-    event PollOpened(bytes32 indexed tournamentId, bytes32 indexed matchId, bytes32 indexed pollId);
+    event QuestionOpened(bytes32 indexed leagueId, bytes32 indexed matchId, bytes32 indexed questionId);
 
     /**
-     * @dev Emitted when a poll is closed for voting
-     * @param tournamentId Tournament identifier
+     * @dev Emitted when a question is closed for voting
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      */
-    event PollClosed(bytes32 indexed tournamentId, bytes32 indexed matchId, bytes32 indexed pollId);
+    event QuestionClosed(bytes32 indexed leagueId, bytes32 indexed matchId, bytes32 indexed questionId);
 
     /**
      * @dev Emitted when a user casts votes
      * @param voter The voter address
-     * @param tournamentId Tournament identifier
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param optionId Chosen option identifier
      * @param votes Number of votes cast
      * @param amountSpent Amount of ATWO spent (votes * pricePerVote)
      */
     event VoteCast(
         address indexed voter,
-        bytes32 indexed tournamentId,
+        bytes32 indexed leagueId,
         bytes32 indexed matchId,
-        bytes32 pollId,
+        bytes32 questionId,
         bytes32 optionId,
         uint256 votes,
         uint256 amountSpent
     );
 
     /**
-     * @dev Emitted when a poll option enablement is updated
-     * @param tournamentId Tournament identifier
+     * @dev Emitted when a question option enablement is updated
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param optionId Option identifier
      * @param enabled Whether the option is enabled
      */
-    event PollOptionUpdated(
-        bytes32 indexed tournamentId,
+    event QuestionOptionUpdated(
+        bytes32 indexed leagueId,
         bytes32 indexed matchId,
-        bytes32 indexed pollId,
+        bytes32 indexed questionId,
         bytes32 optionId,
         bool enabled
     );
@@ -153,67 +153,67 @@ interface IVoting {
     function setTreasury(address treasury) external;
 
     /**
-     * @dev Open a poll for voting
-     * @param tournamentId Tournament identifier
+     * @dev Open a question for voting
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      */
-    function openPoll(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external;
+    function openQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external;
 
     /**
-     * @dev Close a poll for voting
-     * @param tournamentId Tournament identifier
+     * @dev Close a question for voting
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      */
-    function closePoll(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external;
+    function closeQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external;
 
     /**
-     * @dev Enable or disable a specific option within a poll
-     * @param tournamentId Tournament identifier
+     * @dev Enable or disable a specific option within a question
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param optionId Option identifier
      * @param enabled New enablement state
      */
-    function setPollOption(
-        bytes32 tournamentId,
+    function setQuestionOption(
+        bytes32 leagueId,
         bytes32 matchId,
-        bytes32 pollId,
+        bytes32 questionId,
         bytes32 optionId,
         bool enabled
     ) external;
 
     /**
-     * @dev Enable or disable multiple options within a poll
-     * @param tournamentId Tournament identifier
+     * @dev Enable or disable multiple options within a question
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param optionIds Array of option identifiers
      * @param enabled New enablement state for all provided options
      */
-    function setPollOptions(
-        bytes32 tournamentId,
+    function setQuestionOptions(
+        bytes32 leagueId,
         bytes32 matchId,
-        bytes32 pollId,
+        bytes32 questionId,
         bytes32[] calldata optionIds,
         bool enabled
     ) external;
 
     /**
-     * @dev Set price per vote for a specific poll
-     * @param tournamentId Tournament identifier
+     * @dev Set price per vote for a specific question
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param pricePerVote Price per vote (ATWO smallest units)
      */
-    function setPricePerVote(bytes32 tournamentId, bytes32 matchId, bytes32 pollId, uint256 pricePerVote) external;
+    function setPricePerVote(bytes32 leagueId, bytes32 matchId, bytes32 questionId, uint256 pricePerVote) external;
 
     /**
-     * @dev Cast votes for a given poll option
-     * @param tournamentId Tournament identifier
+     * @dev Cast votes for a given question option
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param optionId Chosen option identifier
      * @param votes Number of votes to cast (> 0)
      *
@@ -221,9 +221,9 @@ interface IVoting {
      * @notice Emits {VoteCast}
      */
     function vote(
-        bytes32 tournamentId,
+        bytes32 leagueId,
         bytes32 matchId,
-        bytes32 pollId,
+        bytes32 questionId,
         bytes32 optionId,
         uint256 votes
     ) external;
@@ -233,35 +233,35 @@ interface IVoting {
     //////////////////////////////////////////////////////////////*/
 
     /**
-     * @dev Returns if a poll is currently open
-     * @param tournamentId Tournament identifier
+     * @dev Returns if a question is currently open
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
-     * @return bool True if the poll is open
+     * @param questionId Question identifier
+     * @return bool True if the question is open
      */
-    function isPollOpen(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external view returns (bool);
+    function isQuestionOpen(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external view returns (bool);
 
     /**
-     * @dev Returns configured price per vote for a poll (0 if unset)
-     * @param tournamentId Tournament identifier
+     * @dev Returns configured price per vote for a question (0 if unset)
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @return uint256 Price per vote
      */
-    function getPricePerVote(bytes32 tournamentId, bytes32 matchId, bytes32 pollId) external view returns (uint256);
+    function getPricePerVote(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external view returns (uint256);
 
     /**
-     * @dev Returns whether a given option is enabled in a poll
-     * @param tournamentId Tournament identifier
+     * @dev Returns whether a given option is enabled in a question
+     * @param leagueId League identifier
      * @param matchId Match identifier
-     * @param pollId Poll identifier
+     * @param questionId Question identifier
      * @param optionId Option identifier
      * @return bool True if the option is enabled
      */
     function isOptionEnabled(
-        bytes32 tournamentId,
+        bytes32 leagueId,
         bytes32 matchId,
-        bytes32 pollId,
+        bytes32 questionId,
         bytes32 optionId
     ) external view returns (bool);
 }

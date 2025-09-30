@@ -7,13 +7,13 @@ import {Voting} from "../../src/contracts/Voting.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
- * @title SetPollOptions
- * @notice Enables/disables a list of options for a poll
+ * @title SetQuestionOptions
+ * @notice Enables/disables a list of options for a question
  */
-contract SetPollOptions is Script {
-    bytes32 constant TOURNAMENT_ID = bytes32(uint256(0));
+contract SetQuestionOptions is Script {
+    bytes32 constant LEAGUE_ID = bytes32(uint256(0));
     bytes32 constant MATCH_ID = bytes32(uint256(1));
-    bytes32 constant POLL_ID = bytes32(uint256(2));
+    bytes32 constant QUESTION_ID = bytes32(uint256(2));
     bytes32[] optionIds;
     bool constant ENABLED = true;
 
@@ -23,10 +23,10 @@ contract SetPollOptions is Script {
 
         address votingAddr = NetworkAddresses.voting();
 
-        console2.log("Setting poll options");
-        console2.log("tournamentId"); console2.logBytes32(TOURNAMENT_ID);
+        console2.log("Setting question options");
+        console2.log("leagueId"); console2.logBytes32(LEAGUE_ID);
         console2.log("matchId"); console2.logBytes32(MATCH_ID);
-        console2.log("pollId"); console2.logBytes32(POLL_ID);
+        console2.log("questionId"); console2.logBytes32(QUESTION_ID);
         console2.log("enabled"); console2.logBool(ENABLED);
 
         console2.log("voting"); console2.logAddress(votingAddr);
@@ -36,7 +36,7 @@ contract SetPollOptions is Script {
         localOptionIds[1] = bytes32(uint256(1));
         localOptionIds[2] = bytes32(uint256(2));
 
-        Voting(votingAddr).setPollOptions(TOURNAMENT_ID, MATCH_ID, POLL_ID, localOptionIds, ENABLED);
+        Voting(votingAddr).setQuestionOptions(LEAGUE_ID, MATCH_ID, QUESTION_ID, localOptionIds, ENABLED);
 
         vm.stopBroadcast();
     }

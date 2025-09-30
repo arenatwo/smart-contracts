@@ -10,8 +10,8 @@ contract StakingStakeTest is StakingBaseTest {
                            NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
     
-    // Stake reverts if tournament window is not scheduled
-    function test_Stake_Reverts_TournamentNotScheduled() public {
+    // Stake reverts if league window is not scheduled
+    function test_Stake_Reverts_LeagueNotScheduled() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
@@ -21,43 +21,43 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotScheduled.selector, bytes32(uint256(6))));
+        vm.expectRevert(abi.encodeWithSelector(IStaking.LeagueNotScheduled.selector, bytes32(uint256(6))));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(6)), stakeAmount);
     }
 
-    // Stake reverts if tournament not yet active
-    function test_Stake_Reverts_TournamentNotActive_BeforeStart() public {
+    // Stake reverts if league not yet active
+    function test_Stake_Reverts_LeagueNotActive_BeforeStart() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.warp(1_000_000);
         uint64 start = uint64(block.timestamp + 1000);
         uint64 end = uint64(start + 7 days);
         vm.prank(owner);
-        stakingContract.setTournamentWindow(bytes32(uint256(9)), start, end);
+        stakingContract.setLeagueWindow(bytes32(uint256(9)), start, end);
 
         // Act + Assert
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, bytes32(uint256(9)), start, end, uint64(block.timestamp)));
+        vm.expectRevert(abi.encodeWithSelector(IStaking.LeagueNotActive.selector, bytes32(uint256(9)), start, end, uint64(block.timestamp)));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(9)), stakeAmount);
     }
 
-    // Stake reverts if tournament already finished
-    function test_Stake_Reverts_TournamentNotActive_AfterEnd() public {
+    // Stake reverts if league already finished
+    function test_Stake_Reverts_LeagueNotActive_AfterEnd() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.warp(2_000_000);
         uint64 end = uint64(block.timestamp - 1);
         uint64 start = uint64(end - 7 days);
         vm.prank(owner);
-        stakingContract.setTournamentWindow(bytes32(uint256(11)), start, end);
+        stakingContract.setLeagueWindow(bytes32(uint256(11)), start, end);
 
         // Act + Assert
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TournamentNotActive.selector, bytes32(uint256(11)), start, end, uint64(block.timestamp)));
+        vm.expectRevert(abi.encodeWithSelector(IStaking.LeagueNotActive.selector, bytes32(uint256(11)), start, end, uint64(block.timestamp)));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(11)), stakeAmount);
     }
 
@@ -66,7 +66,7 @@ contract StakingStakeTest is StakingBaseTest {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
-        stakingContract.setTournamentWindow(bytes32(uint256(2)), uint64(block.timestamp), uint64(block.timestamp + 7 days));
+        stakingContract.setLeagueWindow(bytes32(uint256(2)), uint64(block.timestamp), uint64(block.timestamp + 7 days));
 
         // Act + Assert
         vm.prank(user1);

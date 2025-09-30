@@ -70,10 +70,10 @@ abstract contract StakingBaseTest is Test {
         vm.prank(owner);
         stakingContract.setMembershipPriceStable(MEMBERSHIP_PRICE);
 
-        // Tournament window active
+        // League window active
         vm.warp(1 days);
         vm.prank(owner);
-        stakingContract.setTournamentWindow(bytes32(uint256(1)), uint64(block.timestamp), uint64(block.timestamp + 7 days));
+        stakingContract.setLeagueWindow(bytes32(uint256(1)), uint64(block.timestamp), uint64(block.timestamp + 7 days));
 
         // Fund users with ATWO
         vm.prank(owner);

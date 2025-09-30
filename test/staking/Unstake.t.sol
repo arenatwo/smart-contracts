@@ -36,7 +36,7 @@ contract StakingUnstakeTest is StakingBaseTest {
         vm.warp(block.timestamp + 1);
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(
-            IStaking.TournamentInProgress.selector,
+            IStaking.LeagueInProgress.selector,
             bytes32(uint256(1)),
             uint64(block.timestamp - 1),
             uint64(block.timestamp + 7 days - 1),
