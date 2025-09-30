@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Presale} from "../../src/contracts/Presale.sol";
+import {ATWOPresale} from "../../src/contracts/ATWOPresale.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 interface IUUPS {
@@ -19,8 +19,8 @@ contract UpgradePresale is Script {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
         vm.startBroadcast(deployerPrivateKey);
 
-        console2.log("Deploying new Presale implementation...");
-        Presale newImpl = new Presale();
+        console2.log("Deploying new ATWOPresale implementation...");
+        ATWOPresale newImpl = new ATWOPresale();
         console2.log("New implementation:", address(newImpl));
 
         address presale = NetworkAddresses.presale();

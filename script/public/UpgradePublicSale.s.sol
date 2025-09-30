@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {PublicSale} from "../../src/contracts/PublicSale.sol";
+import {ATWOPublicSale} from "../../src/contracts/ATWOPublicSale.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 interface IUUPS {
@@ -16,7 +16,7 @@ contract UpgradePublicSale is Script {
         vm.startBroadcast(pk);
 
         console2.log("Deploying new PublicSale implementation...");
-        PublicSale newImpl = new PublicSale();
+        ATWOPublicSale newImpl = new ATWOPublicSale();
         console2.log("New implementation:", address(newImpl));
 
         address sale = NetworkAddresses.publicSale();

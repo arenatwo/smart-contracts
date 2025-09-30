@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {DistributorBaseTest} from "./helpers/DistributorBase.t.sol";
-import {Distributor} from "../../src/contracts/Distributor.sol";
-import {DistributorV2, IUUPSUpgradableCaller} from "./helpers/DistributorBase.t.sol";
-import {IDistributor} from "../../src/interfaces/IDistributor.sol";
+import {ATWODistributorBaseTest} from "./helpers/ATWODistributorBase.t.sol";
+import {ATWODistributor} from "../../src/contracts/ATWODistributor.sol";
+import {ATWODistributorV2, IUUPSUpgradableCaller} from "./helpers/ATWODistributorBase.t.sol";
+import {IATWODistributor} from "../../src/interfaces/IATWODistributor.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-contract Distributor_Admin is DistributorBaseTest {
+contract ATWODistributorAdminTest is ATWODistributorBaseTest {
 
     // Mirror OZ AccessControl custom error for precise revert matching (account, role)
     error AccessControlUnauthorizedAccount(address account, bytes32 role);
@@ -62,13 +62,13 @@ contract Distributor_Admin is DistributorBaseTest {
     }
 
     function test_Initialize_Reverts_ZeroAddress() public {
-        Distributor impl = new Distributor();
-        bytes memory badInit = abi.encodeCall(Distributor.initialize, (address(0), address(presale), admin));
-        vm.expectRevert(IDistributor.ZeroAddress.selector);
+        ATWODistributor impl = new ATWODistributor();
+        bytes memory badInit = abi.encodeCall(ATWODistributor.initialize, (address(0), address(presale), admin));
+        vm.expectRevert(IATWODistributor.ZeroAddress.selector);
         new ERC1967Proxy(address(impl), badInit);
 
-        bytes memory badInit2 = abi.encodeCall(Distributor.initialize, (address(atwo), address(0), admin));
-        vm.expectRevert(IDistributor.ZeroAddress.selector);
+        bytes memory badInit2 = abi.encodeCall(ATWODistributor.initialize, (address(atwo), address(0), admin));
+        vm.expectRevert(IATWODistributor.ZeroAddress.selector);
         new ERC1967Proxy(address(impl), badInit2);
     }
 
@@ -92,7 +92,7 @@ contract Distributor_Admin is DistributorBaseTest {
     //////////////////////////////////////////////////////////////*/
 
     function test_Upgrade_Reverts_WhenUnauthorized() public {
-        DistributorV2 newImpl = new DistributorV2();
+        ATWODistributorV2 newImpl = new ATWODistributorV2();
         bytes32 adminRole = distributor.ADMIN_ROLE();
 
         vm.prank(user);
@@ -101,12 +101,12 @@ contract Distributor_Admin is DistributorBaseTest {
     }
 
     function test_Upgrade_Succeeds_AsAdmin() public {
-        DistributorV2 newImpl = new DistributorV2();
+        ATWODistributorV2 newImpl = new ATWODistributorV2();
 
         vm.prank(admin);
         IUUPSUpgradableCaller(address(distributor)).upgradeToAndCall(address(newImpl), "");
 
-        uint256 v = DistributorV2(address(distributor)).version();
+        uint256 v = ATWODistributorV2(address(distributor)).version();
         assertEq(v, 2);
     }
 }

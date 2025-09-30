@@ -4,7 +4,7 @@ pragma solidity ^0.8.22;
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {PublicSale} from "../../src/contracts/PublicSale.sol";
+import {ATWOPublicSale} from "../../src/contracts/ATWOPublicSale.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 contract DeployPublicSale is Script {
@@ -18,10 +18,10 @@ contract DeployPublicSale is Script {
         address atwoToken = NetworkAddresses.atwoToken();
 
         vm.startBroadcast(pk);
-        PublicSale implementation = new PublicSale();
-        bytes memory initData = abi.encodeCall(PublicSale.initialize, (atwoToken, deployer));
+        ATWOPublicSale implementation = new ATWOPublicSale();
+        bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (atwoToken, deployer));
         ERC1967Proxy proxy = new ERC1967Proxy(address(implementation), initData);
-        PublicSale sale = PublicSale(address(proxy));
+        ATWOPublicSale sale = ATWOPublicSale(address(proxy));
         vm.stopBroadcast();
 
         console2.log("PublicSale (proxy):", address(sale));

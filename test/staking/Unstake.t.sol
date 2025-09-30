@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {StakingBaseTest} from "./helpers/StakingBase.t.sol";
-import {IStaking} from "../../src/interfaces/IStaking.sol";
+import {ATWOStakingBaseTest} from "./helpers/ATWOStakingBase.t.sol";
+import {IATWOStaking} from "../../src/interfaces/IATWOStaking.sol";
 
-contract StakingUnstakeTest is StakingBaseTest {
+contract ATWOStakingUnstakeTest is ATWOStakingBaseTest {
     
     /*//////////////////////////////////////////////////////////////
                            NEGATIVE TESTS
@@ -17,7 +17,7 @@ contract StakingUnstakeTest is StakingBaseTest {
 
         // Act + Assert
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.NoStake.selector, user1, bytes32(uint256(1)), bytes32(uint256(1))));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.NoStake.selector, user1, bytes32(uint256(1)), bytes32(uint256(1))));
         stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), 1);
     }
 
@@ -36,7 +36,7 @@ contract StakingUnstakeTest is StakingBaseTest {
         vm.warp(block.timestamp + 1);
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(
-            IStaking.LeagueInProgress.selector,
+            IATWOStaking.LeagueInProgress.selector,
             bytes32(uint256(1)),
             uint64(block.timestamp - 1),
             uint64(block.timestamp + 7 days - 1),
@@ -49,7 +49,7 @@ contract StakingUnstakeTest is StakingBaseTest {
 
         // Act + Assert
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.InsufficientStaked.selector, user1, request, stakeAmount));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.InsufficientStaked.selector, user1, request, stakeAmount));
         stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), request);
     }
 

@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {DistributorBaseTest} from "./helpers/DistributorBase.t.sol";
-import {IDistributor} from "../../src/interfaces/IDistributor.sol";
+import {ATWODistributorBaseTest} from "./helpers/ATWODistributorBase.t.sol";
+import {IATWODistributor} from "../../src/interfaces/IATWODistributor.sol";
 
-contract Distributor_External is DistributorBaseTest {
+contract ATWODistributorClaimTest is ATWODistributorBaseTest {
     
     /*//////////////////////////////////////////////////////////////
                              NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
     function test_Claim_Reverts_BeforeTGE() public {
-        vm.expectRevert(abi.encodeWithSelector(IDistributor.NotTGE.selector, uint64(block.timestamp), uint64(0)));
+        vm.expectRevert(abi.encodeWithSelector(IATWODistributor.NotTGE.selector, uint64(block.timestamp), uint64(0)));
         distributor.claim();
     }
 
@@ -36,7 +36,7 @@ contract Distributor_External is DistributorBaseTest {
         distributor.setTgeTimestamp(uint64(block.timestamp));
         vm.stopPrank();
 
-        vm.expectRevert(IDistributor.NothingToClaim.selector);
+        vm.expectRevert(IATWODistributor.NothingToClaim.selector);
         vm.prank(user);
         distributor.claim();
     }
@@ -48,7 +48,9 @@ contract Distributor_External is DistributorBaseTest {
     function test_Claim_Succeeds() public {
         vm.startPrank(user);
         usdt.approve(address(presale), 400e18);
-        presale.contributeToken(address(usdt), 400e18);
+        // contribute via presale interface
+        (bool ok1, ) = address(presale).call(abi.encodeWithSignature("contributeToken(address,uint256)", address(usdt), 400e18));
+        require(ok1, "contribute fail");
         vm.stopPrank();
 
         vm.startPrank(admin);
@@ -75,7 +77,8 @@ contract Distributor_External is DistributorBaseTest {
         // After contribution, before claim
         vm.startPrank(user);
         usdt.approve(address(presale), 250e18);
-        presale.contributeToken(address(usdt), 250e18);
+        (bool ok2, ) = address(presale).call(abi.encodeWithSignature("contributeToken(address,uint256)", address(usdt), 250e18));
+        require(ok2, "contribute fail");
         vm.stopPrank();
         assertEq(distributor.claimable(user), 250e18);
 

@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Voting} from "../../src/contracts/Voting.sol";
+import {ATWOVoting} from "../../src/contracts/ATWOVoting.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
@@ -29,7 +29,7 @@ contract SetPricePerVote is Script {
         console2.log("price"); console2.logUint(PRICE_PER_VOTE_WEI);
 
         console2.log("voting"); console2.logAddress(votingAddr);
-        Voting(votingAddr).setPricePerVote(LEAGUE_ID, MATCH_ID, QUESTION_ID, PRICE_PER_VOTE_WEI);
+        ATWOVoting(votingAddr).setPricePerVote(LEAGUE_ID, MATCH_ID, QUESTION_ID, PRICE_PER_VOTE_WEI);
 
         vm.stopBroadcast();
     }

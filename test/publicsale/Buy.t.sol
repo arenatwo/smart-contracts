@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {InstantSaleBaseTest} from "./helpers/PublicSaleBase.t.sol";
-import {IPublicSale} from "../../src/interfaces/IPublicSale.sol";
+import {ATWOPublicSaleBaseTest} from "./helpers/ATWOPublicSaleBase.t.sol";
+import {IATWOPublicSale} from "../../src/interfaces/IATWOPublicSale.sol";
 
-contract BuyInstantSaleTest is InstantSaleBaseTest {
+contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
 
     /*//////////////////////////////////////////////////////////////
                                  NEGATIVE
@@ -14,7 +14,7 @@ contract BuyInstantSaleTest is InstantSaleBaseTest {
         // Warp to just before configured start time
         uint64 st = sale.startTime();
         vm.warp(uint256(st) - 1);
-        vm.expectRevert(IPublicSale.SaleNotStarted.selector);
+        vm.expectRevert(IATWOPublicSale.SaleNotStarted.selector);
         sale.buyToken(address(usdt), 1);
     }
 
@@ -22,12 +22,12 @@ contract BuyInstantSaleTest is InstantSaleBaseTest {
         // Disable allowed token and try to use it
         vm.prank(admin);
         sale.setTokenAllowed(address(usdt), false);
-        vm.expectRevert(abi.encodeWithSelector(IPublicSale.TokenNotAllowed.selector, address(usdt)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.TokenNotAllowed.selector, address(usdt)));
         sale.buyToken(address(usdt), 1);
     }
 
     function test_Revert_AmountZero() public {
-        vm.expectRevert(IPublicSale.AmountZero.selector);
+        vm.expectRevert(IATWOPublicSale.AmountZero.selector);
         sale.buyToken(address(usdt), 0);
     }
 
@@ -36,14 +36,14 @@ contract BuyInstantSaleTest is InstantSaleBaseTest {
         sale.setTokenAllowed(address(usdt), true);
         vm.prank(admin);
         sale.setTokenPrice(address(usdt), 0);
-        vm.expectRevert(abi.encodeWithSelector(IPublicSale.PriceZero.selector, address(usdt)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.PriceZero.selector, address(usdt)));
         sale.buyToken(address(usdt), 1);
     }
 
     function test_Revert_TooSmallPurchase() public {
         vm.prank(admin);
         sale.setTokenPrice(address(usdt), type(uint256).max);
-        vm.expectRevert(IPublicSale.TooSmallPurchase.selector);
+        vm.expectRevert(IATWOPublicSale.TooSmallPurchase.selector);
         sale.buyToken(address(usdt), 1);
     }
 
@@ -52,7 +52,7 @@ contract BuyInstantSaleTest is InstantSaleBaseTest {
         sale.setHardCapAtwo(50e18);
         vm.startPrank(user);
         usdt.approve(address(sale), type(uint256).max);
-        vm.expectRevert(abi.encodeWithSelector(IPublicSale.HardCapExceeded.selector, 100e18, 50e18));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.HardCapExceeded.selector, 100e18, 50e18));
         sale.buyToken(address(usdt), 100e18);
         vm.stopPrank();
     }
@@ -63,7 +63,7 @@ contract BuyInstantSaleTest is InstantSaleBaseTest {
         sale.recover(address(atwo), admin, 500_000e18);
         vm.startPrank(user);
         usdt.approve(address(sale), type(uint256).max);
-        vm.expectRevert(abi.encodeWithSelector(IPublicSale.InsufficientAtwoBalance.selector, 100e18, 0));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.InsufficientAtwoBalance.selector, 100e18, 0));
         sale.buyToken(address(usdt), 100e18);
         vm.stopPrank();
     }

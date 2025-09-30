@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {PresaleBaseTest} from "./helpers/PresaleBase.t.sol";
-import {IPresale} from "../../src/interfaces/IPresale.sol";
+import {ATWOPresaleBaseTest} from "./helpers/ATWOPresaleBase.t.sol";
+import {IATWOPresale} from "../../src/interfaces/IATWOPresale.sol";
 import {StableCoinMock} from "../../script/mocks/StableCoinMock.sol";
 
-contract Presale_External is PresaleBaseTest {
+contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
     
     /*//////////////////////////////////////////////////////////////
                              NEGATIVE TESTS
@@ -14,7 +14,7 @@ contract Presale_External is PresaleBaseTest {
     function test_ContributeTokens_Revert_WhenNotLive() public {
         vm.warp(block.timestamp + 8 days);
         vm.prank(user);
-        vm.expectRevert(bytes4(keccak256("SaleNotLive()")));
+        vm.expectRevert(IATWOPresale.SaleNotLive.selector);
         presale.contributeToken(address(usdt), 1);
     }
 
@@ -23,14 +23,14 @@ contract Presale_External is PresaleBaseTest {
         other.mint(user, 100e18);
         vm.startPrank(user);
         other.approve(address(presale), 10e18);
-        vm.expectRevert(abi.encodeWithSelector(IPresale.TokenNotAllowed.selector, address(other)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPresale.TokenNotAllowed.selector, address(other)));
         presale.contributeToken(address(other), 10e18);
         vm.stopPrank();
     }
 
     function test_ContributeTokens_Revert_AmountZero() public {
         vm.prank(user);
-        vm.expectRevert(IPresale.AmountZero.selector);
+        vm.expectRevert(IATWOPresale.AmountZero.selector);
         presale.contributeToken(address(usdt), 0);
     }
 
@@ -42,7 +42,7 @@ contract Presale_External is PresaleBaseTest {
         other.mint(user, 1e18);
         vm.startPrank(user);
         other.approve(address(presale), 1e18);
-        vm.expectRevert(abi.encodeWithSelector(IPresale.PriceZero.selector, address(other)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPresale.PriceZero.selector, address(other)));
         presale.contributeToken(address(other), 1e18);
         vm.stopPrank();
     }
@@ -53,7 +53,7 @@ contract Presale_External is PresaleBaseTest {
         presale.setTokenPrice(address(usdt), 2e18);
         vm.startPrank(user);
         usdt.approve(address(presale), 1);
-        vm.expectRevert(IPresale.TooSmallPurchase.selector);
+        vm.expectRevert(IATWOPresale.TooSmallPurchase.selector);
         presale.contributeToken(address(usdt), 1);
         vm.stopPrank();
     }
@@ -67,7 +67,7 @@ contract Presale_External is PresaleBaseTest {
         usdt.mint(user, 200e18);
         vm.startPrank(user);
         usdt.approve(address(presale), 200e18);
-        vm.expectRevert(); // HardCapExceeded(custom) with values
+        vm.expectRevert(abi.encodeWithSelector(IATWOPresale.HardCapExceeded.selector, 200e18, 100e18));
         presale.contributeToken(address(usdt), 200e18);
         vm.stopPrank();
     }

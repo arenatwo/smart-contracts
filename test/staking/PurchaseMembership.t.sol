@@ -2,12 +2,12 @@
 pragma solidity ^0.8.22;
 
 import {Test} from "forge-std/Test.sol";
-import {Staking} from "../../src/contracts/Staking.sol";
+import {ATWOStaking} from "../../src/contracts/ATWOStaking.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {StakingBaseTest, StableMock} from "./helpers/StakingBase.t.sol";
-import {IStaking} from "../../src/interfaces/IStaking.sol";
+import {ATWOStakingBaseTest, StableMock} from "./helpers/ATWOStakingBase.t.sol";
+import {IATWOStaking} from "../../src/interfaces/IATWOStaking.sol";
 
-contract StakingPurchaseMembershipTest is StakingBaseTest {
+contract ATWOStakingPurchaseMembershipTest is ATWOStakingBaseTest {
 
     /*//////////////////////////////////////////////////////////////
                            NEGATIVE TESTS
@@ -17,7 +17,7 @@ contract StakingPurchaseMembershipTest is StakingBaseTest {
     function test_PurchaseMembership_Reverts_MissingPrereqs() public {
         // Act + Assert
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, bytes32(uint256(2)), bytes32(uint256(2))));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.MembershipNftNotSet.selector, bytes32(uint256(2)), bytes32(uint256(2))));
         stakingContract.purchaseMembership(bytes32(uint256(2)), bytes32(uint256(2)));
     }
 
@@ -30,17 +30,17 @@ contract StakingPurchaseMembershipTest is StakingBaseTest {
         membershipNft.mintMembership(user1);
 
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.AlreadyMember.selector, user1, bytes32(fId), bytes32(tId)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.AlreadyMember.selector, user1, bytes32(fId), bytes32(tId)));
         stakingContract.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 
     // Purchase reverts if stable token is not configured
     function test_PurchaseMembership_Reverts_StableTokenNotSet() public {
         uint256 fId = 3; uint256 tId = 3;
-        Staking impl = new Staking();
-        bytes memory initData = abi.encodeCall(Staking.initialize, (address(token), address(0), owner));
+        ATWOStaking impl = new ATWOStaking();
+        bytes memory initData = abi.encodeCall(ATWOStaking.initialize, (address(token), address(0), owner));
         ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
-        Staking staking2 = Staking(address(proxy));
+        ATWOStaking staking2 = ATWOStaking(address(proxy));
 
         vm.prank(owner);
         staking2.setMembershipNft(bytes32(fId), bytes32(tId), address(membershipNft));
@@ -50,7 +50,7 @@ contract StakingPurchaseMembershipTest is StakingBaseTest {
         staking2.setMembershipPriceStable(50 ether);
 
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.StableTokenNotSet.selector));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.StableTokenNotSet.selector));
         staking2.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 
@@ -65,7 +65,7 @@ contract StakingPurchaseMembershipTest is StakingBaseTest {
         stakingContract.setMembershipPriceStable(0);
 
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipPriceNotSet.selector));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.MembershipPriceNotSet.selector));
         stakingContract.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 
@@ -78,7 +78,7 @@ contract StakingPurchaseMembershipTest is StakingBaseTest {
         stakingContract.setMembershipPriceStable(50 ether);
 
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.TreasuryNotSet.selector, bytes32(fId)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.TreasuryNotSet.selector, bytes32(fId)));
         stakingContract.purchaseMembership(bytes32(fId), bytes32(tId));
     }
 

@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Distributor} from "../../src/contracts/Distributor.sol";
+import {ATWODistributor} from "../../src/contracts/ATWODistributor.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 interface IUUPS {
@@ -19,8 +19,8 @@ contract UpgradeDistributor is Script {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
         vm.startBroadcast(deployerPrivateKey);
 
-        console2.log("Deploying new Distributor implementation...");
-        Distributor newImpl = new Distributor();
+        console2.log("Deploying new ATWODistributor implementation...");
+        ATWODistributor newImpl = new ATWODistributor();
         console2.log("New implementation:", address(newImpl));
 
         address distributor = NetworkAddresses.distributor();

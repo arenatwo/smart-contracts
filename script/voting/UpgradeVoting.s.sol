@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Voting} from "../../src/contracts/Voting.sol";
+import {ATWOVoting} from "../../src/contracts/ATWOVoting.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 interface IUUPS {
@@ -20,7 +20,7 @@ contract UpgradeVoting is Script {
         vm.startBroadcast(deployerPrivateKey);
 
         console2.log("Deploying new Voting implementation...");
-        Voting newImpl = new Voting();
+        ATWOVoting newImpl = new ATWOVoting();
         console2.log("New implementation:", address(newImpl));
 
         address voting = NetworkAddresses.voting();

@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Staking} from "../../src/contracts/Staking.sol";
+import {ATWOStaking} from "../../src/contracts/ATWOStaking.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 interface IUUPS {
@@ -20,7 +20,7 @@ contract UpgradeStaking is Script {
         vm.startBroadcast(deployerPrivateKey);
 
         console2.log("Deploying new Staking implementation...");
-        Staking newImpl = new Staking();
+        ATWOStaking newImpl = new ATWOStaking();
         console2.log("New implementation:", address(newImpl));
 
         address proxy = NetworkAddresses.staking();

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {StakingBaseTest} from "./helpers/StakingBase.t.sol";
-import {IStaking} from "../../src/interfaces/IStaking.sol";
+import {ATWOStakingBaseTest} from "./helpers/ATWOStakingBase.t.sol";
+import {IATWOStaking} from "../../src/interfaces/IATWOStaking.sol";
 
-contract StakingStakeTest is StakingBaseTest {
+contract ATWOStakingStakeTest is ATWOStakingBaseTest {
     
     /*//////////////////////////////////////////////////////////////
                            NEGATIVE TESTS
@@ -21,7 +21,7 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.LeagueNotScheduled.selector, bytes32(uint256(6))));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.LeagueNotScheduled.selector, bytes32(uint256(6))));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(6)), stakeAmount);
     }
 
@@ -39,7 +39,7 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.LeagueNotActive.selector, bytes32(uint256(9)), start, end, uint64(block.timestamp)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.LeagueNotActive.selector, bytes32(uint256(9)), start, end, uint64(block.timestamp)));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(9)), stakeAmount);
     }
 
@@ -57,7 +57,7 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.LeagueNotActive.selector, bytes32(uint256(11)), start, end, uint64(block.timestamp)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.LeagueNotActive.selector, bytes32(uint256(11)), start, end, uint64(block.timestamp)));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(11)), stakeAmount);
     }
 
@@ -72,7 +72,7 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.MembershipNftNotSet.selector, bytes32(uint256(1)), bytes32(uint256(2))));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.MembershipNftNotSet.selector, bytes32(uint256(1)), bytes32(uint256(2))));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(2)), stakeAmount);
     }
     
@@ -100,7 +100,7 @@ contract StakingStakeTest is StakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.NoMembership.selector, user1, bytes32(uint256(1)), bytes32(uint256(1))));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.NoMembership.selector, user1, bytes32(uint256(1)), bytes32(uint256(1))));
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
     }
 

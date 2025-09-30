@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Staking} from "../../src/contracts/Staking.sol";
+import {ATWOStaking} from "../../src/contracts/ATWOStaking.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
@@ -27,7 +27,7 @@ contract SetMembershipNft is Script {
         console2.log("nft"); console2.logAddress(MEMBERSHIP_NFT);
 
         console2.log("staking"); console2.logAddress(stakingAddr);
-        Staking(stakingAddr).setMembershipNft(FRANCHISE_ID, TOURNAMENT_ID, MEMBERSHIP_NFT);
+        ATWOStaking(stakingAddr).setMembershipNft(FRANCHISE_ID, TOURNAMENT_ID, MEMBERSHIP_NFT);
 
         vm.stopBroadcast();
     }

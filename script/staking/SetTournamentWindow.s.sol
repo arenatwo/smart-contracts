@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Staking} from "../../src/contracts/Staking.sol";
+import {ATWOStaking} from "../../src/contracts/ATWOStaking.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
@@ -27,7 +27,7 @@ contract SetLeagueWindow is Script {
         console2.log("end"); console2.logUint(uint256(END_TIME));
 
         console2.log("staking"); console2.logAddress(stakingAddr);
-        Staking(stakingAddr).setLeagueWindow(LEAGUE_ID, START_TIME, END_TIME);
+        ATWOStaking(stakingAddr).setLeagueWindow(LEAGUE_ID, START_TIME, END_TIME);
 
         vm.stopBroadcast();
     }

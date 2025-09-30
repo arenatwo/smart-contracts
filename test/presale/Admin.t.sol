@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {PresaleBaseTest, PresaleV2, IUUPSUpgradableCaller} from "./helpers/PresaleBase.t.sol";
-import {IPresale} from "../../src/interfaces/IPresale.sol";
-import {Presale} from "../../src/contracts/Presale.sol";
+import {ATWOPresaleBaseTest, ATWOPresaleV2, IUUPSUpgradableCaller} from "./helpers/ATWOPresaleBase.t.sol";
+import {IATWOPresale} from "../../src/interfaces/IATWOPresale.sol";
+import {ATWOPresale} from "../../src/contracts/ATWOPresale.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-contract Presale_Admin is PresaleBaseTest {
+contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
 
     // Mirror OZ AccessControl custom error for precise revert matching (account, role)
     error AccessControlUnauthorizedAccount(address account, bytes32 role);
@@ -78,19 +78,19 @@ contract Presale_Admin is PresaleBaseTest {
     function test_SetTimes_Reverts_SaleLive() public {
         // Base leaves sale Live; changing times should revert
         vm.prank(admin);
-        vm.expectRevert(IPresale.SaleLive.selector);
+        vm.expectRevert(IATWOPresale.SaleLive.selector);
         presale.setTimes(uint64(block.timestamp + 1000), uint64(block.timestamp + 2000));
     }
 
     function test_SetTimes_Reverts_InvalidTimes() public {
         vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(IPresale.InvalidTimes.selector, uint64(100), uint64(100)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPresale.InvalidTimes.selector, uint64(100), uint64(100)));
         presale.setTimes(100, 100);
     }
 
     function test_SetTokenPrice_Reverts_TokenNotAllowed() public {
         vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(IPresale.TokenNotAllowed.selector, address(0xBEEF)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPresale.TokenNotAllowed.selector, address(0xBEEF)));
         presale.setTokenPrice(address(0xBEEF), 1);
     }
 
@@ -99,20 +99,20 @@ contract Presale_Admin is PresaleBaseTest {
     //////////////////////////////////////////////////////////////*/
 
     function test_Status_Returns_NotStarted_Live_Ended() public {
-        Presale impl = new Presale();
-        bytes memory initData = abi.encodeCall(Presale.initialize, (admin));
+        ATWOPresale impl = new ATWOPresale();
+        bytes memory initData = abi.encodeCall(ATWOPresale.initialize, (admin));
         ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
-        Presale p = Presale(address(proxy));
+        ATWOPresale p = ATWOPresale(address(proxy));
 
         vm.prank(admin);
         p.setTimes(uint64(block.timestamp + 100), uint64(block.timestamp + 200));
-        assertEq(uint8(p.status()), uint8(IPresale.SaleStatus.NotStarted));
+        assertEq(uint8(p.status()), uint8(IATWOPresale.ATWOSaleStatus.NotStarted));
 
         vm.warp(block.timestamp + 150);
-        assertEq(uint8(p.status()), uint8(IPresale.SaleStatus.Live));
+        assertEq(uint8(p.status()), uint8(IATWOPresale.ATWOSaleStatus.Live));
 
         vm.warp(block.timestamp + 100);
-        assertEq(uint8(p.status()), uint8(IPresale.SaleStatus.Ended));
+        assertEq(uint8(p.status()), uint8(IATWOPresale.ATWOSaleStatus.Ended));
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -120,7 +120,7 @@ contract Presale_Admin is PresaleBaseTest {
     //////////////////////////////////////////////////////////////*/
 
     function test_Upgrade_Reverts_WhenUnauthorized() public {
-        PresaleV2 newImpl = new PresaleV2();
+        ATWOPresaleV2 newImpl = new ATWOPresaleV2();
         bytes32 adminRole = presale.ADMIN_ROLE();
 
         vm.prank(user);
@@ -129,12 +129,12 @@ contract Presale_Admin is PresaleBaseTest {
     }
 
     function test_Upgrade_Succeeds_AsAdmin() public {
-        PresaleV2 newImpl = new PresaleV2();
+        ATWOPresaleV2 newImpl = new ATWOPresaleV2();
 
         vm.prank(admin);
         IUUPSUpgradableCaller(address(presale)).upgradeToAndCall(address(newImpl), "");
 
-        uint256 v = PresaleV2(address(presale)).version();
+        uint256 v = ATWOPresaleV2(address(presale)).version();
         assertEq(v, 2);
     }
 

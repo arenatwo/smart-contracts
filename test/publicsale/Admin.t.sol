@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {InstantSaleBaseTest, InstantSaleV2, IUUPSUpgradableCaller} from "./helpers/PublicSaleBase.t.sol";
-import {IPublicSale} from "../../src/interfaces/IPublicSale.sol";
-import {PublicSale} from "../../src/contracts/PublicSale.sol";
+import {ATWOPublicSaleBaseTest, ATWOPublicSaleV2, IUUPSUpgradableCaller} from "./helpers/ATWOPublicSaleBase.t.sol";
+import {IATWOPublicSale} from "../../src/interfaces/IATWOPublicSale.sol";
+import {ATWOPublicSale} from "../../src/contracts/ATWOPublicSale.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
-contract AdminInstantSaleTest is InstantSaleBaseTest {
+contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
 
     /*//////////////////////////////////////////////////////////////
                                INITIALIZE
     //////////////////////////////////////////////////////////////*/
 
     function test_Initialize_Reverts_ZeroAddress() public {
-        PublicSale impl = new PublicSale();
-        bytes memory initData = abi.encodeCall(PublicSale.initialize, (address(0), address(0xBEEF)));
-        vm.expectRevert(IPublicSale.ZeroAddress.selector);
+        ATWOPublicSale impl = new ATWOPublicSale();
+        bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(0), address(0xBEEF)));
+        vm.expectRevert(IATWOPublicSale.ZeroAddress.selector);
         new ERC1967Proxy(address(impl), initData);
     }
 
@@ -60,7 +60,7 @@ contract AdminInstantSaleTest is InstantSaleBaseTest {
         vm.prank(admin);
         sale.setTokenAllowed(address(usdt), false);
         vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(IPublicSale.TokenNotAllowed.selector, address(usdt)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.TokenNotAllowed.selector, address(usdt)));
         sale.setTokenPrice(address(usdt), 1);
     }
 
@@ -80,11 +80,11 @@ contract AdminInstantSaleTest is InstantSaleBaseTest {
 
     function test_UUPS_Upgrade_Works() public {
         // Upgrade via admin
-        InstantSaleV2 newImpl = new InstantSaleV2();
+        ATWOPublicSaleV2 newImpl = new ATWOPublicSaleV2();
         vm.prank(admin);
         IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl), "");
         // sanity: call new method
-        assertEq(InstantSaleV2(address(sale)).version(), 2);
+        assertEq(ATWOPublicSaleV2(address(sale)).version(), 2);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -114,18 +114,18 @@ contract AdminInstantSaleTest is InstantSaleBaseTest {
 
     function test_Status_Returns_NotStarted_Live() public {
         // fresh proxy to control start time
-        PublicSale impl = new PublicSale();
-        bytes memory initData = abi.encodeCall(PublicSale.initialize, (address(atwo), admin));
+        ATWOPublicSale impl = new ATWOPublicSale();
+        bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(atwo), admin));
         ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
-        PublicSale s = PublicSale(address(proxy));
+        ATWOPublicSale s = ATWOPublicSale(address(proxy));
 
         vm.prank(admin);
         s.setStartTime(uint64(block.timestamp + 100));
 
-        assertEq(uint8(s.status()), uint8(IPublicSale.SaleStatus.NotStarted));
+        assertEq(uint8(s.status()), uint8(IATWOPublicSale.ATWOSaleStatus.NotStarted));
 
         vm.warp(block.timestamp + 150);
-        assertEq(uint8(s.status()), uint8(IPublicSale.SaleStatus.Live));
+        assertEq(uint8(s.status()), uint8(IATWOPublicSale.ATWOSaleStatus.Live));
     }
 }
 

@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {ATWOMemberNFT} from "../../src/contracts/MembershipNFT.sol";
+import {ATWOMemberNFT} from "../../src/contracts/ATWOMemberNFT.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 

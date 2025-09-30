@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {VotingBaseTest} from "./helpers/VotingBase.t.sol";
-import {Voting} from "../../src/contracts/Voting.sol";
-import {IVoting} from "../../src/interfaces/IVoting.sol";
+import {ATWOVotingBaseTest} from "./helpers/ATWOVotingBase.t.sol";
+import {ATWOVoting} from "../../src/contracts/ATWOVoting.sol";
+import {IATWOVoting} from "../../src/interfaces/IATWOVoting.sol";
 
 interface IUUPSUpgradableCaller {
     function upgradeToAndCall(address newImplementation, bytes calldata data) external payable;
 }
 
-contract VotingV2 is Voting {
+contract ATWOVotingV2 is ATWOVoting {
     function version() external pure returns (uint256) { return 2; }
 }
 
-contract VotingAdminTest is VotingBaseTest {
+contract ATWOVotingAdminTest is ATWOVotingBaseTest {
 
     // Mirror OZ AccessControl custom error for precise revert matching (account, role)
     error AccessControlUnauthorizedAccount(address account, bytes32 role);
@@ -23,7 +23,7 @@ contract VotingAdminTest is VotingBaseTest {
     //////////////////////////////////////////////////////////////*/
 
     function test_Pause_RevertWhenCallerNotPauser() public {
-        bytes32 pauserRole = Voting(address(voting)).PAUSER_ROLE();
+        bytes32 pauserRole = ATWOVoting(address(voting)).PAUSER_ROLE();
         vm.startPrank(user);
         vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, pauserRole));
         voting.pause();
@@ -41,7 +41,7 @@ contract VotingAdminTest is VotingBaseTest {
         vm.prank(admin);
         voting.pause();
         assertTrue(voting.paused());
-        bytes32 unpauserRole = Voting(address(voting)).UNPAUSER_ROLE();
+        bytes32 unpauserRole = ATWOVoting(address(voting)).UNPAUSER_ROLE();
         vm.startPrank(user);
         vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, unpauserRole));
         voting.unpause();
@@ -63,7 +63,7 @@ contract VotingAdminTest is VotingBaseTest {
 
     function test_SetTreasury_Reverts_ZeroAddress() public {
         vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(IVoting.AddressZero.selector));
+        vm.expectRevert(abi.encodeWithSelector(IATWOVoting.AddressZero.selector));
         voting.setTreasury(address(0));
     }
 
@@ -71,26 +71,26 @@ contract VotingAdminTest is VotingBaseTest {
         address newTreasury = makeAddr("newTreasury");
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.TreasuryUpdated(newTreasury);
+        emit IATWOVoting.TreasuryUpdated(newTreasury);
         voting.setTreasury(newTreasury);
     }
 
     function test_SetPricePerVote_EmitsEvent() public {
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.PricePerVoteUpdated(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
+        emit IATWOVoting.PricePerVoteUpdated(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
         voting.setPricePerVote(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
     }
 
     function test_OpenCloseQuestion_Emits() public {
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.QuestionOpened(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
+        emit IATWOVoting.QuestionOpened(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
         voting.openQuestion(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
 
         vm.prank(admin);
         vm.expectEmit();
-        emit IVoting.QuestionClosed(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
+        emit IATWOVoting.QuestionClosed(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
         voting.closeQuestion(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
     }
 
@@ -112,8 +112,8 @@ contract VotingAdminTest is VotingBaseTest {
     //////////////////////////////////////////////////////////////*/
     
     function test_Upgrade_Reverts_WhenUnauthorized() public {
-        VotingV2 newImpl = new VotingV2();
-        bytes32 adminRole = Voting(address(voting)).ADMIN_ROLE();
+        ATWOVotingV2 newImpl = new ATWOVotingV2();
+        bytes32 adminRole = ATWOVoting(address(voting)).ADMIN_ROLE();
 
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, adminRole));
@@ -121,13 +121,13 @@ contract VotingAdminTest is VotingBaseTest {
     }
 
     function test_Upgrade_Succeeds_AsAdmin() public {
-        VotingV2 newImpl = new VotingV2();
+        ATWOVotingV2 newImpl = new ATWOVotingV2();
 
         vm.prank(admin);
         IUUPSUpgradableCaller(address(voting)).upgradeToAndCall(address(newImpl), "");
 
         // call through proxy using the new implementation
-        uint256 v = VotingV2(address(voting)).version();
+        uint256 v = ATWOVotingV2(address(voting)).version();
         assertEq(v, 2);
     }
 }

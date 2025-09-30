@@ -6,7 +6,7 @@ import {console2} from "forge-std/console2.sol";
 interface IUUPSUpgradableCaller {
     function upgradeToAndCall(address newImplementation, bytes calldata data) external payable;
 }
-import {ATWOMemberNFT} from "../../src/contracts/MembershipNFT.sol";
+import {ATWOMemberNFT} from "../../src/contracts/ATWOMemberNFT.sol";
 
 contract UpgradeMembership is Script {
     function run(address proxyAddress) external {

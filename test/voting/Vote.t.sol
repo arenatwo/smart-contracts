@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {VotingBaseTest} from "./helpers/VotingBase.t.sol";
-import {IVoting} from "../../src/interfaces/IVoting.sol";
-import {ATWO} from "../../src/contracts/ArenaTwo.sol";
+import {ATWOVotingBaseTest} from "./helpers/ATWOVotingBase.t.sol";
+import {IATWOVoting} from "../../src/interfaces/IATWOVoting.sol";
+import {ATWO} from "../../src/contracts/ATWO.sol";
 
-contract VotingVoteTest is VotingBaseTest {
+contract ATWOVotingVoteTest is ATWOVotingBaseTest {
     
     /*//////////////////////////////////////////////////////////////
                            NEGATIVE TESTS
@@ -17,7 +17,7 @@ contract VotingVoteTest is VotingBaseTest {
         voting.closeQuestion(LEAGUE_ID, MATCH_ID, QUESTION_ID);
 
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(IVoting.QuestionNotOpen.selector, LEAGUE_ID, MATCH_ID, QUESTION_ID));
+        vm.expectRevert(abi.encodeWithSelector(IATWOVoting.QuestionNotOpen.selector, LEAGUE_ID, MATCH_ID, QUESTION_ID));
         voting.vote(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 1);
     }
 
@@ -29,13 +29,13 @@ contract VotingVoteTest is VotingBaseTest {
         // Do not enable any option
 
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(IVoting.PricePerVoteNotSet.selector, bytes32(t), bytes32(m), bytes32(p)));
+        vm.expectRevert(abi.encodeWithSelector(IATWOVoting.PricePerVoteNotSet.selector, bytes32(t), bytes32(m), bytes32(p)));
         voting.vote(bytes32(t), bytes32(m), bytes32(p), bytes32(uint256(1)), 1);
     }
 
     function test_Vote_Reverts_InvalidVoteCount_Zero() public {
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(IVoting.InvalidVoteCount.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(IATWOVoting.InvalidVoteCount.selector, 0));
         voting.vote(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 0);
     }
 
@@ -54,7 +54,7 @@ contract VotingVoteTest is VotingBaseTest {
         vm.startPrank(user);
         ATWO(address(atwo)).approve(address(voting), type(uint256).max);
         vm.expectEmit();
-        emit IVoting.VoteCast(user, LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 3, 3 ether);
+        emit IATWOVoting.VoteCast(user, LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 3, 3 ether);
         // Option 1 is enabled in base setup
         voting.vote(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 3);
         vm.stopPrank();
@@ -73,7 +73,7 @@ contract VotingVoteTest is VotingBaseTest {
         voting.setQuestionOption(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), false);
 
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(IVoting.OptionNotEnabled.selector, LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1))));
+        vm.expectRevert(abi.encodeWithSelector(IATWOVoting.OptionNotEnabled.selector, LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1))));
         voting.vote(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 1);
     }
 }

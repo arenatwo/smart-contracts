@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Voting} from "../../src/contracts/Voting.sol";
+import {ATWOVoting} from "../../src/contracts/ATWOVoting.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
@@ -24,10 +24,10 @@ contract DeployVoting is Script {
 
         vm.startBroadcast(deployerPrivateKey);
 
-        Voting implementation = new Voting();
-        bytes memory initData = abi.encodeCall(Voting.initialize, (token, deployer));
+        ATWOVoting implementation = new ATWOVoting();
+        bytes memory initData = abi.encodeCall(ATWOVoting.initialize, (token, deployer));
         ERC1967Proxy proxy = new ERC1967Proxy(address(implementation), initData);
-        Voting voting = Voting(address(proxy));
+        ATWOVoting voting = ATWOVoting(address(proxy));
         
         vm.stopBroadcast();
 

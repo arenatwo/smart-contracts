@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {Staking} from "../../src/contracts/Staking.sol";
+import {ATWOStaking} from "../../src/contracts/ATWOStaking.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {NetworkAddresses} from "../NetworkAddresses.sol";
 
@@ -25,15 +25,15 @@ contract DeployStaking is Script {
 
         vm.startBroadcast(deployerPrivateKey);
 
-        Staking implementation = new Staking();
-        bytes memory initData = abi.encodeCall(Staking.initialize, (atwoToken, stableToken, deployer));
+        ATWOStaking implementation = new ATWOStaking();
+        bytes memory initData = abi.encodeCall(ATWOStaking.initialize, (atwoToken, stableToken, deployer));
         ERC1967Proxy proxy = new ERC1967Proxy(address(implementation), initData);
-        Staking staking = Staking(address(proxy));
+        ATWOStaking staking = ATWOStaking(address(proxy));
 
         vm.stopBroadcast();
 
-        console2.log("Staking (proxy):", address(staking));
-        console2.log("Staking (implementation):", address(implementation));
+        console2.log("ATWOStaking (proxy):", address(staking));
+        console2.log("ATWOStaking (implementation):", address(implementation));
     }
 }
 

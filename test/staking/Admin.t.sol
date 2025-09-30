@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-import {StakingBaseTest, StableMock} from "./helpers/StakingBase.t.sol";
-import {IStaking} from "../../src/interfaces/IStaking.sol";
-import {StakingV2, IUUPSUpgradableCaller} from "./helpers/StakingBase.t.sol";
+import {ATWOStakingBaseTest, StableMock} from "./helpers/ATWOStakingBase.t.sol";
+import {IATWOStaking} from "../../src/interfaces/IATWOStaking.sol";
+import {ATWOStakingV2, IUUPSUpgradableCaller} from "./helpers/ATWOStakingBase.t.sol";
 
-contract StakingAdminTest is StakingBaseTest {
+contract ATWOStakingAdminTest is ATWOStakingBaseTest {
     
     // Mirror OZ AccessControl custom error for precise revert matching (account, role)
     error AccessControlUnauthorizedAccount(address account, bytes32 role);
@@ -70,7 +70,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.prank(owner);
         
         // Act + Assert
-        vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.AddressZero.selector));
         stakingContract.setStableToken(address(0));
     }
 
@@ -82,7 +82,7 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(false, false, false, true, address(stakingContract));
-        emit IStaking.StableTokenUpdated(address(stable));
+        emit IATWOStaking.StableTokenUpdated(address(stable));
         stakingContract.setStableToken(address(stable));
     }
 
@@ -95,7 +95,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.prank(owner);
         
         // Act + Assert
-        vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.AddressZero.selector));
         stakingContract.setFranchiseTreasury(bytes32(uint256(99)), address(0));
     }
 
@@ -107,7 +107,7 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
-        emit IStaking.FranchiseTreasuryUpdated(bytes32(fid), treasury);
+        emit IATWOStaking.FranchiseTreasuryUpdated(bytes32(fid), treasury);
         stakingContract.setFranchiseTreasury(bytes32(fid), treasury);
     }
 
@@ -120,7 +120,7 @@ contract StakingAdminTest is StakingBaseTest {
         vm.prank(owner);
         
         // Act + Assert
-        vm.expectRevert(abi.encodeWithSelector(IStaking.AddressZero.selector));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.AddressZero.selector));
         stakingContract.setMembershipNft(bytes32(uint256(42)), bytes32(uint256(24)), address(0));
     }
 
@@ -133,7 +133,7 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, true, false, true, address(stakingContract));
-        emit IStaking.MembershipNftUpdated(bytes32(fid), bytes32(tid), nftAddr);
+        emit IATWOStaking.MembershipNftUpdated(bytes32(fid), bytes32(tid), nftAddr);
         stakingContract.setMembershipNft(bytes32(fid), bytes32(tid), nftAddr);
     }
 
@@ -146,7 +146,7 @@ contract StakingAdminTest is StakingBaseTest {
         uint64 start = 0;
         uint64 end = 1000;
         vm.prank(owner);
-        vm.expectRevert(abi.encodeWithSelector(IStaking.InvalidLeagueWindow.selector, bytes32(tid), start, end));
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.InvalidLeagueWindow.selector, bytes32(tid), start, end));
         stakingContract.setLeagueWindow(bytes32(tid), start, end);
     }
 
@@ -159,7 +159,7 @@ contract StakingAdminTest is StakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
-        emit IStaking.LeagueWindowUpdated(bytes32(tid), start, end);
+        emit IATWOStaking.LeagueWindowUpdated(bytes32(tid), start, end);
         stakingContract.setLeagueWindow(bytes32(tid), start, end);
     }
 
@@ -168,7 +168,7 @@ contract StakingAdminTest is StakingBaseTest {
     //////////////////////////////////////////////////////////////*/
 
     function test_Upgrade_Reverts_WhenUnauthorized() public {
-        StakingV2 newImpl = new StakingV2();
+        ATWOStakingV2 newImpl = new ATWOStakingV2();
         bytes32 adminRole = stakingContract.ADMIN_ROLE();
 
         vm.prank(user1);
@@ -177,13 +177,13 @@ contract StakingAdminTest is StakingBaseTest {
     }
 
     function test_Upgrade_Succeeds_AsAdmin() public {
-        StakingV2 newImpl = new StakingV2();
+        ATWOStakingV2 newImpl = new ATWOStakingV2();
 
         vm.prank(owner);
         IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl), "");
 
         // verify new implementation method reachable via proxy
-        uint256 v = StakingV2(address(stakingContract)).version();
+        uint256 v = ATWOStakingV2(address(stakingContract)).version();
         assertEq(v, 2);
     }
 }
