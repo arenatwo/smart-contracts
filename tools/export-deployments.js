@@ -58,6 +58,9 @@ function getPrimaryContractNames(srcContractsDir) {
 function exportAbis({ outDir, srcContractsDir, outputDir }) {
   const contractNames = getPrimaryContractNames(srcContractsDir);
   const exported = [];
+  // Ensure abi dir exists
+  const abiDir = path.join(outputDir, "abi");
+  ensureDir(abiDir);
   for (const name of contractNames) {
     const artifactPath = path.join(outDir, `${name}.sol`, `${name}.json`);
     if (!fs.existsSync(artifactPath)) {
@@ -67,7 +70,7 @@ function exportAbis({ outDir, srcContractsDir, outputDir }) {
     try {
       const artifact = readJson(artifactPath);
       const abi = artifact.abi || [];
-      const outPath = path.join(outputDir, "abi", `${name}.json`);
+      const outPath = path.join(abiDir, `${name}.json`);
       writeJson(outPath, { abi });
       exported.push(name);
     } catch (err) {
@@ -76,6 +79,20 @@ function exportAbis({ outDir, srcContractsDir, outputDir }) {
         err.message
       );
     }
+  }
+  // Prune stale ABIs not corresponding to current contracts
+  try {
+    const files = fs.readdirSync(abiDir).filter((f) => f.endsWith(".json"));
+    const valid = new Set(contractNames.map((n) => `${n}.json`));
+    for (const f of files) {
+      if (!valid.has(f)) {
+        try {
+          fs.unlinkSync(path.join(abiDir, f));
+        } catch {}
+      }
+    }
+  } catch (e) {
+    console.error("[export-abis] prune failed:", e.message);
   }
   return exported;
 }
