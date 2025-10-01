@@ -10,6 +10,21 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
                            NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
     
+    // Stake reverts when amount is zero
+    function test_Stake_Reverts_AmountZero() public {
+        // Arrange
+        uint256 amount = 0;
+        vm.prank(owner);
+        membershipNft.mintMembership(user1);
+
+        // Act + Assert
+        vm.prank(user1);
+        token.approve(address(stakingContract), 1);
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.InvalidAmount.selector, amount));
+        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), amount);
+    }
+
     // Stake reverts when league window is not scheduled
     function test_Stake_Reverts_LeagueNotScheduled() public {
         // Arrange
@@ -122,7 +137,7 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
 
         // Assert
-        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1))), stakeAmount);
+        assertEq(stakingContract.userStakeBalance(user1, bytes32(uint256(1)), bytes32(uint256(1))), stakeAmount);
     }
 }
 

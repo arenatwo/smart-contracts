@@ -18,7 +18,7 @@ contract ATWOStakingUnstakeTest is ATWOStakingBaseTest {
         // Act + Assert
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IATWOStaking.NoStake.selector, user1, bytes32(uint256(1))));
-        stakingContract.unstake(bytes32(uint256(1)), 1);
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), 1);
     }
 
     // Unstake reverts when requesting more than staked
@@ -42,7 +42,7 @@ contract ATWOStakingUnstakeTest is ATWOStakingBaseTest {
             uint64(block.timestamp + 7 days - 1),
             uint64(block.timestamp)
         ));
-        stakingContract.unstake(bytes32(uint256(1)), request);
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), request);
 
         // Move past window and test insufficient
         vm.warp(block.timestamp + 8 days);
@@ -50,7 +50,7 @@ contract ATWOStakingUnstakeTest is ATWOStakingBaseTest {
         // Act + Assert
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IATWOStaking.InsufficientStaked.selector, user1, request, stakeAmount));
-        stakingContract.unstake(bytes32(uint256(1)), request);
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), request);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -71,10 +71,10 @@ contract ATWOStakingUnstakeTest is ATWOStakingBaseTest {
 
         // Act
         vm.prank(user1);
-        stakingContract.unstakeAll(bytes32(uint256(1)));
+        stakingContract.unstakeAll(bytes32(uint256(1)), bytes32(uint256(1)));
 
         // Assert
-        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1))), 0);
+        assertEq(stakingContract.userStakeBalance(user1, bytes32(uint256(1)), bytes32(uint256(1))), 0);
     }
 
     // Unstake partial succeeds and updates balance
@@ -92,10 +92,10 @@ contract ATWOStakingUnstakeTest is ATWOStakingBaseTest {
 
         // Act
         vm.prank(user1);
-        stakingContract.unstake(bytes32(uint256(1)), partialAmount);
+        stakingContract.unstake(bytes32(uint256(1)), bytes32(uint256(1)), partialAmount);
 
         // Assert
-        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1))), stakeAmount - partialAmount);
+        assertEq(stakingContract.userStakeBalance(user1, bytes32(uint256(1)), bytes32(uint256(1))), stakeAmount - partialAmount);
     }
 }
 

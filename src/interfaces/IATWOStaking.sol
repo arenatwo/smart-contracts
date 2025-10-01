@@ -12,6 +12,12 @@ interface IATWOStaking {
     //////////////////////////////////////////////////////////////*/
 
     /**
+     * @dev Thrown when a provided amount is zero
+     * @param amount Amount
+     */
+    error InvalidAmount(uint256 amount);
+
+    /**
      * @dev Thrown when a provided address is the zero address
      */
     error AddressZero();
@@ -90,7 +96,7 @@ interface IATWOStaking {
      * @param leagueId League identifier
      */
     error NoStake(address user, bytes32 leagueId);
-
+    
     /**
      * @dev Thrown when the requested unstake amount exceeds staked balance
      * @param user Address of the user
@@ -221,12 +227,13 @@ interface IATWOStaking {
     function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) external;
 
     /**
-     * @dev Get the amount of ATWO staked by a user in a league
-     * @param user The address of the user
+     * @dev Purchase membership NFT for a specific league and team
      * @param leagueId League identifier
-     * @return amount The staked amount
+     * @param teamId Team identifier
+     *
+     * @notice Payment is made in the configured stable token to the league treasury
      */
-    function getUserStaked(address user, bytes32 leagueId) external view returns (uint256 amount);
+    function purchaseMembership(bytes32 leagueId, bytes32 teamId) external;
 
     /**
      * @dev Stake ATWO into the Staking contract for a specific league and team
@@ -240,30 +247,37 @@ interface IATWOStaking {
     function stake(bytes32 leagueId, bytes32 teamId, uint256 amount) external;
 
     /**
-     * @dev Unstake previously staked ATWO
+     * @dev Unstake previously staked ATWO for a specific team
      * @param leagueId League identifier
+     * @param teamId Team identifier
      * @param amount Amount to unstake (0 to unstake all)
      *
      * @notice Emits {Unstaked}
      */
-    function unstake(bytes32 leagueId, uint256 amount) external;
+    function unstake(bytes32 leagueId, bytes32 teamId, uint256 amount) external;
 
     /**
-     * @dev Unstake all previously staked ATWO for a league
-     * @param leagueId League identifier
-     *
-     * @notice Emits {Unstaked}
-     */
-    function unstakeAll(bytes32 leagueId) external;
-
-    /**
-     * @dev Purchase membership NFT for a specific league and team
+     * @dev Unstake all previously staked ATWO for a team
      * @param leagueId League identifier
      * @param teamId Team identifier
      *
-     * @notice Payment is made in the configured stable token to the league treasury
+     * @notice Emits {Unstaked}
      */
-    function purchaseMembership(bytes32 leagueId, bytes32 teamId) external;
+    function unstakeAll(bytes32 leagueId, bytes32 teamId) external;
+
+    /*//////////////////////////////////////////////////////////////
+                                 VIEWS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Get aggregate staking stats for a team in a league
+     * @param leagueId League identifier
+     * @param teamId Team identifier
+     * @return stakerCount Number of unique stakers in team for the league
+     * @return totalStaked Total ATWO staked into the team for the league
+     */
+    function getTeamStats(bytes32 leagueId, bytes32 teamId) external view returns (uint256 stakerCount, uint256 totalStaked);
+
 }
 
 
