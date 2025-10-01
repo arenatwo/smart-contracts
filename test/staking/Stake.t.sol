@@ -10,22 +10,22 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
                            NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
     
-    // Stake reverts if league window is not scheduled
+    // Stake reverts when league window is not scheduled
     function test_Stake_Reverts_LeagueNotScheduled() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
         vm.prank(owner);
-        stakingContract.setMembershipNft(bytes32(uint256(1)), bytes32(uint256(6)), address(membershipNft));
+        stakingContract.setMemberNft(bytes32(uint256(6)), bytes32(uint256(6)), address(membershipNft));
 
         // Act + Assert
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IATWOStaking.LeagueNotScheduled.selector, bytes32(uint256(6))));
-        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(6)), stakeAmount);
+        stakingContract.stake(bytes32(uint256(6)), bytes32(uint256(6)), stakeAmount);
     }
 
-    // Stake reverts if league not yet active
+    // Stake reverts when league not yet active
     function test_Stake_Reverts_LeagueNotActive_BeforeStart() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
@@ -40,10 +40,10 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IATWOStaking.LeagueNotActive.selector, bytes32(uint256(9)), start, end, uint64(block.timestamp)));
-        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(9)), stakeAmount);
+        stakingContract.stake(bytes32(uint256(9)), bytes32(uint256(9)), stakeAmount);
     }
 
-    // Stake reverts if league already finished
+    // Stake reverts when league already finished
     function test_Stake_Reverts_LeagueNotActive_AfterEnd() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
@@ -58,10 +58,10 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
         vm.expectRevert(abi.encodeWithSelector(IATWOStaking.LeagueNotActive.selector, bytes32(uint256(11)), start, end, uint64(block.timestamp)));
-        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(11)), stakeAmount);
+        stakingContract.stake(bytes32(uint256(11)), bytes32(uint256(11)), stakeAmount);
     }
 
-    // Stake reverts if membership NFT not configured
+    // Stake reverts when membership NFT not configured
     function test_Stake_Reverts_MembershipNftNotSet() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
@@ -72,11 +72,11 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
         vm.prank(user1);
         token.approve(address(stakingContract), stakeAmount);
         vm.prank(user1);
-        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.MembershipNftNotSet.selector, bytes32(uint256(1)), bytes32(uint256(2))));
-        stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(2)), stakeAmount);
+        vm.expectRevert(abi.encodeWithSelector(IATWOStaking.MemberNftNotSet.selector, bytes32(uint256(2)), bytes32(uint256(2))));
+        stakingContract.stake(bytes32(uint256(2)), bytes32(uint256(2)), stakeAmount);
     }
     
-    // Stake reverts if contract is paused
+    // Stake reverts when contract is paused
     function test_Stake_Reverts_WhenPaused() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
@@ -91,7 +91,7 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
     }
 
-    // Stake reverts if caller does not have membership
+    // Stake reverts when caller does not have membership
     function test_Stake_Reverts_NoMembership() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
@@ -108,7 +108,7 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
                            POSITIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
-    // Stake succeeds when caller holds membership, contract not paused, and within window
+    // Stake succeeds when membership present, not paused, and within window
     function test_Stake_Succeeds() public {
         // Arrange
         uint256 stakeAmount = 1000 * 10**18;
@@ -122,7 +122,7 @@ contract ATWOStakingStakeTest is ATWOStakingBaseTest {
         stakingContract.stake(bytes32(uint256(1)), bytes32(uint256(1)), stakeAmount);
 
         // Assert
-        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1)), bytes32(uint256(1))), stakeAmount);
+        assertEq(stakingContract.getUserStaked(user1, bytes32(uint256(1))), stakeAmount);
     }
 }
 

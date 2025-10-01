@@ -11,6 +11,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
                              NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
     
+    // Contribute reverts when sale is not live
     function test_ContributeTokens_Revert_WhenNotLive() public {
         vm.warp(block.timestamp + 8 days);
         vm.prank(user);
@@ -18,6 +19,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
         presale.contributeToken(address(usdt), 1);
     }
 
+    // Contribute reverts when token is not allowed
     function test_ContributeTokens_Revert_TokenNotAllowed() public {
         StableCoinMock other = new StableCoinMock("Other", "OTH", address(this));
         other.mint(user, 100e18);
@@ -28,12 +30,14 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
         vm.stopPrank();
     }
 
+    // Contribute reverts when amount is zero
     function test_ContributeTokens_Revert_AmountZero() public {
         vm.prank(user);
         vm.expectRevert(IATWOPresale.AmountZero.selector);
         presale.contributeToken(address(usdt), 0);
     }
 
+    // Contribute reverts when price is zero
     function test_ContributeTokens_Revert_PriceZero() public {
         StableCoinMock other = new StableCoinMock("Other2", "OTH2", address(this));
         // allow token but do not set price
@@ -47,6 +51,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
         vm.stopPrank();
     }
 
+    // Contribute reverts when purchase too small
     function test_ContributeTokens_Revert_TooSmallPurchase() public {
         // Set price very high for usdt so amount produces 0 purchased
         vm.prank(admin);
@@ -58,6 +63,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
         vm.stopPrank();
     }
 
+    // Contribute reverts when hard cap exceeded
     function test_ContributeTokens_Revert_HardCapExceeded() public {
         // Set hard cap to 100 ATWO and try purchasing 200 ATWO
         vm.startPrank(admin);
@@ -76,6 +82,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
                              POSITIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
+    // Contribute succeeds and updates accounting
     function test_ContributeTokens_Succeeds() public {
         uint256 amount = 100e18;
         vm.startPrank(user);
@@ -85,6 +92,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
         assertEq(presale.purchasedAtwo(user), amount);
     }
 
+    // Contribute forwards funds to treasury when set
     function test_ContributeTokens_Succeeds_ForwardsToTreasury() public {
         uint256 amount = 50e18;
         uint256 beforeTreasury = usdt.balanceOf(treasury);
@@ -96,6 +104,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
         assertEq(afterTreasury - beforeTreasury, amount);
     }
 
+    // Contribute holds funds in contract when treasury unset
     function test_ContributeTokens_Succeeds_HoldsInContract_WhenTreasuryUnset() public {
         // Unset treasury so funds stay in contract
         vm.prank(admin);

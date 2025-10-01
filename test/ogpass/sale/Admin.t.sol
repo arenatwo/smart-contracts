@@ -13,13 +13,11 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
     // Mirror OZ AccessControl custom error for precise revert matching (account, role)
     error AccessControlUnauthorizedAccount(address account, bytes32 role);
 
-    function test_SetPrice_Reverts_TokenNotAllowed() public {
-        address other = address(new StableCoinMock("Other", "OTH", address(this)));
-        vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(IATWOOGPassSale.TokenNotAllowed.selector, other));
-        sale.setPrice(other, IATWOOGPassSale.PassType.Champion, 1 ether);
-    }
+    /*//////////////////////////////////////////////////////////////
+                               INITIALIZE
+    //////////////////////////////////////////////////////////////*/
 
+    // Initialize reverts when ogPass or admin is zero address
     function test_Initialize_Reverts_ZeroAddress() public {
         ATWOOGPassSale impl = new ATWOOGPassSale();
         bytes memory initData = abi.encodeCall(ATWOOGPassSale.initialize, (address(0), admin));
@@ -27,6 +25,40 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
         new ERC1967Proxy(address(impl), initData);
     }
 
+    /*//////////////////////////////////////////////////////////////
+                                PAUSABLE
+    //////////////////////////////////////////////////////////////*/
+
+    // Pause reverts when caller not pauser
+    function test_Pause_RevertWhenCallerNotPauser() public {
+        bytes32 pauserRole = sale.PAUSER_ROLE();
+        vm.startPrank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, pauserRole));
+        sale.pause();
+        vm.stopPrank();
+    }
+
+    // Pause succeeds for pauser (and unpause)
+    function test_Pause_SucceedsForPauser() public {
+        vm.prank(admin);
+        sale.pause();
+        vm.prank(admin);
+        sale.unpause();
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                 SETTERS
+    //////////////////////////////////////////////////////////////*/
+
+    // Set price reverts when token not allowed
+    function test_SetPrice_Reverts_TokenNotAllowed() public {
+        address other = address(new StableCoinMock("Other", "OTH", address(this)));
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(IATWOOGPassSale.TokenNotAllowed.selector, other));
+        sale.setPrice(other, IATWOOGPassSale.PassType.Champion, 1 ether);
+    }
+
+    // Buy reverts when price is zero
     function test_Buy_Reverts_PriceZero() public {
         // Open Pro sale and force price per type to zero, then attempt a buy
         vm.startPrank(admin);
@@ -45,6 +77,7 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
 
+    // Upgrade reverts when unauthorized
     function test_Upgrade_Reverts_WhenUnauthorized() public {
         ATWOOGPassSaleV2 newImpl = new ATWOOGPassSaleV2();
         bytes32 adminRole = sale.ADMIN_ROLE();
@@ -54,6 +87,7 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
         IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl), "");
     }
 
+    // Upgrade succeeds as admin
     function test_Upgrade_Succeeds_AsAdmin() public {
         ATWOOGPassSaleV2 newImpl = new ATWOOGPassSaleV2();
 

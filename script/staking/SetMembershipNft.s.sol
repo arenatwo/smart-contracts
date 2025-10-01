@@ -8,11 +8,11 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
  * @title SetMembershipNft
- * @notice Sets the membership NFT contract for a franchise+tournament pair
+ * @notice Sets the membership NFT contract for a league
  */
 contract SetMembershipNft is Script {
-    bytes32 constant FRANCHISE_ID = bytes32(uint256(0));
-    bytes32 constant TOURNAMENT_ID = bytes32(uint256(1));
+    bytes32 constant LEAGUE_ID = bytes32(uint256(1));
+    bytes32 constant TEAM_ID = bytes32(uint256(1));
     address constant MEMBERSHIP_NFT = address(0);
 
     function run() external {
@@ -22,12 +22,12 @@ contract SetMembershipNft is Script {
         address stakingAddr = NetworkAddresses.staking();
 
         console2.log("Setting membership NFT");
-        console2.log("franchiseId"); console2.logBytes32(FRANCHISE_ID);
-        console2.log("tournamentId"); console2.logBytes32(TOURNAMENT_ID);
+        console2.log("leagueId"); console2.logBytes32(LEAGUE_ID);
+        console2.log("teamId"); console2.logBytes32(TEAM_ID);
         console2.log("nft"); console2.logAddress(MEMBERSHIP_NFT);
 
         console2.log("staking"); console2.logAddress(stakingAddr);
-        ATWOStaking(stakingAddr).setMembershipNft(FRANCHISE_ID, TOURNAMENT_ID, MEMBERSHIP_NFT);
+        ATWOStaking(stakingAddr).setMemberNft(LEAGUE_ID, TEAM_ID, MEMBERSHIP_NFT);
 
         vm.stopBroadcast();
     }

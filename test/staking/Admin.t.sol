@@ -14,6 +14,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
                                  PAUSE
     //////////////////////////////////////////////////////////////*/
 
+    // Pause reverts when caller not pauser
     function test_Pause_RevertWhenCallerNotPauser() public {
         // Non-pauser cannot pause
         bytes32 pauserRole = stakingContract.PAUSER_ROLE();
@@ -23,6 +24,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
         vm.stopPrank();
     }
 
+    // Pause succeeds for pauser
     function test_Pause_SucceedsForPauser() public {
         // Owner (pauser) can pause
         assertFalse(stakingContract.paused());
@@ -35,6 +37,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
                                 UNPAUSE
     //////////////////////////////////////////////////////////////*/
 
+    // Unpause reverts when caller not unpauser
     function test_Unpause_RevertWhenCallerNotUnpauser() public {
         // First pause by owner
         vm.prank(owner);
@@ -49,6 +52,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
         vm.stopPrank();
     }
 
+    // Unpause succeeds for unpauser
     function test_Unpause_SucceedsForUnpauser() public {
         // First pause by owner
         vm.prank(owner);
@@ -65,6 +69,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
                            SET STABLE TOKEN
     //////////////////////////////////////////////////////////////*/
 
+    // Set stable token reverts when address zero
     function test_SetStableToken_RevertsAddressZero() public {
         // Arrange
         vm.prank(owner);
@@ -74,6 +79,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
         stakingContract.setStableToken(address(0));
     }
 
+    // Set stable token emits event
     function test_SetStableToken_EmitsEvent() public {
         // Arrange
         vm.prank(owner);
@@ -87,43 +93,47 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
     }
 
     /*//////////////////////////////////////////////////////////////
-                        SET FRANCHISE TREASURY
+                        SET TEAM TREASURY
     //////////////////////////////////////////////////////////////*/
 
-    function test_SetFranchiseTreasury_RevertsAddressZero() public {
+    // Set team treasury reverts when address zero
+    function test_SetTeamTreasury_RevertsAddressZero() public {
         // Arrange
         vm.prank(owner);
         
         // Act + Assert
         vm.expectRevert(abi.encodeWithSelector(IATWOStaking.AddressZero.selector));
-        stakingContract.setFranchiseTreasury(bytes32(uint256(99)), address(0));
+        stakingContract.setTeamTreasury(bytes32(uint256(99)), address(0));
     }
 
-    function test_SetFranchiseTreasury_EmitsEvent() public {
+    // Set team treasury emits event
+    function test_SetTeamTreasury_EmitsEvent() public {
         // Arrange
-        uint256 fid = 77;
+        uint256 tid = 88;
         address treasury = makeAddr("treasury");
         
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, false, false, true, address(stakingContract));
-        emit IATWOStaking.FranchiseTreasuryUpdated(bytes32(fid), treasury);
-        stakingContract.setFranchiseTreasury(bytes32(fid), treasury);
+        emit IATWOStaking.TeamTreasuryUpdated(bytes32(tid), treasury);
+        stakingContract.setTeamTreasury(bytes32(tid), treasury);
     }
 
     /*//////////////////////////////////////////////////////////////
                          SET MEMBERSHIP NFT
     //////////////////////////////////////////////////////////////*/
 
+    // Set membership NFT reverts when address zero
     function test_SetMembershipNft_RevertsAddressZero() public {
         // Arrange
         vm.prank(owner);
         
         // Act + Assert
         vm.expectRevert(abi.encodeWithSelector(IATWOStaking.AddressZero.selector));
-        stakingContract.setMembershipNft(bytes32(uint256(42)), bytes32(uint256(24)), address(0));
+        stakingContract.setMemberNft(bytes32(uint256(24)), bytes32(uint256(24)), address(0));
     }
 
+    // Set membership NFT emits event
     function test_SetMembershipNft_EmitsEvent() public {
         // Arrange
         uint256 fid = 88;
@@ -133,14 +143,15 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
         // Act + Assert (event)
         vm.prank(owner);
         vm.expectEmit(true, true, false, true, address(stakingContract));
-        emit IATWOStaking.MembershipNftUpdated(bytes32(fid), bytes32(tid), nftAddr);
-        stakingContract.setMembershipNft(bytes32(fid), bytes32(tid), nftAddr);
+        emit IATWOStaking.MemberNftUpdated(bytes32(fid), bytes32(tid), nftAddr);
+        stakingContract.setMemberNft(bytes32(fid), bytes32(tid), nftAddr);
     }
 
     /*//////////////////////////////////////////////////////////////
                         SET LEAGUE WINDOW
     //////////////////////////////////////////////////////////////*/
 
+    // Set league window reverts when invalid
     function test_SetLeagueWindow_Reverts_InvalidWindow() public {
         uint256 tid = 123;
         uint64 start = 0;
@@ -150,6 +161,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
         stakingContract.setLeagueWindow(bytes32(tid), start, end);
     }
 
+    // Set league window emits event and succeeds
     function test_SetLeagueWindow_EmitsEvent_Succeeds() public {
         // Arrange
         uint256 tid = 124;
@@ -167,6 +179,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
 
+    // Upgrade reverts when unauthorized
     function test_Upgrade_Reverts_WhenUnauthorized() public {
         ATWOStakingV2 newImpl = new ATWOStakingV2();
         bytes32 adminRole = stakingContract.ADMIN_ROLE();
@@ -176,6 +189,7 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
         IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl), "");
     }
 
+    // Upgrade succeeds as admin
     function test_Upgrade_Succeeds_AsAdmin() public {
         ATWOStakingV2 newImpl = new ATWOStakingV2();
 

@@ -30,6 +30,11 @@ contract ATWOOGPassTest is Test {
         nft = ATWOOGPass(address(proxy));
     }
 
+    /*//////////////////////////////////////////////////////////////
+                               ADMIN FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    // Set base URI affects tokenURI
     function test_SetBaseURI_Affects_TokenURI() public {
         string memory base = "ipfs://ogpass/";
         vm.prank(owner);
@@ -40,6 +45,11 @@ contract ATWOOGPassTest is Test {
         assertEq(uri, string.concat(base, vm.toString(tokenId)));
     }
 
+    /*//////////////////////////////////////////////////////////////
+                               EXTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    // SupportsInterface returns true for supported interfaces
     function test_SupportsInterface() public view {
         assertTrue(nft.supportsInterface(0x01ffc9a7));
         assertTrue(nft.supportsInterface(0x80ac58cd));
@@ -47,6 +57,11 @@ contract ATWOOGPassTest is Test {
         assertFalse(nft.supportsInterface(0xffffffff));
     }
 
+    /*//////////////////////////////////////////////////////////////
+                               UUPS UPGRADE
+    //////////////////////////////////////////////////////////////*/
+
+    // Upgrade reverts when unauthorized
     function test_Upgrade_Reverts_WhenUnauthorized() public {
         ATWOOGPassV2 newImpl = new ATWOOGPassV2();
         bytes32 adminRole = nft.ADMIN_ROLE();
@@ -55,6 +70,7 @@ contract ATWOOGPassTest is Test {
         IUUPSUpgradableCaller(address(nft)).upgradeToAndCall(address(newImpl), "");
     }
 
+    // Upgrade succeeds as admin
     function test_Upgrade_Succeeds_AsAdmin() public {
         ATWOOGPassV2 newImpl = new ATWOOGPassV2();
         vm.prank(owner);

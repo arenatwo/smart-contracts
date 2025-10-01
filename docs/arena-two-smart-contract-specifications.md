@@ -8,7 +8,7 @@ This document consolidates the specifications for all Arena Two smart contracts.
 
 - **Standard:** BEP-20 (BNB Chain)
 - **Total Supply:** 1,000,000,000 $ATWO minted at deployment
-- **Vesting:** None 
+- **Vesting:** None
 - **Burnable:** Holders can burn their own tokens
 - **Security:** Based on OpenZeppelin libraries (ERC20, Burnable)
 
@@ -36,11 +36,11 @@ This document consolidates the specifications for all Arena Two smart contracts.
 - **Token Supported:** $ATWO
 - **Core Features:**
   - Users must **purchase a Membership NFT** before participating in staking
-  - Once NFT is owned, users can stake $ATWO for franchise alignment
+  - Once NFT is owned, users can stake $ATWO for team alignment
   - Staked tokens remain locked in the contract
   - Unstake function available (simple in MVP)
 - **Rewards:** Distributed off-chain via airdrops in Season 1
-- **Treasury:** Franchise-specific wallets receive allocations through system logic
+- **Treasury:** Team-specific wallets receive allocations through system logic
 - **Roles:**
   - `DEFAULT_ADMIN_ROLE` → multisig
   - `PAUSER_ROLE` → pause/unpause staking functions
@@ -55,22 +55,22 @@ This document consolidates the specifications for all Arena Two smart contracts.
 - **Network:** BNB Chain
 - **Token Used:** $ATWO (must be liquid, not staked)
 - **Voting Model:**
-  - Votes tied to specific (tournament, match, poll)
-  - Users specify number of votes and poll option
+  - Votes tied to specific (league, match, question)
+  - Users specify number of votes and question option
   - Contract computes price per vote and transfers tokens
-- **Pricing Granularity:** Per poll 
+- **Pricing Granularity:** Per question
 - **Tallying:** Event-only
 - **Sink Strategy:** 100% treasury wallet (manual burn/hold/airdrop at a later date)
 - **Refund Incentive:** Marketing will suggest the possibility of vote refunds
 - **Rules:**
-  - No limits or caps (per transaction, per user, or per poll)
+  - No limits or caps (per transaction, per user, or per question)
   - Unlimited wallets, unlimited votes
   - Staked $ATWO cannot be used for voting
 - **Roles:**
   - `DEFAULT_ADMIN_ROLE` → multisig
   - `PAUSER_ROLE` and `UNPAUSER_ROLE`
-  - `PRICER_ROLE` → set price per vote and open/close polls
-- **Events:** Detailed vote logs (tournament, match, poll, voter, option, votes, ATWO spent)
+  - `PRICER_ROLE` → set price per vote and open/close questions
+- **Events:** Detailed vote logs (league, match, question, voter, option, votes, ATWO spent)
 - **Security:** `AccessControlUpgradeable`, `PausableUpgradeable`, `ReentrancyGuardUpgradeable`
 
 ---
@@ -91,6 +91,6 @@ Arena Two’s smart contracts are designed with modularity, upgradability, and t
 - Token ($ATWO): BEP-20 fixed supply, burnable, role-based minting disabled by default
 - Membership NFT: ERC-721 membership identity
 - Staking: UUPS upgradable, requires Membership NFT, rewards off-chain at MVP
-- Voting: UUPS upgradable, poll-based pricing, tokens sink to treasury, no restrictions at launch
+- Voting: UUPS upgradable, question-based pricing, tokens sink to treasury, no restrictions at launch
 
 This document defines the scope of contracts to be audited by Hacken.

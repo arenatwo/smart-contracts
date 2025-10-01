@@ -15,6 +15,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
                                PAUSABLE
     //////////////////////////////////////////////////////////////*/
 
+    // Pause reverts when caller not pauser
     function test_Pause_RevertWhenCallerNotPauser() public {
         bytes32 pauserRole = presale.PAUSER_ROLE();
         vm.startPrank(user);
@@ -23,6 +24,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
         vm.stopPrank();
     }
 
+    // Pause succeeds for pauser
     function test_Pause_SucceedsForPauser() public {
         assertFalse(presale.paused());
         vm.prank(admin);
@@ -30,6 +32,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
         assertTrue(presale.paused());
     }
 
+    // Unpause reverts when caller not unpauser
     function test_Unpause_RevertWhenCallerNotUnpauser() public {
         vm.prank(admin);
         presale.pause();
@@ -42,6 +45,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
         vm.stopPrank();
     }
 
+    // Unpause succeeds for unpauser
     function test_Unpause_SucceedsForUnpauser() public {
         vm.prank(admin);
         presale.pause();
@@ -56,6 +60,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
                                SETTERS
     //////////////////////////////////////////////////////////////*/
 
+    // Admin can set times, hard cap, allowlist and price, and treasury
     function test_Admin_Setters() public {
         // Move out of live window
         vm.warp(block.timestamp - 2);
@@ -71,10 +76,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
         presale.setTreasury(address(0xCAFE));
     }
 
-    /*//////////////////////////////////////////////////////////////
-                                NEGATIVE
-    //////////////////////////////////////////////////////////////*/
-
+    // Set times reverts when sale is Live
     function test_SetTimes_Reverts_SaleLive() public {
         // Base leaves sale Live; changing times should revert
         vm.prank(admin);
@@ -82,12 +84,14 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
         presale.setTimes(uint64(block.timestamp + 1000), uint64(block.timestamp + 2000));
     }
 
+    // Set times reverts when start >= end
     function test_SetTimes_Reverts_InvalidTimes() public {
         vm.prank(admin);
         vm.expectRevert(abi.encodeWithSelector(IATWOPresale.InvalidTimes.selector, uint64(100), uint64(100)));
         presale.setTimes(100, 100);
     }
 
+    // Set token price reverts when token not allowed
     function test_SetTokenPrice_Reverts_TokenNotAllowed() public {
         vm.prank(admin);
         vm.expectRevert(abi.encodeWithSelector(IATWOPresale.TokenNotAllowed.selector, address(0xBEEF)));
@@ -98,6 +102,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
                                   VIEWS
     //////////////////////////////////////////////////////////////*/
 
+    // Status returns NotStarted, Live, then Ended
     function test_Status_Returns_NotStarted_Live_Ended() public {
         ATWOPresale impl = new ATWOPresale();
         bytes memory initData = abi.encodeCall(ATWOPresale.initialize, (admin));
@@ -119,6 +124,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
 
+    // Upgrade reverts when caller is not admin
     function test_Upgrade_Reverts_WhenUnauthorized() public {
         ATWOPresaleV2 newImpl = new ATWOPresaleV2();
         bytes32 adminRole = presale.ADMIN_ROLE();
@@ -128,6 +134,7 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
         IUUPSUpgradableCaller(address(presale)).upgradeToAndCall(address(newImpl), "");
     }
 
+    // Upgrade succeeds as admin and exposes new method
     function test_Upgrade_Succeeds_AsAdmin() public {
         ATWOPresaleV2 newImpl = new ATWOPresaleV2();
 

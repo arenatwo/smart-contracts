@@ -10,6 +10,7 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
                                  NEGATIVE
     //////////////////////////////////////////////////////////////*/
 
+    // Buy reverts if sale not started
     function test_Revert_BeforeStart() public {
         // Warp to just before configured start time
         uint64 st = sale.startTime();
@@ -18,6 +19,7 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
         sale.buyToken(address(usdt), 1);
     }
 
+    // Buy reverts if token is not allowed
     function test_Revert_TokenNotAllowed() public {
         // Disable allowed token and try to use it
         vm.prank(admin);
@@ -26,11 +28,13 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
         sale.buyToken(address(usdt), 1);
     }
 
+    // Buy reverts if amount is zero
     function test_Revert_AmountZero() public {
         vm.expectRevert(IATWOPublicSale.AmountZero.selector);
         sale.buyToken(address(usdt), 0);
     }
 
+    // Buy reverts if price is zero
     function test_Revert_PriceZero() public {
         vm.prank(admin);
         sale.setTokenAllowed(address(usdt), true);
@@ -40,6 +44,7 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
         sale.buyToken(address(usdt), 1);
     }
 
+    // Buy reverts if purchase too small
     function test_Revert_TooSmallPurchase() public {
         vm.prank(admin);
         sale.setTokenPrice(address(usdt), type(uint256).max);
@@ -47,6 +52,7 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
         sale.buyToken(address(usdt), 1);
     }
 
+    // Buy reverts if hard cap exceeded
     function test_Revert_HardCapExceeded() public {
         vm.prank(admin);
         sale.setHardCapAtwo(50e18);
@@ -57,6 +63,7 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
         vm.stopPrank();
     }
 
+    // Buy reverts if insufficient ATWO balance in contract
     function test_Revert_InsufficientAtwoBalance() public {
         // Drain sale ATWO
         vm.prank(admin);
@@ -72,6 +79,7 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
                                  POSITIVE
     //////////////////////////////////////////////////////////////*/
 
+    // Buy succeeds and updates accounting
     function test_Buy_Succeeds_TransfersATWOAndStoresAccounting() public {
         uint256 payAmount = 100e18; // 100 USDT -> 100 ATWO
         vm.startPrank(user);

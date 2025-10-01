@@ -12,6 +12,7 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                                INITIALIZE
     //////////////////////////////////////////////////////////////*/
 
+    // Initialize reverts when token or admin is zero address
     function test_Initialize_Reverts_ZeroAddress() public {
         ATWOPublicSale impl = new ATWOPublicSale();
         bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(0), address(0xBEEF)));
@@ -23,6 +24,7 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                                PAUSABLE
     //////////////////////////////////////////////////////////////*/
 
+    // Admin can pause and unpause
     function test_Admin_CanPauseUnpause() public {
         vm.prank(admin);
         sale.pause();
@@ -34,16 +36,19 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                                 SETTERS
     //////////////////////////////////////////////////////////////*/
 
+    // Admin sets sale start time
     function test_Admin_SetStartTime() public {
         vm.prank(admin);
         sale.setStartTime(uint64(block.timestamp + 10));
     }
 
+    // Admin sets hard cap in ATWO
     function test_Admin_SetHardCapAtwo() public {
         vm.prank(admin);
         sale.setHardCapAtwo(123);
     }
 
+    // Admin toggles allowed token
     function test_Admin_SetTokenAllowed_Toggle() public {
         vm.prank(admin);
         sale.setTokenAllowed(address(usdt), false);
@@ -51,11 +56,13 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
         sale.setTokenAllowed(address(usdt), true);
     }
 
+    // Admin sets token price
     function test_Admin_SetTokenPrice() public {
         vm.prank(admin);
         sale.setTokenPrice(address(usdt), 2e18);
     }
 
+    // Set token price reverts when token not allowed
     function test_SetTokenPrice_Reverts_TokenNotAllowed() public {
         vm.prank(admin);
         sale.setTokenAllowed(address(usdt), false);
@@ -65,32 +72,10 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
     }
 
     /*//////////////////////////////////////////////////////////////
-                               UUPS UPGRADE
-    //////////////////////////////////////////////////////////////*/
-
-    function test_Admin_CanSeedAndRecover() public {
-        vm.prank(admin);
-        atwo.approve(address(sale), type(uint256).max);
-        vm.prank(admin);
-        sale.seed(1e18);
-
-        vm.prank(admin);
-        sale.recover(address(atwo), admin, 1e18);
-    }
-
-    function test_UUPS_Upgrade_Works() public {
-        // Upgrade via admin
-        ATWOPublicSaleV2 newImpl = new ATWOPublicSaleV2();
-        vm.prank(admin);
-        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl), "");
-        // sanity: call new method
-        assertEq(ATWOPublicSaleV2(address(sale)).version(), 2);
-    }
-
-    /*//////////////////////////////////////////////////////////////
                                  RECOVER
     //////////////////////////////////////////////////////////////*/
 
+    // Recover transfers payment token to recipient
     function test_Recover_NonAtwo_TransfersPaymentToken() public {
         // user buys so sale holds USDT
         vm.startPrank(user);
@@ -112,6 +97,7 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                                   VIEWS
     //////////////////////////////////////////////////////////////*/
 
+    // Status returns NotStarted then Live over time
     function test_Status_Returns_NotStarted_Live() public {
         // fresh proxy to control start time
         ATWOPublicSale impl = new ATWOPublicSale();
@@ -126,6 +112,31 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
 
         vm.warp(block.timestamp + 150);
         assertEq(uint8(s.status()), uint8(IATWOPublicSale.ATWOSaleStatus.Live));
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                               UUPS UPGRADE
+    //////////////////////////////////////////////////////////////*/
+
+    // Admin can seed and then recover ATWO
+    function test_Admin_CanSeedAndRecover() public {
+        vm.prank(admin);
+        atwo.approve(address(sale), type(uint256).max);
+        vm.prank(admin);
+        sale.seed(1e18);
+
+        vm.prank(admin);
+        sale.recover(address(atwo), admin, 1e18);
+    }
+
+    // UUPS upgrade works and exposes new method
+    function test_UUPS_Upgrade_Works() public {
+        // Upgrade via admin
+        ATWOPublicSaleV2 newImpl = new ATWOPublicSaleV2();
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl), "");
+        // sanity: call new method
+        assertEq(ATWOPublicSaleV2(address(sale)).version(), 2);
     }
 }
 

@@ -5,6 +5,12 @@ import {ATWOOGPassBaseTest} from "./helpers/ATWOOGPassBase.t.sol";
 import {IATWOOGPassSale} from "../../../src/interfaces/IATWOOGPassSale.sol";
 
 contract OGPassBuyTest is ATWOOGPassBaseTest {
+
+    /*//////////////////////////////////////////////////////////////
+                                 NEGATIVE
+    //////////////////////////////////////////////////////////////*/
+
+    // Buy reverts when Pro phase not started
     function test_Buy_Reverts_NotOpenForType_ProPhase() public {
         vm.startPrank(user);
         usdt.approve(address(sale), type(uint256).max);
@@ -13,6 +19,7 @@ contract OGPassBuyTest is ATWOOGPassBaseTest {
         vm.stopPrank();
     }
 
+    // Buy reverts when token not allowed
     function test_Buy_Reverts_TokenNotAllowed() public {
         address other = address(0xdeadbeef);
         vm.prank(user);
@@ -20,6 +27,25 @@ contract OGPassBuyTest is ATWOOGPassBaseTest {
         sale.buy(other, IATWOOGPassSale.PassType.Champion);
     }
 
+    // Buy reverts when selected type sold out
+    function test_Buy_Reverts_SoldOut() public {
+        // Set supply 1 and buy twice
+        vm.prank(admin);
+        sale.setSupply(IATWOOGPassSale.PassType.Champion, 1);
+
+        vm.startPrank(user);
+        usdt.approve(address(sale), type(uint256).max);
+        sale.buy(address(usdt), IATWOOGPassSale.PassType.Champion);
+        vm.expectRevert(abi.encodeWithSelector(IATWOOGPassSale.SoldOut.selector, IATWOOGPassSale.PassType.Champion));
+        sale.buy(address(usdt), IATWOOGPassSale.PassType.Champion);
+        vm.stopPrank();
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                 POSITIVE
+    //////////////////////////////////////////////////////////////*/
+
+    // Buy succeeds for Champion, then Pro/Rookie after opening
     function test_Buy_Succeeds_Champion_Then_Open_Others() public {
         // Champion purchase
         vm.startPrank(user);
@@ -41,18 +67,5 @@ contract OGPassBuyTest is ATWOOGPassBaseTest {
         vm.stopPrank();
 
         assertEq(nft.balanceOf(user), 3);
-    }
-
-    function test_Buy_Reverts_SoldOut() public {
-        // Set supply 1 and buy twice
-        vm.prank(admin);
-        sale.setSupply(IATWOOGPassSale.PassType.Champion, 1);
-
-        vm.startPrank(user);
-        usdt.approve(address(sale), type(uint256).max);
-        sale.buy(address(usdt), IATWOOGPassSale.PassType.Champion);
-        vm.expectRevert(abi.encodeWithSelector(IATWOOGPassSale.SoldOut.selector, IATWOOGPassSale.PassType.Champion));
-        sale.buy(address(usdt), IATWOOGPassSale.PassType.Champion);
-        vm.stopPrank();
     }
 }

@@ -22,6 +22,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
                                PAUSABLE
     //////////////////////////////////////////////////////////////*/
 
+    // Pause reverts when caller not pauser
     function test_Pause_RevertWhenCallerNotPauser() public {
         bytes32 pauserRole = ATWOVoting(address(voting)).PAUSER_ROLE();
         vm.startPrank(user);
@@ -30,6 +31,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
         vm.stopPrank();
     }
 
+    // Pause succeeds for pauser
     function test_Pause_SucceedsForPauser() public {
         assertFalse(voting.paused());
         vm.prank(admin);
@@ -37,6 +39,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
         assertTrue(voting.paused());
     }
 
+    // Unpause reverts when caller not unpauser
     function test_Unpause_RevertWhenCallerNotUnpauser() public {
         vm.prank(admin);
         voting.pause();
@@ -48,6 +51,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
         vm.stopPrank();
     }
 
+    // Unpause succeeds for unpauser
     function test_Unpause_SucceedsForUnpauser() public {
         vm.prank(admin);
         voting.pause();
@@ -61,12 +65,14 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
                            ADMIN CONFIGURATION
     //////////////////////////////////////////////////////////////*/
 
+    // Set treasury reverts when address is zero
     function test_SetTreasury_Reverts_ZeroAddress() public {
         vm.prank(admin);
         vm.expectRevert(abi.encodeWithSelector(IATWOVoting.AddressZero.selector));
         voting.setTreasury(address(0));
     }
 
+    // Set treasury emits event
     function test_SetTreasury_EmitsEvent() public {
         address newTreasury = makeAddr("newTreasury");
         vm.prank(admin);
@@ -75,6 +81,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
         voting.setTreasury(newTreasury);
     }
 
+    // Set price per vote emits event
     function test_SetPricePerVote_EmitsEvent() public {
         vm.prank(admin);
         vm.expectEmit();
@@ -82,6 +89,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
         voting.setPricePerVote(bytes32(uint256(1)), bytes32(uint256(1)), bytes32(uint256(1)), 2 ether);
     }
 
+    // Open and close question emit events
     function test_OpenCloseQuestion_Emits() public {
         vm.prank(admin);
         vm.expectEmit();
@@ -94,6 +102,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
         voting.closeQuestion(bytes32(uint256(2)), bytes32(uint256(3)), bytes32(uint256(4)));
     }
 
+    // Set question options batch enable works
     function test_SetQuestionOptions_BatchEnable() public {
         vm.startPrank(admin);
         voting.openQuestion(bytes32(uint256(10)), bytes32(uint256(11)), bytes32(uint256(12)));
@@ -111,6 +120,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
     
+    // Upgrade reverts when unauthorized
     function test_Upgrade_Reverts_WhenUnauthorized() public {
         ATWOVotingV2 newImpl = new ATWOVotingV2();
         bytes32 adminRole = ATWOVoting(address(voting)).ADMIN_ROLE();
@@ -120,6 +130,7 @@ contract ATWOVotingAdminTest is ATWOVotingBaseTest {
         IUUPSUpgradableCaller(address(voting)).upgradeToAndCall(address(newImpl), "");
     }
 
+    // Upgrade succeeds as admin
     function test_Upgrade_Succeeds_AsAdmin() public {
         ATWOVotingV2 newImpl = new ATWOVotingV2();
 

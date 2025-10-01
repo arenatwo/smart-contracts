@@ -72,25 +72,6 @@
     },
     {
       "type": "function",
-      "name": "franchiseTreasury",
-      "inputs": [
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
       "name": "getRoleAdmin",
       "inputs": [
         {
@@ -118,12 +99,7 @@
           "internalType": "address"
         },
         {
-          "name": "franchiseId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         }
@@ -204,7 +180,31 @@
     },
     {
       "type": "function",
-      "name": "membershipNft",
+      "name": "leagueWindowById",
+      "inputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "memberNft",
       "inputs": [
         {
           "name": "",
@@ -277,12 +277,12 @@
       "name": "purchaseMembership",
       "inputs": [
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "tournamentId",
+          "name": "teamId",
           "type": "bytes32",
           "internalType": "bytes32"
         }
@@ -328,17 +328,22 @@
     },
     {
       "type": "function",
-      "name": "setFranchiseTreasury",
+      "name": "setLeagueWindow",
       "inputs": [
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "treasury",
-          "type": "address",
-          "internalType": "address"
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
+          "type": "uint64",
+          "internalType": "uint64"
         }
       ],
       "outputs": [],
@@ -346,15 +351,15 @@
     },
     {
       "type": "function",
-      "name": "setMembershipNft",
+      "name": "setMemberNft",
       "inputs": [
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "tournamentId",
+          "name": "teamId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
@@ -395,22 +400,22 @@
     },
     {
       "type": "function",
-      "name": "setTournamentWindow",
+      "name": "setTeamTreasury",
       "inputs": [
         {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
+          "name": "teamId",
+          "type": "bytes32",
+          "internalType": "bytes32"
         },
         {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
+          "name": "treasury",
+          "type": "address",
+          "internalType": "address"
         }
       ],
       "outputs": [],
@@ -434,12 +439,12 @@
       "name": "stake",
       "inputs": [
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "tournamentId",
+          "name": "teamId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
@@ -486,8 +491,13 @@
     },
     {
       "type": "function",
-      "name": "tournamentWindowById",
+      "name": "teamTreasury",
       "inputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
         {
           "name": "",
           "type": "bytes32",
@@ -496,14 +506,9 @@
       ],
       "outputs": [
         {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
+          "name": "",
+          "type": "address",
+          "internalType": "address"
         }
       ],
       "stateMutability": "view"
@@ -520,12 +525,7 @@
       "name": "unstake",
       "inputs": [
         {
-          "name": "franchiseId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
@@ -543,12 +543,7 @@
       "name": "unstakeAll",
       "inputs": [
         {
-          "name": "franchiseId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         }
@@ -587,11 +582,6 @@
           "name": "",
           "type": "bytes32",
           "internalType": "bytes32"
-        },
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
         }
       ],
       "outputs": [
@@ -602,25 +592,6 @@
         }
       ],
       "stateMutability": "view"
-    },
-    {
-      "type": "event",
-      "name": "FranchiseTreasuryUpdated",
-      "inputs": [
-        {
-          "name": "franchiseId",
-          "type": "bytes32",
-          "indexed": true,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "treasury",
-          "type": "address",
-          "indexed": false,
-          "internalType": "address"
-        }
-      ],
-      "anonymous": false
     },
     {
       "type": "event",
@@ -637,16 +608,41 @@
     },
     {
       "type": "event",
-      "name": "MembershipNftUpdated",
+      "name": "LeagueWindowUpdated",
       "inputs": [
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "indexed": true,
           "internalType": "bytes32"
         },
         {
-          "name": "tournamentId",
+          "name": "startTime",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "MemberNftUpdated",
+      "inputs": [
+        {
+          "name": "leagueId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "teamId",
           "type": "bytes32",
           "indexed": true,
           "internalType": "bytes32"
@@ -785,13 +781,7 @@
           "internalType": "address"
         },
         {
-          "name": "franchiseId",
-          "type": "bytes32",
-          "indexed": false,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "indexed": false,
           "internalType": "bytes32"
@@ -807,25 +797,25 @@
     },
     {
       "type": "event",
-      "name": "TournamentWindowUpdated",
+      "name": "TeamTreasuryUpdated",
       "inputs": [
         {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "indexed": true,
           "internalType": "bytes32"
         },
         {
-          "name": "startTime",
-          "type": "uint64",
-          "indexed": false,
-          "internalType": "uint64"
+          "name": "teamId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
         },
         {
-          "name": "endTime",
-          "type": "uint64",
+          "name": "treasury",
+          "type": "address",
           "indexed": false,
-          "internalType": "uint64"
+          "internalType": "address"
         }
       ],
       "anonymous": false
@@ -854,13 +844,7 @@
           "internalType": "address"
         },
         {
-          "name": "franchiseId",
-          "type": "bytes32",
-          "indexed": false,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "indexed": false,
           "internalType": "bytes32"
@@ -934,12 +918,12 @@
           "internalType": "address"
         },
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "tournamentId",
+          "name": "teamId",
           "type": "bytes32",
           "internalType": "bytes32"
         }
@@ -1004,10 +988,10 @@
     },
     {
       "type": "error",
-      "name": "InvalidTournamentWindow",
+      "name": "InvalidLeagueWindow",
       "inputs": [
         {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
@@ -1025,15 +1009,78 @@
     },
     {
       "type": "error",
-      "name": "MembershipNftNotSet",
+      "name": "LeagueInProgress",
       "inputs": [
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "tournamentId",
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "timestamp",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "LeagueNotActive",
+      "inputs": [
+        {
+          "name": "leagueId",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "timestamp",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "LeagueNotScheduled",
+      "inputs": [
+        {
+          "name": "leagueId",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "MemberNftNotSet",
+      "inputs": [
+        {
+          "name": "leagueId",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "teamId",
           "type": "bytes32",
           "internalType": "bytes32"
         }
@@ -1054,12 +1101,12 @@
           "internalType": "address"
         },
         {
-          "name": "franchiseId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         },
         {
-          "name": "tournamentId",
+          "name": "teamId",
           "type": "bytes32",
           "internalType": "bytes32"
         }
@@ -1075,12 +1122,7 @@
           "internalType": "address"
         },
         {
-          "name": "franchiseId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "tournamentId",
+          "name": "leagueId",
           "type": "bytes32",
           "internalType": "bytes32"
         }
@@ -1114,73 +1156,15 @@
     },
     {
       "type": "error",
-      "name": "TournamentInProgress",
-      "inputs": [
-        {
-          "name": "tournamentId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "timestamp",
-          "type": "uint64",
-          "internalType": "uint64"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "TournamentNotActive",
-      "inputs": [
-        {
-          "name": "tournamentId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "timestamp",
-          "type": "uint64",
-          "internalType": "uint64"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "TournamentNotScheduled",
-      "inputs": [
-        {
-          "name": "tournamentId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ]
-    },
-    {
-      "type": "error",
       "name": "TreasuryNotSet",
       "inputs": [
         {
-          "name": "franchiseId",
+          "name": "leagueId",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "teamId",
           "type": "bytes32",
           "internalType": "bytes32"
         }

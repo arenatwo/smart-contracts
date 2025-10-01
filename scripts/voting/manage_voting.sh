@@ -107,11 +107,11 @@ run_script() {
 case "$ACTION" in
   open)
     print_header; confirm_or_exit
-    run_script script/voting/OpenPoll.s.sol
+    run_script script/voting/OpenQuestion.s.sol
     ;;
   close)
     print_header; confirm_or_exit
-    run_script script/voting/ClosePoll.s.sol
+    run_script script/voting/CloseQuestion.s.sol
     ;;
   set-price)
     print_header; confirm_or_exit
@@ -119,7 +119,7 @@ case "$ACTION" in
     ;;
   set-options)
     print_header; confirm_or_exit
-    run_script script/voting/SetPollOptions.s.sol
+    run_script script/voting/SetQuestionOptions.s.sol
     ;;
   *)
     echo "Unknown action: $ACTION" >&2; exit 1 ;;

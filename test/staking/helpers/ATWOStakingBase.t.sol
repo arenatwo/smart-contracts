@@ -62,9 +62,9 @@ abstract contract ATWOStakingBaseTest is Test {
 
         // Set admin parameters
         vm.prank(owner);
-        stakingContract.setMembershipNft(bytes32(uint256(1)), bytes32(uint256(1)), address(membershipNft));
+        stakingContract.setMemberNft(bytes32(uint256(1)), bytes32(uint256(1)), address(membershipNft));
         vm.prank(owner);
-        stakingContract.setFranchiseTreasury(bytes32(uint256(1)), owner);
+        stakingContract.setTeamTreasury(bytes32(uint256(1)), owner);
         vm.prank(owner);
         stakingContract.setStableToken(address(0xBEEF));
         vm.prank(owner);

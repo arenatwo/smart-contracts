@@ -28,6 +28,11 @@ contract ATWOTest is Test {
         token = new ATWO();
     }
     
+    /*//////////////////////////////////////////////////////////////
+                               EXTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    // Initial state is correct
     function test_InitialState() public view {
         assertEq(token.name(), "ATWO");
         assertEq(token.symbol(), "ATWO");
@@ -36,6 +41,7 @@ contract ATWOTest is Test {
         assertEq(token.balanceOf(owner), 1_000_000 * 10**18);
     }
 
+    // Burn reduces user balance and total supply
     function test_Burn() public {
         uint256 burnAmount = 1000 * 10**18;
         
@@ -52,6 +58,7 @@ contract ATWOTest is Test {
         assertEq(token.totalSupply(), 1_000_000 * 10**18 - burnAmount);
     }
 
+    // Burn reverts when insufficient balance
     function test_Burn_InsufficientBalance() public {
         uint256 burnAmount = 1000 * 10**18;
         
@@ -61,6 +68,7 @@ contract ATWOTest is Test {
         token.burn(burnAmount);
     }
 
+    // Transfer updates balances accordingly
     function test_Transfer() public {
         uint256 transferAmount = 1000 * 10**18;
         
@@ -72,6 +80,7 @@ contract ATWOTest is Test {
         assertEq(token.balanceOf(owner), 1_000_000 * 10**18 - transferAmount);
     }
 
+    // TransferFrom moves tokens with allowance
     function test_TransferFrom() public {
         uint256 transferAmount = 1000 * 10**18;
         

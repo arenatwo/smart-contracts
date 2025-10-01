@@ -96,7 +96,7 @@ run_script() {
 case "$ACTION" in
   set-window)
     print_header; confirm_or_exit
-    run_script script/staking/SetTournamentWindow.s.sol
+    run_script script/staking/SetLeagueWindow.s.sol
     ;;
   set-membership)
     print_header; confirm_or_exit

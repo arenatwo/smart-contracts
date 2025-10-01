@@ -17,7 +17,7 @@ interface IATWOStaking {
     error AddressZero();
 
     /**
-     * @dev Thrown when provided tournament window is invalid (start >= end)
+     * @dev Thrown when provided league window is invalid (start >= end)
      * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
@@ -25,19 +25,17 @@ interface IATWOStaking {
     error InvalidLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime);
 
     /**
-    * @dev Thrown when membership NFT is not configured for the (franchiseId, leagueId)
-     * @param franchiseId Franchise identifier
+     * @dev Thrown when membership NFT is not configured for the league
      * @param leagueId League identifier
      */
-    error MembershipNftNotSet(bytes32 franchiseId, bytes32 leagueId);
+    error MemberNftNotSet(bytes32 leagueId, bytes32 teamId);
 
     /**
      * @dev Thrown when the caller already has an active membership
      * @param user Address of the user
-     * @param franchiseId Franchise identifier
      * @param leagueId League identifier
      */
-    error AlreadyMember(address user, bytes32 franchiseId, bytes32 leagueId);
+    error AlreadyMember(address user, bytes32 leagueId, bytes32 teamId);
 
     /**
      * @dev Thrown when the stable token address is not set
@@ -50,19 +48,19 @@ interface IATWOStaking {
     error MembershipPriceNotSet();
 
     /**
-     * @dev Thrown when a franchise treasury is not configured
-     * @param franchiseId Franchise identifier
+     * @dev Thrown when a team treasury is not configured
+     * @param teamId Team identifier
      */
-    error TreasuryNotSet(bytes32 franchiseId);
+    error TreasuryNotSet(bytes32 teamId);
 
     /**
-     * @dev Thrown when a tournament window is not scheduled
+     * @dev Thrown when a league window is not scheduled
      * @param leagueId League identifier
      */
     error LeagueNotScheduled(bytes32 leagueId);
 
     /**
-     * @dev Thrown when staking is attempted outside the tournament window
+     * @dev Thrown when staking is attempted outside the league window
      * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
@@ -73,13 +71,12 @@ interface IATWOStaking {
     /**
      * @dev Thrown when the caller doesn't hold a required membership NFT
      * @param user Address of the user
-     * @param franchiseId Franchise identifier
      * @param leagueId League identifier
      */
-    error NoMembership(address user, bytes32 franchiseId, bytes32 leagueId);
+    error NoMembership(address user, bytes32 leagueId, bytes32 teamId);
 
     /**
-     * @dev Thrown when unstaking is attempted while the tournament is in progress
+     * @dev Thrown when unstaking is attempted while the league is in progress
      * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
@@ -90,10 +87,9 @@ interface IATWOStaking {
     /**
      * @dev Thrown when the caller has no stake to withdraw
      * @param user Address of the user
-     * @param franchiseId Franchise identifier
      * @param leagueId League identifier
      */
-    error NoStake(address user, bytes32 franchiseId, bytes32 leagueId);
+    error NoStake(address user, bytes32 leagueId);
 
     /**
      * @dev Thrown when the requested unstake amount exceeds staked balance
@@ -120,22 +116,22 @@ interface IATWOStaking {
     event MembershipPriceStableUpdated(uint256 priceStable);
 
     /**
-     * @dev Emitted when a franchise treasury is updated
-     * @param franchiseId Franchise identifier
+     * @dev Emitted when a team treasury is updated
+     * @param teamId Team identifier
      * @param treasury New treasury address
      */
-    event FranchiseTreasuryUpdated(bytes32 indexed franchiseId, address treasury);
+    event TeamTreasuryUpdated(bytes32 indexed teamId, address treasury);
 
     /**
-     * @dev Emitted when a membership NFT is set/updated for a franchise+tournament
-     * @param franchiseId Franchise identifier
+     * @dev Emitted when a membership NFT is set/updated for a league and team
      * @param leagueId League identifier
+     * @param teamId Team identifier
      * @param nft Membership NFT contract address
      */
-    event MembershipNftUpdated(bytes32 indexed franchiseId, bytes32 indexed leagueId, address nft);
+    event MemberNftUpdated(bytes32 indexed leagueId, bytes32 indexed teamId, address nft);
 
     /**
-     * @dev Emitted when a tournament window is updated
+     * @dev Emitted when a league window is updated
      * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
@@ -145,20 +141,18 @@ interface IATWOStaking {
     /**
      * @dev Emitted when a user stakes ATWO
      * @param user The staker address
-     * @param franchiseId Franchise identifier
      * @param leagueId League identifier
      * @param amount Net amount staked (after fee)
      */
-    event Staked(address indexed user, bytes32 franchiseId, bytes32 leagueId, uint256 amount);
+    event Staked(address indexed user, bytes32 leagueId, uint256 amount);
 
     /**
      * @dev Emitted when a user unstakes ATWO
      * @param user The unstaker address
-     * @param franchiseId Franchise identifier
      * @param leagueId League identifier
      * @param amount Amount unstaked
      */
-    event Unstaked(address indexed user, bytes32 franchiseId, bytes32 leagueId, uint256 amount);
+    event Unstaked(address indexed user, bytes32 leagueId, uint256 amount);
 
     /*//////////////////////////////////////////////////////////////
                                INITIALIZE
@@ -202,77 +196,74 @@ interface IATWOStaking {
     function setMembershipPriceStable(uint256 priceStable) external;
 
     /**
-     * @dev Set the treasury address for a franchise
-     * @param franchiseId Franchise identifier
+     * @dev Set the treasury address for a team
+     * @param teamId Team identifier
      * @param treasury Treasury address
-     * @notice Emits {FranchiseTreasuryUpdated}
+     * @notice Emits {TeamTreasuryUpdated}
      */
-    function setFranchiseTreasury(bytes32 franchiseId, address treasury) external;
+    function setTeamTreasury(bytes32 teamId, address treasury) external;
 
     /**
-    * @dev Set the membership NFT contract for a franchise+league
-     * @param franchiseId Franchise identifier
+     * @dev Set the membership NFT contract for a league and team
      * @param leagueId League identifier
+     * @param teamId Team identifier
      * @param nft Membership NFT contract address
      */
-    function setMembershipNft(bytes32 franchiseId, bytes32 leagueId, address nft) external;
+    function setMemberNft(bytes32 leagueId, bytes32 teamId, address nft) external;
 
     /**
-    * @dev Set league window (applies to all franchises for given league)
+    * @dev Set league window (applies to all teams for given league)
     * @param leagueId League identifier
      * @param startTime Start timestamp (unix seconds)
      * @param endTime End timestamp (unix seconds)
     * @notice Emits {LeagueWindowUpdated}
-     */
+    */
     function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) external;
 
     /**
-    * @dev Get the amount of ATWO staked by a user in a franchise+league
+     * @dev Get the amount of ATWO staked by a user in a league
      * @param user The address of the user
-     * @param franchiseId Franchise identifier
-    * @param leagueId League identifier
+     * @param leagueId League identifier
      * @return amount The staked amount
      */
-    function getUserStaked(address user, bytes32 franchiseId, bytes32 leagueId) external view returns (uint256 amount);
+    function getUserStaked(address user, bytes32 leagueId) external view returns (uint256 amount);
 
     /**
-    * @dev Stake ATWO into the Staking contract for a specific franchise and league
-     * @param franchiseId Franchise identifier
-    * @param leagueId League identifier
+     * @dev Stake ATWO into the Staking contract for a specific league and team
+     * @param leagueId League identifier
+     * @param teamId Team identifier
      * @param amount Amount of ATWO to stake
      *
-    * @notice Requires caller to hold a membership NFT for (franchiseId, leagueId)
+     * @notice Requires caller to hold a membership NFT for the league/team
      * @notice Emits {Staked}
      */
-    function stake(bytes32 franchiseId, bytes32 leagueId, uint256 amount) external;
+    function stake(bytes32 leagueId, bytes32 teamId, uint256 amount) external;
 
     /**
-    * @dev Unstake previously staked ATWO
-     * @param franchiseId Franchise identifier
-    * @param leagueId League identifier
+     * @dev Unstake previously staked ATWO
+     * @param leagueId League identifier
      * @param amount Amount to unstake (0 to unstake all)
      *
      * @notice Emits {Unstaked}
      */
-    function unstake(bytes32 franchiseId, bytes32 leagueId, uint256 amount) external;
+    function unstake(bytes32 leagueId, uint256 amount) external;
 
     /**
-    * @dev Unstake all previously staked ATWO for a franchise+league
-     * @param franchiseId Franchise identifier
-    * @param leagueId League identifier
+     * @dev Unstake all previously staked ATWO for a league
+     * @param leagueId League identifier
      *
      * @notice Emits {Unstaked}
      */
-    function unstakeAll(bytes32 franchiseId, bytes32 leagueId) external;
+    function unstakeAll(bytes32 leagueId) external;
 
     /**
-    * @dev Purchase membership NFT for a specific franchise and league
-     * @param franchiseId Franchise identifier
-    * @param leagueId League identifier
+     * @dev Purchase membership NFT for a specific league and team
+     * @param leagueId League identifier
+     * @param teamId Team identifier
      *
-     * @notice Payment is made in the configured stable token to the franchise treasury
+     * @notice Payment is made in the configured stable token to the league treasury
      */
-    function purchaseMembership(bytes32 franchiseId, bytes32 leagueId) external;
+    function purchaseMembership(bytes32 leagueId, bytes32 teamId) external;
 }
 
 

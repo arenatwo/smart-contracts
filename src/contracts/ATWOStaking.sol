@@ -65,17 +65,17 @@ contract ATWOStaking is
     /// @dev Stablecoin used to pay membership (e.g., USDT/USDC/BUSD)
     IERC20 public stableToken;
 
-    /// @dev Global membership price in stable token (same for all franchises/tournaments)
+    /// @dev Global membership price in stable token (same for all leagues/tournaments)
     uint256 public membershipPriceStable;
 
-    /// @dev Per-franchise treasury that receives membership fees
-    mapping(bytes32 => address) public franchiseTreasury;
+    /// @dev Per-team treasury that receives membership fees
+    mapping(bytes32 => address) public teamTreasury;
 
-    /// @dev Membership NFT contract per franchise+tournament
-    mapping(bytes32 => mapping(bytes32 => address)) public membershipNft;
+    /// @dev Member NFT contract per league and team
+    mapping(bytes32 => mapping(bytes32 => address)) public memberNft;
     
-    // User balances per franchise+tournament.
-    mapping(address => mapping(bytes32 => mapping(bytes32 => uint256))) public userStakeBalance;
+    // User balances per league.
+    mapping(address => mapping(bytes32 => uint256)) public userStakeBalance;
 
     /// @notice League window storage by leagueId
     mapping(bytes32 => LeagueWindow) public leagueWindowById;
@@ -137,20 +137,20 @@ contract ATWOStaking is
         emit MembershipPriceStableUpdated(priceStable);
     }
 
-    function setFranchiseTreasury(bytes32 franchiseId, address treasury) public onlyRole(ADMIN_ROLE) {
+    function setTeamTreasury(bytes32 teamId, address treasury) public onlyRole(ADMIN_ROLE) {
         if (treasury == address(0)) revert AddressZero();
 
-        franchiseTreasury[franchiseId] = treasury;
+        teamTreasury[teamId] = treasury;
 
-        emit FranchiseTreasuryUpdated(franchiseId, treasury);
+        emit TeamTreasuryUpdated(teamId, treasury);
     }
 
-    function setMembershipNft(bytes32 franchiseId, bytes32 leagueId, address nft) public onlyRole(ADMIN_ROLE) {
+    function setMemberNft(bytes32 leagueId, bytes32 teamId, address nft) public onlyRole(ADMIN_ROLE) {
         if (nft == address(0)) revert AddressZero();
 
-        membershipNft[franchiseId][leagueId] = nft;
+        memberNft[leagueId][teamId] = nft;
 
-        emit MembershipNftUpdated(franchiseId, leagueId, nft);
+        emit MemberNftUpdated(leagueId, teamId, nft);
     }
 
     function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) public onlyRole(ADMIN_ROLE) {
@@ -166,15 +166,15 @@ contract ATWOStaking is
                            VIEW FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
-    function getUserStaked(address user, bytes32 franchiseId, bytes32 leagueId) public view returns (uint256) {
-        return userStakeBalance[user][franchiseId][leagueId];
+    function getUserStaked(address user, bytes32 leagueId) public view returns (uint256) {
+        return userStakeBalance[user][leagueId];
     }
 
     /*//////////////////////////////////////////////////////////////
                           EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
     
-    function stake(bytes32 franchiseId, bytes32 leagueId, uint256 amount) public whenNotPaused nonReentrant {
+    function stake(bytes32 leagueId, bytes32 teamId, uint256 amount) public whenNotPaused nonReentrant {
         address user = msg.sender;
 
         // Ensure the league is scheduled and currently active
@@ -184,41 +184,41 @@ contract ATWOStaking is
             revert LeagueNotActive(leagueId, tw.startTime, tw.endTime, uint64(block.timestamp));
         }
 
-        // Require the user to already hold a membership NFT for (franchiseId, leagueId)
-        address memNft = membershipNft[franchiseId][leagueId];
-        if (memNft == address(0)) revert MembershipNftNotSet(franchiseId, leagueId);
+        // Require the user to already hold a membership NFT for league/team
+        address memNft = memberNft[leagueId][teamId];
+        if (memNft == address(0)) revert MemberNftNotSet(leagueId, teamId);
 
         bool isMember = IATWOMemberNFT(memNft).hasMembership(user);
-        if (!isMember) revert NoMembership(user, franchiseId, leagueId);
+        if (!isMember) revert NoMembership(user, leagueId, teamId);
 
         // Transfer full amount from user to contract and update balance (no fees in MVP)
         if (amount > 0) {
             stakingToken.safeTransferFrom(user, address(this), amount);
-            userStakeBalance[user][franchiseId][leagueId] += amount;
+            userStakeBalance[user][leagueId] += amount;
         }
 
         // Emit staking event with the full amount staked
-        emit Staked(user, franchiseId, leagueId, amount);
+        emit Staked(user, leagueId, amount);
     }
 
-    function unstake(bytes32 franchiseId, bytes32 leagueId, uint256 amount) public whenNotPaused nonReentrant {
-        _unstake(franchiseId, leagueId, amount);
+    function unstake(bytes32 leagueId, uint256 amount) public whenNotPaused nonReentrant {
+        _unstake(leagueId, amount);
     }
 
-    function unstakeAll(bytes32 franchiseId, bytes32 leagueId) public whenNotPaused nonReentrant {
-        _unstake(franchiseId, leagueId, 0);
+    function unstakeAll(bytes32 leagueId) public whenNotPaused nonReentrant {
+        _unstake(leagueId, 0);
     }
 
-    function purchaseMembership(bytes32 franchiseId, bytes32 leagueId) public whenNotPaused nonReentrant {
+    function purchaseMembership(bytes32 leagueId, bytes32 teamId) public whenNotPaused nonReentrant {
         address user = msg.sender;
 
-        // Ensure membership NFT contract is configured for (franchiseId, leagueId)
-        address memNft = membershipNft[franchiseId][leagueId];
-        if (memNft == address(0)) revert MembershipNftNotSet(franchiseId, leagueId);
+        // Ensure membership NFT contract is configured for league/team
+        address memNft = memberNft[leagueId][teamId];
+        if (memNft == address(0)) revert MemberNftNotSet(leagueId, teamId);
 
         // Block purchase if the user already owns a membership
         bool isMember = IATWOMemberNFT(memNft).hasMembership(user);
-        if (isMember) revert AlreadyMember(user, franchiseId, leagueId);
+        if (isMember) revert AlreadyMember(user, leagueId, teamId);
 
         // Stable token must be configured and global price must be set
         if (address(stableToken) == address(0)) revert StableTokenNotSet();
@@ -226,11 +226,11 @@ contract ATWOStaking is
         uint256 price = membershipPriceStable;
         if (price == 0) revert MembershipPriceNotSet();
 
-        // Treasury must be configured for the franchise
-        address treasury = franchiseTreasury[franchiseId];
-        if (treasury == address(0)) revert TreasuryNotSet(franchiseId);
+        // Treasury must be configured for the team
+        address treasury = teamTreasury[teamId];
+        if (treasury == address(0)) revert TreasuryNotSet(teamId);
 
-        // Collect payment in stable token and forward to the franchise treasury
+        // Collect payment in stable token and forward to the team treasury
         stableToken.transferFrom(user, treasury, price);
 
         // Mint membership NFT via minter role
@@ -243,11 +243,10 @@ contract ATWOStaking is
     
     /**
      * @dev Internal function to handle unstaking
-     * @param franchiseId Franchise identifier
      * @param leagueId League identifier
      * @param amount The amount of tokens to unstake (0 for all)
      */
-    function _unstake(bytes32 franchiseId, bytes32 leagueId, uint256 amount) internal {
+    function _unstake(bytes32 leagueId, uint256 amount) internal {
         address user = msg.sender;
 
         // Unstaking is only allowed when the league is not in progress
@@ -258,22 +257,22 @@ contract ATWOStaking is
             }
         }
 
-        // Load user's staked balance for (franchiseId, leagueId)
-        uint256 balance = userStakeBalance[user][franchiseId][leagueId];
-        if (balance == 0) revert NoStake(user, franchiseId, leagueId);
+        // Load user's staked balance for league
+        uint256 balance = userStakeBalance[user][leagueId];
+        if (balance == 0) revert NoStake(user, leagueId);
 
         // If amount is 0, unstake the full balance; otherwise verify not exceeding balance
         uint256 unstakeAmount = amount == 0 ? balance : amount;
         if (unstakeAmount > balance) revert InsufficientStaked(user, unstakeAmount, balance);
 
         // Update storage before transferring tokens (checks-effects-interactions)
-        userStakeBalance[user][franchiseId][leagueId] = balance - unstakeAmount;
+        userStakeBalance[user][leagueId] = balance - unstakeAmount;
 
         // Transfer staking tokens back to the user
         stakingToken.safeTransfer(user, unstakeAmount);
 
         // Emit unstake event
-        emit Unstaked(user, franchiseId, leagueId, unstakeAmount);
+        emit Unstaked(user, leagueId, unstakeAmount);
     }
 
     /*//////////////////////////////////////////////////////////////

@@ -10,11 +10,13 @@ contract ATWODistributorClaimTest is ATWODistributorBaseTest {
                              NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
+    // Claim reverts before TGE
     function test_Claim_Reverts_BeforeTGE() public {
         vm.expectRevert(abi.encodeWithSelector(IATWODistributor.NotTGE.selector, uint64(block.timestamp), uint64(0)));
         distributor.claim();
     }
 
+    // Claim reverts when paused
     function test_Claim_Reverts_WhenPaused() public {
         vm.startPrank(admin);
         atwo.approve(address(distributor), 1_000e18);
@@ -28,6 +30,7 @@ contract ATWODistributorClaimTest is ATWODistributorBaseTest {
         distributor.claim();
     }
 
+    // Claim reverts when nothing to claim
     function test_Claim_Reverts_NothingToClaim() public {
         // No contribution made by user => claimable = 0
         vm.startPrank(admin);
@@ -45,6 +48,7 @@ contract ATWODistributorClaimTest is ATWODistributorBaseTest {
                              POSITIVE TESTS
     //////////////////////////////////////////////////////////////*/
     
+    // Claim succeeds and transfers purchased ATWO to user
     function test_Claim_Succeeds() public {
         vm.startPrank(user);
         usdt.approve(address(presale), 400e18);
@@ -70,6 +74,7 @@ contract ATWODistributorClaimTest is ATWODistributorBaseTest {
                                VIEWS
     //////////////////////////////////////////////////////////////*/
 
+    // Claimable view returns expected values
     function test_Claimable_View_ReturnsExpected() public {
         // Initially zero
         assertEq(distributor.claimable(user), 0);

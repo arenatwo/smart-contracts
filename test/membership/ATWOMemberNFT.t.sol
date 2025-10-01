@@ -35,6 +35,11 @@ contract ATWOMemberNFTTest is Test {
         nft = ATWOMemberNFT(address(proxy));
     }
 
+    /*//////////////////////////////////////////////////////////////
+                               ADMIN FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    // Set base URI emits event
     function test_SetBaseUri_EmitsEvent() public {
         string memory newBase = "ipfs://base/";
 
@@ -60,6 +65,11 @@ contract ATWOMemberNFTTest is Test {
         assertEq(uri, string.concat(newBase, "1.json"));
     }
 
+    /*//////////////////////////////////////////////////////////////
+                               EXTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    // SupportsInterface returns true for supported interfaces
     function test_SupportsInterface() public view {
         // ERC165
         assertTrue(nft.supportsInterface(0x01ffc9a7));

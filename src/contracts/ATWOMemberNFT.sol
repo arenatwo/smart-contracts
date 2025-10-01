@@ -10,7 +10,7 @@ import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/U
  
 /**
  * @title ATWOMemberNFT
- * @dev ERC721 representing membership for a (franchiseId, tournamentId).
+ * @dev ERC721 representing membership for a (teamId, leagueId).
  */
 contract ATWOMemberNFT is 
     Initializable, 

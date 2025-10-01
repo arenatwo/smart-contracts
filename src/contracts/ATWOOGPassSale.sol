@@ -6,6 +6,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
 
 import {ATWOOGPass} from "./ATWOOGPass.sol";
 import {IATWOOGPassSale} from "../interfaces/IATWOOGPassSale.sol";
@@ -14,6 +15,7 @@ contract ATWOOGPassSale is
     Initializable, 
     UUPSUpgradeable, 
     AccessControlUpgradeable, 
+    PausableUpgradeable,
     IATWOOGPassSale 
 {
     using SafeERC20 for IERC20;
@@ -23,6 +25,8 @@ contract ATWOOGPassSale is
     //////////////////////////////////////////////////////////////*/
 
     bytes32 public constant ADMIN_ROLE = keccak256("ADMIN_ROLE");
+    bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
+    bytes32 public constant UNPAUSER_ROLE = keccak256("UNPAUSER_ROLE");
 
     /*//////////////////////////////////////////////////////////////
                                 VARIABLES
@@ -66,10 +70,13 @@ contract ATWOOGPassSale is
 
         __AccessControl_init();
         __UUPSUpgradeable_init();
+        __Pausable_init();
 
         ogPass = ATWOOGPass(ogPassNft);
 
         _grantRole(ADMIN_ROLE, admin);
+        _grantRole(PAUSER_ROLE, admin);
+        _grantRole(UNPAUSER_ROLE, admin);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -103,7 +110,7 @@ contract ATWOOGPassSale is
         emit StartTimeSet(passType, startTime);
     }
 
-    function buy(address paymentToken, PassType passType) external {
+    function buy(address paymentToken, PassType passType) external whenNotPaused {
         // Enforce sale is open by start time
         uint64 start = startTimeByType[passType];
         if (!(start != 0 && block.timestamp >= start)) revert NotOpenForType(passType);
@@ -126,6 +133,18 @@ contract ATWOOGPassSale is
         ogPass.mintTo(msg.sender);
 
         emit Purchased(msg.sender, passType, paymentToken, price);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                PAUSE
+    //////////////////////////////////////////////////////////////*/
+
+    function pause() external onlyRole(PAUSER_ROLE) {
+        _pause();
+    }
+
+    function unpause() external onlyRole(UNPAUSER_ROLE) {
+        _unpause();
     }
 
     /*//////////////////////////////////////////////////////////////

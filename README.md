@@ -12,7 +12,7 @@ Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Me
 - `src/contracts/`:
   - `ArenaTwo.sol`: ERC20 token with burn capability
   - `MembershipNFT.sol`: ERC721 membership token
-  - `Staking.sol`: staking contract (UUPS); requires NFT and a tournament time window
+  - `Staking.sol`: staking contract (UUPS); requires NFT and a league time window
   - `Voting.sol`: voting contract (UUPS); ATWO per-vote pricing, event-only tally
 - `src/interfaces/`: shared interfaces, custom errors, and events
 - `test/`: tests grouped by contract (`staking/`, `token/`, `membership/`, `voting/`)
@@ -204,13 +204,13 @@ Notes:
   bash scripts/voting/deploy_voting.sh testnet
   ```
 
-- Configure Voting (treasury / price per vote / open-close polls):
+- Configure Voting (treasury / price per vote / open-close questions):
 
   - Edit constants in `script/voting/ConfigureVoting.s.sol`:
     - `VOTING_ADDRESS`
     - `DO_SET_TREASURY`, `NEW_TREASURY`
-    - `DO_SET_PRICE`, `TOURNAMENT_ID`, `MATCH_ID`, `POLL_ID`, `NEW_PRICE_PER_VOTE`
-    - `DO_OPEN_POLL`, `DO_CLOSE_POLL`
+    - `DO_SET_PRICE`, `LEAGUE_ID`, `MATCH_ID`, `QUESTION_ID`, `NEW_PRICE_PER_VOTE`
+    - `DO_OPEN_QUESTION`, `DO_CLOSE_QUESTION`
   - Option A (Foundry):
 
   ```bash
@@ -290,7 +290,7 @@ cast send <stakingProxy> "grantRole(bytes32,address)" $(cast keccak "PAUSER_ROLE
 - `ADMIN_ROLE`: admin operations, upgrades.
 - `PAUSER_ROLE`: can pause.
 - `UNPAUSER_ROLE`: can unpause.
-- `PRICER_ROLE`: can set `pricePerVote` and open/close polls.
+- `PRICER_ROLE`: can set `pricePerVote` and open/close questions.
 
 Grant example (with `cast`):
 

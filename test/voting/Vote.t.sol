@@ -11,6 +11,7 @@ contract ATWOVotingVoteTest is ATWOVotingBaseTest {
                            NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
+    // Vote reverts when question not open
     function test_Vote_Reverts_QuestionNotOpen() public {
         // Close question in base setup
         vm.prank(admin);
@@ -21,6 +22,7 @@ contract ATWOVotingVoteTest is ATWOVotingBaseTest {
         voting.vote(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 1);
     }
 
+    // Vote reverts when price per vote not set
     function test_Vote_Reverts_PriceNotSet() public {
         // Open a new question without price in base setup
         uint256 t = 9; uint256 m = 9; uint256 p = 9;
@@ -33,6 +35,7 @@ contract ATWOVotingVoteTest is ATWOVotingBaseTest {
         voting.vote(bytes32(t), bytes32(m), bytes32(p), bytes32(uint256(1)), 1);
     }
 
+    // Vote reverts when votes is zero
     function test_Vote_Reverts_InvalidVoteCount_Zero() public {
         vm.prank(user);
         vm.expectRevert(abi.encodeWithSelector(IATWOVoting.InvalidVoteCount.selector, 0));
@@ -43,6 +46,7 @@ contract ATWOVotingVoteTest is ATWOVotingBaseTest {
                            POSITIVE TESTS
     //////////////////////////////////////////////////////////////*/
 
+    // Vote succeeds, transfers and emits
     function test_Vote_Succeeds_TransfersAndEmits() public {
         uint256 userBalBefore = ATWO(address(atwo)).balanceOf(user);
         uint256 treasuryBalBefore = ATWO(address(atwo)).balanceOf(treasury);
@@ -67,6 +71,7 @@ contract ATWOVotingVoteTest is ATWOVotingBaseTest {
         assertEq(voting.getPricePerVote(LEAGUE_ID, MATCH_ID, QUESTION_ID), 1 ether);
     }
 
+    // Vote reverts when option disabled
     function test_Vote_Reverts_OptionDisabled() public {
         // Disable option 1
         vm.prank(admin);
