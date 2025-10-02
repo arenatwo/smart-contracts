@@ -1,10 +1,4 @@
 {
-  "lib/chainlink": {
-    "tag": {
-      "name": "v2.28.0",
-      "rev": "6289ad570fcb2b4255871d397e85daa00bb945c0"
-    }
-  },
   "lib/openzeppelin-contracts": {
     "tag": {
       "name": "v5.4.0",
