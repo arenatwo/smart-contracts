@@ -19,3 +19,14 @@ forge script script/ogpass/DeployOGPassSale.s.sol:DeployOGPassSale \
   --rpc-url "$RPC_URL" --broadcast --private-key "$DEPLOYER_PRIVATE_KEY" -vvv
 
 
+# Export deployment artifacts if operation was successful
+echo
+echo "[INFO] Exporting deployment artifacts..."
+EXPORT_SCRIPT_PATH="${EXPORT_SCRIPT_PATH:-tools/export-deployments.js}"
+if [[ -f "$EXPORT_SCRIPT_PATH" ]]; then
+  node "$EXPORT_SCRIPT_PATH"
+  echo -e "\033[0;32m[SUCCESS]\033[0m Deployment artifacts exported successfully!"
+else
+  echo -e "\033[1;33m[WARNING]\033[0m Export script not found at $EXPORT_SCRIPT_PATH, skipping artifact export"
+fi
+

@@ -135,8 +135,9 @@ function parseBroadcastFile(filePath) {
     }
   }
 
-  // Build mapping of logical contract name -> preferred address
+  // Build mapping of logical contract name -> preferred address, plus source kind
   const mapping = {};
+  const sources = {}; // name -> 'proxy' | 'impl'
 
   // Attach proxies to their implementation names when possible
   for (const p of proxies) {
@@ -144,6 +145,7 @@ function parseBroadcastFile(filePath) {
     const implName = implAddressToName.get(impl);
     if (implName && p.proxyAddress) {
       mapping[implName] = p.proxyAddress;
+      sources[implName] = "proxy";
     }
   }
 
@@ -151,10 +153,11 @@ function parseBroadcastFile(filePath) {
   for (const [name, addr] of nameToCreateAddr.entries()) {
     if (!mapping[name]) {
       mapping[name] = addr;
+      sources[name] = "impl";
     }
   }
 
-  return { chainId, mapping };
+  return { chainId, mapping, sources };
 }
 
 /** Aggregate addresses across all broadcast run-latest files by chain */
@@ -162,15 +165,35 @@ function exportAddresses({ broadcastDir, outputDir }) {
   const files = listFilesRec(broadcastDir).filter((p) =>
     /run-latest\.json$/.test(p)
   );
-  const chainToAddresses = new Map();
+  // Track both value and whether it came from a proxy or implementation
+  const chainToState = new Map(); // chain -> { values: Record<string,string>, kinds: Record<string,'proxy'|'impl'> }
 
   for (const f of files) {
     try {
-      const { chainId, mapping } = parseBroadcastFile(f);
+      const { chainId, mapping, sources } = parseBroadcastFile(f);
       if (!chainId) continue;
       const key = String(chainId);
-      const existing = chainToAddresses.get(key) || {};
-      chainToAddresses.set(key, { ...existing, ...mapping });
+      const state = chainToState.get(key) || { values: {}, kinds: {} };
+
+      for (const [name, addr] of Object.entries(mapping)) {
+        const incomingKind =
+          (sources && sources[name]) === "proxy" ? "proxy" : "impl";
+        const existingKind = state.kinds[name];
+
+        if (incomingKind === "proxy") {
+          // Always prefer proxy
+          state.values[name] = addr;
+          state.kinds[name] = "proxy";
+        } else {
+          // Implementation-only: set if nothing exists or existing isn't a proxy
+          if (!existingKind || existingKind !== "proxy") {
+            state.values[name] = addr;
+            state.kinds[name] = "impl";
+          }
+        }
+      }
+
+      chainToState.set(key, state);
     } catch (err) {
       console.error(`[export-addresses] Failed to parse ${f}:`, err.message);
     }
@@ -198,7 +221,7 @@ function exportAddresses({ broadcastDir, outputDir }) {
     "PublicSale",
   ];
 
-  for (const [chain, map] of chainToAddresses.entries()) {
+  for (const [chain, state] of chainToState.entries()) {
     const outDirPerChain = path.join(outputDir, "addresses");
     // Only write human-friendly alias files (no numeric id files)
     const CHAIN_ALIASES = {
@@ -210,8 +233,8 @@ function exportAddresses({ broadcastDir, outputDir }) {
       const aliasPath = path.join(outDirPerChain, `${alias}.json`);
       const filtered = {};
       for (const key of ORDER) {
-        if (ALLOWED_KEYS.has(key) && map[key]) {
-          filtered[key] = map[key];
+        if (ALLOWED_KEYS.has(key) && state.values[key]) {
+          filtered[key] = state.values[key];
         }
       }
       writeJson(aliasPath, filtered);

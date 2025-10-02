@@ -102,11 +102,13 @@ contract ATWOVoting is
     // bytes32 implementations (declared before wrappers)
     function openQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) public onlyRole(ADMIN_ROLE) {
         questionOpen[leagueId][matchId][questionId] = true;
+
         emit QuestionOpened(leagueId, matchId, questionId);
     }
 
     function closeQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) public onlyRole(ADMIN_ROLE) {
         questionOpen[leagueId][matchId][questionId] = false;
+
         emit QuestionClosed(leagueId, matchId, questionId);
     }
 
@@ -118,6 +120,7 @@ contract ATWOVoting is
         bool enabled
     ) public onlyRole(ADMIN_ROLE) {
         optionEnabled[leagueId][matchId][questionId][optionId] = enabled;
+
         emit QuestionOptionUpdated(leagueId, matchId, questionId, optionId, enabled);
     }
 
@@ -142,6 +145,7 @@ contract ATWOVoting is
         for (uint256 i = 0; i < length; i++) {
             bytes32 optionId = optionIds[i];
             optionEnabled[leagueId][matchId][questionId][optionId] = enabled;
+
             emit QuestionOptionUpdated(leagueId, matchId, questionId, optionId, enabled);
         }
     }
@@ -153,6 +157,7 @@ contract ATWOVoting is
         uint256 _pricePerVote
     ) public onlyRole(ADMIN_ROLE) {
         pricePerVote[leagueId][matchId][questionId] = _pricePerVote;
+
         emit PricePerVoteUpdated(leagueId, matchId, questionId, _pricePerVote);
     }
 
@@ -163,17 +168,28 @@ contract ATWOVoting is
         bytes32 optionId,
         uint256 votes
     ) public whenNotPaused nonReentrant {
+        // Enforce question is open
         if (!questionOpen[leagueId][matchId][questionId]) {
             revert QuestionNotOpen(leagueId, matchId, questionId);
         }
+
+        // Enforce votes is greater than 0
         if (votes == 0) revert InvalidVoteCount(votes);
         uint256 p = pricePerVote[leagueId][matchId][questionId];
+
+        // Enforce price is set
         if (p == 0) revert PricePerVoteNotSet(leagueId, matchId, questionId);
+
+        // Enforce option is enabled
         if (!optionEnabled[leagueId][matchId][questionId][optionId]) {
             revert OptionNotEnabled(leagueId, matchId, questionId, optionId);
         }
+
+        // Compute total amount to transfer
         uint256 total = votes * p;
+        // Transfer tokens from caller to treasury
         votingToken.safeTransferFrom(msg.sender, treasury, total);
+
         emit VoteCast(msg.sender, leagueId, matchId, questionId, optionId, votes, total);
     }
 

@@ -123,3 +123,16 @@ else
 fi
 
 print_success "PublicSale deployment finished."
+
+# Export deployment artifacts if operation was successful
+if [[ "$DRY_RUN" = false ]]; then
+    echo
+    print_status "Exporting deployment artifacts..."
+    EXPORT_SCRIPT_PATH="${EXPORT_SCRIPT_PATH:-tools/export-deployments.js}"
+    if [[ -f "$EXPORT_SCRIPT_PATH" ]]; then
+        node "$EXPORT_SCRIPT_PATH"
+        print_success "Deployment artifacts exported successfully!"
+    else
+        print_warning "Export script not found at $EXPORT_SCRIPT_PATH, skipping artifact export"
+    fi
+fi
