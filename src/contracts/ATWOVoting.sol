@@ -175,10 +175,10 @@ contract ATWOVoting is
 
         // Enforce votes is greater than 0
         if (votes == 0) revert InvalidVoteCount(votes);
-        uint256 p = pricePerVote[leagueId][matchId][questionId];
+        uint256 price = pricePerVote[leagueId][matchId][questionId];
 
         // Enforce price is set
-        if (p == 0) revert PricePerVoteNotSet(leagueId, matchId, questionId);
+        if (price == 0) revert PricePerVoteNotSet(leagueId, matchId, questionId);
 
         // Enforce option is enabled
         if (!optionEnabled[leagueId][matchId][questionId][optionId]) {
@@ -186,7 +186,7 @@ contract ATWOVoting is
         }
 
         // Compute total amount to transfer
-        uint256 total = votes * p;
+        uint256 total = votes * price;
         // Transfer tokens from caller to treasury
         votingToken.safeTransferFrom(msg.sender, treasury, total);
 

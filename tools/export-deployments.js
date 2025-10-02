@@ -7,6 +7,18 @@
 
 const fs = require("fs");
 const path = require("path");
+const cp = require("child_process");
+
+// Resolve path to cast once
+let CAST_PATH = process.env.CAST_BIN || null;
+if (!CAST_PATH) {
+  try {
+    CAST_PATH = cp
+      .execSync("command -v cast", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {}
+}
 
 /** Utility: ensure directory exists */
 function ensureDir(dirPath) {
@@ -168,6 +180,19 @@ function exportAddresses({ broadcastDir, outputDir }) {
   // Track both value and whether it came from a proxy or implementation
   const chainToState = new Map(); // chain -> { values: Record<string,string>, kinds: Record<string,'proxy'|'impl'> }
 
+  // Normalize internal contract names to external alias keys used in addresses files
+  function normalizeName(rawName) {
+    const map = {
+      ATWO: "ArenaTwo",
+      ATWOVoting: "Voting",
+      ATWOStaking: "Staking",
+      ATWOPresale: "Presale",
+      ATWODistributor: "Distributor",
+      ATWOPublicSale: "PublicSale",
+    };
+    return map[rawName] || rawName;
+  }
+
   for (const f of files) {
     try {
       const { chainId, mapping, sources } = parseBroadcastFile(f);
@@ -175,9 +200,10 @@ function exportAddresses({ broadcastDir, outputDir }) {
       const key = String(chainId);
       const state = chainToState.get(key) || { values: {}, kinds: {} };
 
-      for (const [name, addr] of Object.entries(mapping)) {
+      for (const [rawName, addr] of Object.entries(mapping)) {
+        const name = normalizeName(rawName);
         const incomingKind =
-          (sources && sources[name]) === "proxy" ? "proxy" : "impl";
+          (sources && sources[rawName]) === "proxy" ? "proxy" : "impl";
         const existingKind = state.kinds[name];
 
         if (incomingKind === "proxy") {
@@ -257,7 +283,6 @@ function updateNetworkAddresses({ outputDir }) {
       "NetworkAddresses.sol"
     );
     if (!fs.existsSync(networkAddressesPath)) {
-      console.log("[export] NetworkAddresses.sol not found, skipping update");
       return false;
     }
 
@@ -294,15 +319,30 @@ function updateNetworkAddresses({ outputDir }) {
       }
     }
 
-    if (chainIdToAddresses.size === 0) {
-      console.log(
-        "[export] No chain address files found; skipping NetworkAddresses update"
-      );
-      return false;
-    }
+    if (chainIdToAddresses.size === 0) return false;
 
     const current = fs.readFileSync(networkAddressesPath, "utf8");
     let updated = current;
+
+    // Compute EIP-55 checksum using cast if available
+    function toChecksumAddress(addr) {
+      try {
+        if (!addr || typeof addr !== "string") return addr;
+        const clean = addr.trim();
+        if (!/^0x[0-9a-fA-F]{40}$/.test(clean)) return addr;
+        if (!CAST_PATH) return addr;
+        const out = cp
+          .execSync(`${CAST_PATH} --to-checksum-address ${clean}`, {
+            stdio: ["ignore", "pipe", "ignore"],
+          })
+          .toString()
+          .trim();
+        if (/^0x[0-9a-fA-F]{40}$/.test(out)) return out;
+        return addr;
+      } catch {
+        return addr;
+      }
+    }
 
     // Helper to build function body for a given function name from contract key
     function buildFunctionBody(functionName, contractKey) {
@@ -313,7 +353,8 @@ function updateNetworkAddresses({ outputDir }) {
       // Write deterministic order: 97 then 56 to match existing style
       const ORDER = [97, 56];
       for (const chainId of ORDER) {
-        const addr = (chainIdToAddresses.get(chainId) || {})[contractKey];
+        const raw = (chainIdToAddresses.get(chainId) || {})[contractKey];
+        const addr = toChecksumAddress(raw);
         if (addr) {
           lines.push(
             `        if (block.chainid == ${chainId}) return ${addr};`
@@ -335,7 +376,7 @@ function updateNetworkAddresses({ outputDir }) {
       CONTRACT_TO_FUNCTION
     )) {
       const funcRegex = new RegExp(
-        `\\sfunction\\s+${functionName}\\\\(\\\\)\\s+internal\\s+view\\s+returns\\s*\\(address\\)\\s*\\{[\\s\\S]*?\\}`,
+        `^\\s*function\\s+${functionName}\\(\\)\\s+internal\\s+view\\s+returns\\s*\\(address\\)\\s*\\{[\\s\\S]*?\\}`,
         "m"
       );
       if (funcRegex.test(updated)) {
@@ -346,10 +387,8 @@ function updateNetworkAddresses({ outputDir }) {
 
     if (updated !== current) {
       fs.writeFileSync(networkAddressesPath, updated, "utf8");
-      console.log("[export] Updated script/NetworkAddresses.sol");
       return true;
     } else {
-      console.log("[export] NetworkAddresses.sol already up to date");
       return false;
     }
   } catch (e) {
@@ -372,7 +411,7 @@ function main() {
   const exportedAbis = exportAbis({ outDir, srcContractsDir, outputDir });
   const writtenAddresses = exportAddresses({ broadcastDir, outputDir });
   // Update NetworkAddresses.sol after addresses are written
-  updateNetworkAddresses({ outputDir });
+  const updatedNA = updateNetworkAddresses({ outputDir });
   // no scripts mirroring
 
   // Simple index file to aid consumption
@@ -386,10 +425,7 @@ function main() {
   writeJson(path.join(outputDir, "index.json"), index);
 
   console.log(
-    "[export] ABIs:",
-    exportedAbis.length,
-    "| address files:",
-    writtenAddresses.length
+    `[export] ok: abis=${exportedAbis.length} addresses_files=${writtenAddresses.length} network_addresses_updated=${updatedNA}`
   );
 }
 

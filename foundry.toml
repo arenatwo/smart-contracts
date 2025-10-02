@@ -10,7 +10,8 @@ no_match_coverage = '(test|script)'
 remappings = [
     "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
     "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
-    "forge-std/=lib/forge-std/src/"
+    "forge-std/=lib/forge-std/src/",
+    "@chainlink/contracts/=lib/chainlink-brownie-contracts/contracts/"
 ]
 
 [rpc_endpoints]

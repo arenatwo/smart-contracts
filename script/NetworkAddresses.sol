@@ -7,9 +7,9 @@ library NetworkAddresses {
     error UnsupportedChain(uint256 chainId);
 
     function atwoToken() internal view returns (address) {
-        if (block.chainid == 97) return 0xc96F9FdBA20b9689C90A46bdc1161d75f9D4fe6A; 
-        if (block.chainid == 56) return address(0); 
-        
+        if (block.chainid == 97) return 0xc96F9FdBA20b9689C90A46bdc1161d75f9D4fe6A;
+        if (block.chainid == 56) return address(0);
+
         revert UnsupportedChain(block.chainid);
     }
 
@@ -21,14 +21,14 @@ library NetworkAddresses {
     }
 
     function staking() internal view returns (address) {
-        if (block.chainid == 97) return 0x26bcc5C474F39c66c3529EE44150AC6173D8AB72;
+        if (block.chainid == 97) return 0xB16E1aE9af6Cc69e62F9f7F33eDe9efec60B5C77;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
     }
 
     function voting() internal view returns (address) {
-        if (block.chainid == 97) return 0x9cf0b05E4643Bb9b201aDF7bd47c2f212F78600c;
+        if (block.chainid == 97) return 0x8eD81fbfC87cD0e5DdF1f1412422a345BDc142be;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
