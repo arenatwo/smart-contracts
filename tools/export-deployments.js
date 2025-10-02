@@ -244,6 +244,120 @@ function exportAddresses({ broadcastDir, outputDir }) {
   return written;
 }
 
+/**
+ * Update script/NetworkAddresses.sol with addresses from deployments/addresses/*.json
+ * - Maps deployment keys to function names in NetworkAddresses
+ * - Supports BSC mainnet/testnet aliases
+ */
+function updateNetworkAddresses({ outputDir }) {
+  try {
+    const networkAddressesPath = path.join(
+      process.cwd(),
+      "script",
+      "NetworkAddresses.sol"
+    );
+    if (!fs.existsSync(networkAddressesPath)) {
+      console.log("[export] NetworkAddresses.sol not found, skipping update");
+      return false;
+    }
+
+    const CONTRACT_TO_FUNCTION = {
+      ArenaTwo: "atwoToken",
+      StableCoinMock: "stableToken",
+      Staking: "staking",
+      Voting: "voting",
+      Presale: "presale",
+      Distributor: "distributor",
+      PublicSale: "publicSale",
+    };
+
+    const CHAIN_NAME_TO_ID = {
+      bscMainnet: 56,
+      bscTestnet: 97,
+    };
+
+    // Gather addresses per chain alias file
+    const addressesDir = path.join(outputDir, "addresses");
+    const files = listFilesRec(addressesDir).filter((f) => f.endsWith(".json"));
+    const chainIdToAddresses = new Map();
+
+    for (const file of files) {
+      try {
+        const data = readJson(file);
+        const chainName = path.basename(file, ".json");
+        const chainId = CHAIN_NAME_TO_ID[chainName];
+        if (chainId) {
+          chainIdToAddresses.set(chainId, data || {});
+        }
+      } catch (e) {
+        console.error(`[export] Failed reading ${file}:`, e.message);
+      }
+    }
+
+    if (chainIdToAddresses.size === 0) {
+      console.log(
+        "[export] No chain address files found; skipping NetworkAddresses update"
+      );
+      return false;
+    }
+
+    const current = fs.readFileSync(networkAddressesPath, "utf8");
+    let updated = current;
+
+    // Helper to build function body for a given function name from contract key
+    function buildFunctionBody(functionName, contractKey) {
+      const lines = [];
+      lines.push(
+        `    function ${functionName}() internal view returns (address) {`
+      );
+      // Write deterministic order: 97 then 56 to match existing style
+      const ORDER = [97, 56];
+      for (const chainId of ORDER) {
+        const addr = (chainIdToAddresses.get(chainId) || {})[contractKey];
+        if (addr) {
+          lines.push(
+            `        if (block.chainid == ${chainId}) return ${addr};`
+          );
+        } else {
+          lines.push(
+            `        if (block.chainid == ${chainId}) return address(0);`
+          );
+        }
+      }
+      lines.push("");
+      lines.push("        revert UnsupportedChain(block.chainid);");
+      lines.push("    }");
+      return lines.join("\n");
+    }
+
+    // Replace each mapped function if it exists
+    for (const [contractKey, functionName] of Object.entries(
+      CONTRACT_TO_FUNCTION
+    )) {
+      const funcRegex = new RegExp(
+        `\\sfunction\\s+${functionName}\\\\(\\\\)\\s+internal\\s+view\\s+returns\\s*\\(address\\)\\s*\\{[\\s\\S]*?\\}`,
+        "m"
+      );
+      if (funcRegex.test(updated)) {
+        const replacement = buildFunctionBody(functionName, contractKey);
+        updated = updated.replace(funcRegex, "\n" + replacement);
+      }
+    }
+
+    if (updated !== current) {
+      fs.writeFileSync(networkAddressesPath, updated, "utf8");
+      console.log("[export] Updated script/NetworkAddresses.sol");
+      return true;
+    } else {
+      console.log("[export] NetworkAddresses.sol already up to date");
+      return false;
+    }
+  } catch (e) {
+    console.error("[export] Failed to update NetworkAddresses.sol:", e.message);
+    return false;
+  }
+}
+
 // scripts mirroring removed as per request
 
 function main() {
@@ -257,6 +371,8 @@ function main() {
 
   const exportedAbis = exportAbis({ outDir, srcContractsDir, outputDir });
   const writtenAddresses = exportAddresses({ broadcastDir, outputDir });
+  // Update NetworkAddresses.sol after addresses are written
+  updateNetworkAddresses({ outputDir });
   // no scripts mirroring
 
   // Simple index file to aid consumption

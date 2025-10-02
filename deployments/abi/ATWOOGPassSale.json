@@ -33,7 +33,20 @@
     },
     {
       "type": "function",
-      "name": "MINTER_ROLE",
+      "name": "PAUSER_ROLE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "UNPAUSER_ROLE",
       "inputs": [],
       "outputs": [
         {
@@ -59,59 +72,40 @@
     },
     {
       "type": "function",
-      "name": "approve",
+      "name": "allowedToken",
       "inputs": [
         {
-          "name": "to",
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "buy",
+      "inputs": [
+        {
+          "name": "paymentToken",
           "type": "address",
           "internalType": "address"
         },
         {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
         }
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "balanceOf",
-      "inputs": [
-        {
-          "name": "owner",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "getApproved",
-      "inputs": [
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -152,25 +146,6 @@
     },
     {
       "type": "function",
-      "name": "hasMembership",
-      "inputs": [
-        {
-          "name": "user",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "bool",
-          "internalType": "bool"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
       "name": "hasRole",
       "inputs": [
         {
@@ -198,14 +173,9 @@
       "name": "initialize",
       "inputs": [
         {
-          "name": "name_",
-          "type": "string",
-          "internalType": "string"
-        },
-        {
-          "name": "symbol_",
-          "type": "string",
-          "internalType": "string"
+          "name": "ogPassNft",
+          "type": "address",
+          "internalType": "address"
         },
         {
           "name": "admin",
@@ -218,19 +188,28 @@
     },
     {
       "type": "function",
-      "name": "isApprovedForAll",
-      "inputs": [
+      "name": "ogPass",
+      "inputs": [],
+      "outputs": [
         {
-          "name": "owner",
+          "name": "",
           "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "operator",
-          "type": "address",
-          "internalType": "address"
+          "internalType": "contract ATWOOGPass"
         }
       ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "pause",
+      "inputs": [],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "paused",
+      "inputs": [],
       "outputs": [
         {
           "name": "",
@@ -242,45 +221,19 @@
     },
     {
       "type": "function",
-      "name": "mintMembership",
+      "name": "pricePerType",
       "inputs": [
         {
-          "name": "to",
-          "type": "address",
-          "internalType": "address"
+          "name": "",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
         }
       ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "name",
-      "inputs": [],
       "outputs": [
         {
           "name": "",
-          "type": "string",
-          "internalType": "string"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "ownerOf",
-      "inputs": [
-        {
-          "name": "tokenId",
           "type": "uint256",
           "internalType": "uint256"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "address",
-          "internalType": "address"
         }
       ],
       "stateMutability": "view"
@@ -294,6 +247,25 @@
           "name": "",
           "type": "bytes32",
           "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "remainingSupply",
+      "inputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -336,20 +308,20 @@
     },
     {
       "type": "function",
-      "name": "safeTransferFrom",
+      "name": "setPrice",
       "inputs": [
         {
-          "name": "from",
+          "name": "token",
           "type": "address",
           "internalType": "address"
         },
         {
-          "name": "to",
-          "type": "address",
-          "internalType": "address"
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
         },
         {
-          "name": "tokenId",
+          "name": "price",
           "type": "uint256",
           "internalType": "uint256"
         }
@@ -359,27 +331,17 @@
     },
     {
       "type": "function",
-      "name": "safeTransferFrom",
+      "name": "setStartTime",
       "inputs": [
         {
-          "name": "from",
-          "type": "address",
-          "internalType": "address"
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
         },
         {
-          "name": "to",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
-        },
-        {
-          "name": "data",
-          "type": "bytes",
-          "internalType": "bytes"
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
         }
       ],
       "outputs": [],
@@ -387,15 +349,33 @@
     },
     {
       "type": "function",
-      "name": "setApprovalForAll",
+      "name": "setSupply",
       "inputs": [
         {
-          "name": "operator",
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
+        },
+        {
+          "name": "supply",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setTokenAllowed",
+      "inputs": [
+        {
+          "name": "token",
           "type": "address",
           "internalType": "address"
         },
         {
-          "name": "approved",
+          "name": "allowed",
           "type": "bool",
           "internalType": "bool"
         }
@@ -405,16 +385,22 @@
     },
     {
       "type": "function",
-      "name": "setBaseUri",
+      "name": "startTimeByType",
       "inputs": [
         {
-          "name": "newBaseUri",
-          "type": "string",
-          "internalType": "string"
+          "name": "",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
         }
       ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -437,56 +423,8 @@
     },
     {
       "type": "function",
-      "name": "symbol",
+      "name": "unpause",
       "inputs": [],
-      "outputs": [
-        {
-          "name": "",
-          "type": "string",
-          "internalType": "string"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "tokenURI",
-      "inputs": [
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "string",
-          "internalType": "string"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "transferFrom",
-      "inputs": [
-        {
-          "name": "from",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "to",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
       "outputs": [],
       "stateMutability": "nonpayable"
     },
@@ -510,69 +448,6 @@
     },
     {
       "type": "event",
-      "name": "Approval",
-      "inputs": [
-        {
-          "name": "owner",
-          "type": "address",
-          "indexed": true,
-          "internalType": "address"
-        },
-        {
-          "name": "approved",
-          "type": "address",
-          "indexed": true,
-          "internalType": "address"
-        },
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "indexed": true,
-          "internalType": "uint256"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
-      "name": "ApprovalForAll",
-      "inputs": [
-        {
-          "name": "owner",
-          "type": "address",
-          "indexed": true,
-          "internalType": "address"
-        },
-        {
-          "name": "operator",
-          "type": "address",
-          "indexed": true,
-          "internalType": "address"
-        },
-        {
-          "name": "approved",
-          "type": "bool",
-          "indexed": false,
-          "internalType": "bool"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
-      "name": "BaseUriUpdated",
-      "inputs": [
-        {
-          "name": "newBaseUri",
-          "type": "string",
-          "indexed": false,
-          "internalType": "string"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
       "name": "Initialized",
       "inputs": [
         {
@@ -580,6 +455,75 @@
           "type": "uint64",
           "indexed": false,
           "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "Paused",
+      "inputs": [
+        {
+          "name": "account",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "PriceSet",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "passType",
+          "type": "uint8",
+          "indexed": true,
+          "internalType": "enum IATWOOGPassSale.PassType"
+        },
+        {
+          "name": "price",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "Purchased",
+      "inputs": [
+        {
+          "name": "buyer",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "passType",
+          "type": "uint8",
+          "indexed": true,
+          "internalType": "enum IATWOOGPassSale.PassType"
+        },
+        {
+          "name": "paymentToken",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "price",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
         }
       ],
       "anonymous": false
@@ -661,25 +605,70 @@
     },
     {
       "type": "event",
-      "name": "Transfer",
+      "name": "StartTimeSet",
       "inputs": [
         {
-          "name": "from",
-          "type": "address",
+          "name": "passType",
+          "type": "uint8",
           "indexed": true,
-          "internalType": "address"
+          "internalType": "enum IATWOOGPassSale.PassType"
         },
         {
-          "name": "to",
-          "type": "address",
+          "name": "startTime",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "SupplySet",
+      "inputs": [
+        {
+          "name": "passType",
+          "type": "uint8",
           "indexed": true,
-          "internalType": "address"
+          "internalType": "enum IATWOOGPassSale.PassType"
         },
         {
-          "name": "tokenId",
+          "name": "supply",
           "type": "uint256",
-          "indexed": true,
+          "indexed": false,
           "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "TokenAllowed",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "allowed",
+          "type": "bool",
+          "indexed": false,
+          "internalType": "bool"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "Unpaused",
+      "inputs": [
+        {
+          "name": "account",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
         }
       ],
       "anonymous": false
@@ -731,6 +720,16 @@
     },
     {
       "type": "error",
+      "name": "AddressZero",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "AmountZero",
+      "inputs": []
+    },
+    {
+      "type": "error",
       "name": "ERC1967InvalidImplementation",
       "inputs": [
         {
@@ -747,106 +746,13 @@
     },
     {
       "type": "error",
-      "name": "ERC721IncorrectOwner",
-      "inputs": [
-        {
-          "name": "sender",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
-        },
-        {
-          "name": "owner",
-          "type": "address",
-          "internalType": "address"
-        }
-      ]
+      "name": "EnforcedPause",
+      "inputs": []
     },
     {
       "type": "error",
-      "name": "ERC721InsufficientApproval",
-      "inputs": [
-        {
-          "name": "operator",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "ERC721InvalidApprover",
-      "inputs": [
-        {
-          "name": "approver",
-          "type": "address",
-          "internalType": "address"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "ERC721InvalidOperator",
-      "inputs": [
-        {
-          "name": "operator",
-          "type": "address",
-          "internalType": "address"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "ERC721InvalidOwner",
-      "inputs": [
-        {
-          "name": "owner",
-          "type": "address",
-          "internalType": "address"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "ERC721InvalidReceiver",
-      "inputs": [
-        {
-          "name": "receiver",
-          "type": "address",
-          "internalType": "address"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "ERC721InvalidSender",
-      "inputs": [
-        {
-          "name": "sender",
-          "type": "address",
-          "internalType": "address"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "ERC721NonexistentToken",
-      "inputs": [
-        {
-          "name": "tokenId",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ]
+      "name": "ExpectedPause",
+      "inputs": []
     },
     {
       "type": "error",
@@ -862,6 +768,61 @@
       "type": "error",
       "name": "NotInitializing",
       "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotOpenForType",
+      "inputs": [
+        {
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "PriceZero",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "SafeERC20FailedOperation",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "SoldOut",
+      "inputs": [
+        {
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "TokenNotAllowed",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
     },
     {
       "type": "error",

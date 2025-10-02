@@ -72,6 +72,56 @@
     },
     {
       "type": "function",
+      "name": "allowedToken",
+      "inputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "atwo",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract IERC20"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "buyToken",
+      "inputs": [
+        {
+          "name": "paymentToken",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "amountPayment",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
       "name": "getRoleAdmin",
       "inputs": [
         {
@@ -85,30 +135,6 @@
           "name": "",
           "type": "bytes32",
           "internalType": "bytes32"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "getUserStaked",
-      "inputs": [
-        {
-          "name": "user",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -130,6 +156,19 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "hardCapAtwo",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -160,12 +199,7 @@
       "name": "initialize",
       "inputs": [
         {
-          "name": "_stakingToken",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "_stableToken",
+          "name": "atwoToken",
           "type": "address",
           "internalType": "address"
         },
@@ -177,67 +211,6 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "leagueWindowById",
-      "inputs": [
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "memberNft",
-      "inputs": [
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "membershipPriceStable",
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
-      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -261,6 +234,25 @@
     },
     {
       "type": "function",
+      "name": "pricePerATWO",
+      "inputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "proxiableUUID",
       "inputs": [],
       "outputs": [
@@ -274,17 +266,60 @@
     },
     {
       "type": "function",
-      "name": "purchaseMembership",
+      "name": "purchasedAtwo",
       "inputs": [
         {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
+          "name": "user",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "purchasedAtwoByUser",
+      "inputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "recover",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
         },
         {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
+          "name": "to",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "amount",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "outputs": [],
@@ -328,126 +363,8 @@
     },
     {
       "type": "function",
-      "name": "setLeagueWindow",
+      "name": "seed",
       "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        }
-      ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "setMemberNft",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "nft",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "setMembershipPriceStable",
-      "inputs": [
-        {
-          "name": "priceStable",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "setStableToken",
-      "inputs": [
-        {
-          "name": "token",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "setTeamTreasury",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "treasury",
-          "type": "address",
-          "internalType": "address"
-        }
-      ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "stableToken",
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "",
-          "type": "address",
-          "internalType": "contract IERC20"
-        }
-      ],
-      "stateMutability": "view"
-    },
-    {
-      "type": "function",
-      "name": "stake",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
         {
           "name": "amount",
           "type": "uint256",
@@ -459,13 +376,88 @@
     },
     {
       "type": "function",
-      "name": "stakingToken",
+      "name": "setHardCapAtwo",
+      "inputs": [
+        {
+          "name": "_hardCapAtwo",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setStartTime",
+      "inputs": [
+        {
+          "name": "_startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setTokenAllowed",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "allowed",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setTokenPrice",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "_pricePerATWO",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "startTime",
       "inputs": [],
       "outputs": [
         {
           "name": "",
-          "type": "address",
-          "internalType": "contract IERC20"
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "status",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "enum IATWOPublicSale.ATWOSaleStatus"
         }
       ],
       "stateMutability": "view"
@@ -491,24 +483,13 @@
     },
     {
       "type": "function",
-      "name": "teamTreasury",
-      "inputs": [
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ],
+      "name": "totalPurchasedAtwo",
+      "inputs": [],
       "outputs": [
         {
           "name": "",
-          "type": "address",
-          "internalType": "address"
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -517,37 +498,6 @@
       "type": "function",
       "name": "unpause",
       "inputs": [],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "unstake",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "amount",
-          "type": "uint256",
-          "internalType": "uint256"
-        }
-      ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "unstakeAll",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ],
       "outputs": [],
       "stateMutability": "nonpayable"
     },
@@ -570,28 +520,17 @@
       "stateMutability": "payable"
     },
     {
-      "type": "function",
-      "name": "userStakeBalance",
+      "type": "event",
+      "name": "HardCapUpdated",
       "inputs": [
         {
-          "name": "",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "",
+          "name": "hardCapAtwo",
           "type": "uint256",
+          "indexed": false,
           "internalType": "uint256"
         }
       ],
-      "stateMutability": "view"
+      "anonymous": false
     },
     {
       "type": "event",
@@ -608,69 +547,6 @@
     },
     {
       "type": "event",
-      "name": "LeagueWindowUpdated",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "indexed": true,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "indexed": false,
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "indexed": false,
-          "internalType": "uint64"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
-      "name": "MemberNftUpdated",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "indexed": true,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "indexed": true,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "nft",
-          "type": "address",
-          "indexed": false,
-          "internalType": "address"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
-      "name": "MembershipPriceStableUpdated",
-      "inputs": [
-        {
-          "name": "priceStable",
-          "type": "uint256",
-          "indexed": false,
-          "internalType": "uint256"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
       "name": "Paused",
       "inputs": [
         {
@@ -678,6 +554,37 @@
           "type": "address",
           "indexed": false,
           "internalType": "address"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "Purchased",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "paymentToken",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "amountPayment",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "purchasedAtwo",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
         }
       ],
       "anonymous": false
@@ -759,63 +666,51 @@
     },
     {
       "type": "event",
-      "name": "StableTokenUpdated",
+      "name": "StartTimeUpdated",
+      "inputs": [
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "TokenAllowed",
       "inputs": [
         {
           "name": "token",
           "type": "address",
-          "indexed": false,
+          "indexed": true,
           "internalType": "address"
+        },
+        {
+          "name": "allowed",
+          "type": "bool",
+          "indexed": false,
+          "internalType": "bool"
         }
       ],
       "anonymous": false
     },
     {
       "type": "event",
-      "name": "Staked",
+      "name": "TokenPriceUpdated",
       "inputs": [
         {
-          "name": "user",
+          "name": "token",
           "type": "address",
           "indexed": true,
           "internalType": "address"
         },
         {
-          "name": "leagueId",
-          "type": "bytes32",
-          "indexed": false,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "amount",
+          "name": "pricePerATWO",
           "type": "uint256",
           "indexed": false,
           "internalType": "uint256"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
-      "name": "TeamTreasuryUpdated",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "indexed": true,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "indexed": true,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "treasury",
-          "type": "address",
-          "indexed": false,
-          "internalType": "address"
         }
       ],
       "anonymous": false
@@ -829,31 +724,6 @@
           "type": "address",
           "indexed": false,
           "internalType": "address"
-        }
-      ],
-      "anonymous": false
-    },
-    {
-      "type": "event",
-      "name": "Unstaked",
-      "inputs": [
-        {
-          "name": "user",
-          "type": "address",
-          "indexed": true,
-          "internalType": "address"
-        },
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "indexed": false,
-          "internalType": "bytes32"
-        },
-        {
-          "name": "amount",
-          "type": "uint256",
-          "indexed": false,
-          "internalType": "uint256"
         }
       ],
       "anonymous": false
@@ -905,29 +775,8 @@
     },
     {
       "type": "error",
-      "name": "AddressZero",
+      "name": "AmountZero",
       "inputs": []
-    },
-    {
-      "type": "error",
-      "name": "AlreadyMember",
-      "inputs": [
-        {
-          "name": "user",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ]
     },
     {
       "type": "error",
@@ -962,20 +811,31 @@
     },
     {
       "type": "error",
-      "name": "InsufficientStaked",
+      "name": "HardCapExceeded",
       "inputs": [
         {
-          "name": "user",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "requested",
+          "name": "attemptedTotal",
           "type": "uint256",
           "internalType": "uint256"
         },
         {
-          "name": "available",
+          "name": "hardCapAtwo",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "InsufficientAtwoBalance",
+      "inputs": [
+        {
+          "name": "requestedAtwo",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "availableAtwo",
           "type": "uint256",
           "internalType": "uint256"
         }
@@ -988,150 +848,19 @@
     },
     {
       "type": "error",
-      "name": "InvalidLeagueWindow",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "LeagueInProgress",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "timestamp",
-          "type": "uint64",
-          "internalType": "uint64"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "LeagueNotActive",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "startTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "endTime",
-          "type": "uint64",
-          "internalType": "uint64"
-        },
-        {
-          "name": "timestamp",
-          "type": "uint64",
-          "internalType": "uint64"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "LeagueNotScheduled",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "MemberNftNotSet",
-      "inputs": [
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "MembershipPriceNotSet",
-      "inputs": []
-    },
-    {
-      "type": "error",
-      "name": "NoMembership",
-      "inputs": [
-        {
-          "name": "user",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ]
-    },
-    {
-      "type": "error",
-      "name": "NoStake",
-      "inputs": [
-        {
-          "name": "user",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        }
-      ]
-    },
-    {
-      "type": "error",
       "name": "NotInitializing",
       "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "PriceZero",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
+        }
+      ]
     },
     {
       "type": "error",
@@ -1151,24 +880,24 @@
     },
     {
       "type": "error",
-      "name": "StableTokenNotSet",
+      "name": "SaleNotStarted",
       "inputs": []
     },
     {
       "type": "error",
-      "name": "TreasuryNotSet",
+      "name": "TokenNotAllowed",
       "inputs": [
         {
-          "name": "leagueId",
-          "type": "bytes32",
-          "internalType": "bytes32"
-        },
-        {
-          "name": "teamId",
-          "type": "bytes32",
-          "internalType": "bytes32"
+          "name": "token",
+          "type": "address",
+          "internalType": "address"
         }
       ]
+    },
+    {
+      "type": "error",
+      "name": "TooSmallPurchase",
+      "inputs": []
     },
     {
       "type": "error",
@@ -1185,6 +914,11 @@
           "internalType": "bytes32"
         }
       ]
+    },
+    {
+      "type": "error",
+      "name": "ZeroAddress",
+      "inputs": []
     }
   ]
 }
