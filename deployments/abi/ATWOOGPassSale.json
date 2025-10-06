@@ -109,6 +109,71 @@
     },
     {
       "type": "function",
+      "name": "championPass",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract ATWOOGPassSimple"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "championSaleConfig",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "remainingSupply",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "getPassConfig",
+      "inputs": [
+        {
+          "name": "paymentToken",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "remaining",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "price",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "getRoleAdmin",
       "inputs": [
         {
@@ -173,7 +238,17 @@
       "name": "initialize",
       "inputs": [
         {
-          "name": "ogPassNft",
+          "name": "rookie",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "pro",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "champion",
           "type": "address",
           "internalType": "address"
         },
@@ -185,19 +260,6 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
-      "name": "ogPass",
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "",
-          "type": "address",
-          "internalType": "contract ATWOOGPass"
-        }
-      ],
-      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -221,10 +283,15 @@
     },
     {
       "type": "function",
-      "name": "pricePerType",
+      "name": "priceOf",
       "inputs": [
         {
-          "name": "",
+          "name": "paymentToken",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "passType",
           "type": "uint8",
           "internalType": "enum IATWOOGPassSale.PassType"
         }
@@ -234,6 +301,37 @@
           "name": "",
           "type": "uint256",
           "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "proPass",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract ATWOOGPassRarity"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "proSaleConfig",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "remainingSupply",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
         }
       ],
       "stateMutability": "view"
@@ -253,10 +351,10 @@
     },
     {
       "type": "function",
-      "name": "remainingSupply",
+      "name": "remainingSupplyOf",
       "inputs": [
         {
-          "name": "",
+          "name": "passType",
           "type": "uint8",
           "internalType": "enum IATWOOGPassSale.PassType"
         }
@@ -305,6 +403,37 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "rookiePass",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract ATWOOGPassRarity"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "rookieSaleConfig",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "remainingSupply",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -385,10 +514,10 @@
     },
     {
       "type": "function",
-      "name": "startTimeByType",
+      "name": "startTimeOf",
       "inputs": [
         {
-          "name": "",
+          "name": "passType",
           "type": "uint8",
           "internalType": "enum IATWOOGPassSale.PassType"
         }

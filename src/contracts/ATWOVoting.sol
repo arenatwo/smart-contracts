@@ -74,6 +74,7 @@ contract ATWOVoting is
 
         votingToken = IERC20(_votingToken);
 
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ADMIN_ROLE, admin);
         _grantRole(PAUSER_ROLE, admin);
         _grantRole(UNPAUSER_ROLE, admin);

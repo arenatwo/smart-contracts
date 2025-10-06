@@ -7,8 +7,8 @@ import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/acce
 import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
 import {ERC721Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol";
 import {IATWOOGPassRarity} from "../interfaces/IATWOOGPassRarity.sol";
-import {IChainlinkVRFWrapper} from "../interfaces/IChainlinkVRFWrapper.sol";
-import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/libraries/VRFV2PlusClient.sol";
+import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
+import {IVRFV2PlusWrapper} from "@chainlink/contracts/src/v0.8/vrf/dev/interfaces/IVRFV2PlusWrapper.sol";
 
 /**
  * @title ATWOOGPassRarity
@@ -36,6 +36,9 @@ contract ATWOOGPassRarity is
                                 VARIABLES
     //////////////////////////////////////////////////////////////*/
 
+    /// @dev Incremental token id counter (tracks total minted)
+    uint256 public tokenIdCounter;
+
     /// @dev Max supply
     uint256 public maxSupply;
 
@@ -44,16 +47,16 @@ contract ATWOOGPassRarity is
     string[4] public rarityURIs;
 
     /// @dev Rarity thresholds percentages
-    uint256 public legendaryThreshold = 10; // 0-9 = 10%
-    uint256 public rareThreshold = 30; // 10-29 = 30%
+    uint256 public legendaryThreshold; 
+    uint256 public rareThreshold; 
 
     /// @dev VRF management variables
-    IChainlinkVRFWrapper public vrfWrapper; 
-    uint32 public callbackGasLimit = 300_000;        
-    uint16 public requestConfirmations = 3;
+    IVRFV2PlusWrapper public vrfWrapper; 
+    uint32 public callbackGasLimit;        
+    uint16 public requestConfirmations;
 
     /// @dev Max batch size
-    uint8 public maxBatchSize = 10;        
+    uint8 public maxBatchSize;        
 
     /// @dev Mint info
     struct MintInfo { address minter; uint256 startTokenId; uint256 quantity; uint256 paidAmount; }
@@ -77,21 +80,30 @@ contract ATWOOGPassRarity is
         string memory name_,
         string memory symbol_,
         address wrapper_,
-        uint256 maxSupply_
+        uint256 maxSupply_,
+        address admin
     ) public initializer {
+        if (admin == address(0)) revert ZeroAddress();
+        
         __AccessControl_init();
         __Pausable_init();
         __ERC721_init(name_, symbol_);
         __UUPSUpgradeable_init();
 
-        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        _grantRole(ADMIN_ROLE, msg.sender);
-        _grantRole(MINTER_ROLE, msg.sender);
-        _grantRole(PAUSER_ROLE, msg.sender);
-        _grantRole(UNPAUSER_ROLE, msg.sender);
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
+        _grantRole(ADMIN_ROLE, admin);
+        _grantRole(MINTER_ROLE, admin);
+        _grantRole(PAUSER_ROLE, admin);
+        _grantRole(UNPAUSER_ROLE, admin);
 
-        vrfWrapper = IChainlinkVRFWrapper(wrapper_);
+        vrfWrapper = IVRFV2PlusWrapper(wrapper_);
         maxSupply = maxSupply_;
+
+        callbackGasLimit = 300_000;
+        requestConfirmations = 3;
+        maxBatchSize = 10;
+        legendaryThreshold = 10; // 0-9 = 10%
+        rareThreshold = 30; // 10-29 = 30%
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -107,8 +119,6 @@ contract ATWOOGPassRarity is
     }
 
     function setRarityURI(Rarity rarity, string calldata uri) external onlyRole(ADMIN_ROLE) {
-        if (uint8(rarity) > 3) revert InvalidRarity();
-
         rarityURIs[uint256(rarity)] = uri;
 
         emit RarityURIUpdated(rarity, uri);
@@ -138,9 +148,31 @@ contract ATWOOGPassRarity is
     function setVRFWrapper(address wrapper) external onlyRole(ADMIN_ROLE) {
         if (wrapper == address(0)) revert ZeroAddress();
 
-        vrfWrapper = wrapper;
+        vrfWrapper = IVRFV2PlusWrapper(wrapper);
 
         emit VRFWrapperUpdated(wrapper);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                                AIRDROP
+    //////////////////////////////////////////////////////////////*/
+
+    function airdropTo(address to, Rarity rarity) external onlyRole(ADMIN_ROLE) whenNotPaused {
+        if (to == address(0)) revert ZeroAddress();
+        // Disallow NONE and out-of-range values
+        if (uint8(rarity) == 0 || uint8(rarity) > 3) revert InvalidRarity();
+
+        // Enforce max supply is not exceeded
+        if (tokenIdCounter + 1 > maxSupply) revert MaxSupplyExceeded();
+
+        uint256 newTokenId = tokenIdCounter + 1;
+        _safeMint(to, newTokenId);
+        tokenIdCounter += 1;
+
+        tokenRarity[newTokenId] = rarity;
+        emit RarityAssigned(newTokenId, rarity);
+        
+        emit NFTMinted(to, newTokenId, 1);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -158,11 +190,12 @@ contract ATWOOGPassRarity is
         if (msg.value < totalCost) revert InsufficientVrfFee();
 
         // Enforce max supply is not exceeded
-        if (totalSupply() + quantity > maxSupply) revert MaxSupplyExceeded();
+        if (tokenIdCounter + quantity > maxSupply) revert MaxSupplyExceeded();
 
         // Mint NFTs
-        uint256 startTokenId = _nextTokenId();
+        uint256 startTokenId = tokenIdCounter + 1;
         _safeMint(to, quantity);
+        tokenIdCounter += quantity;
 
         // Calculate remaining and current start token id
         uint256 remaining = quantity;
@@ -180,8 +213,9 @@ contract ATWOOGPassRarity is
 
             // Calculate request price
             uint256 reqPrice = vrfWrapper.calculateRequestPriceNative(callbackGasLimit, batchSize);
+
             // Request randomness
-            uint256 requestId = vrfWrapper.requestRandomnessPayInNative{ value: reqPrice }(
+            uint256 requestId = vrfWrapper.requestRandomWordsInNative{ value: reqPrice }(
                 callbackGasLimit,
                 requestConfirmations,
                 batchSize,
@@ -251,6 +285,18 @@ contract ATWOOGPassRarity is
                                 VIEWS
     //////////////////////////////////////////////////////////////*/
 
+    function tokenURI(uint256 tokenId) public view override returns (string memory) {
+        if (_ownerOf(tokenId) == address(0)) revert TokenDoesNotExist();
+
+        Rarity rarity = tokenRarity[tokenId];
+
+        if (rarity == Rarity.NONE) {
+            return "";
+        }
+
+        return rarityURIs[uint256(rarity)];
+    }
+
     function estimateVRFCost(uint256 quantity) public view returns (uint256) {
         // Enforce quantity is not zero
         if (quantity == 0) revert QuantityZero();
@@ -266,26 +312,25 @@ contract ATWOOGPassRarity is
         return total;
     }
 
-    function tokenURI(uint256 tokenId) public view returns (string memory) {
-        // Enforce tokenId exists
-        if (!_exists(tokenId)) revert TokenDoesNotExist();
-
-        // Enforce tokenId has a rarity
-        Rarity rarity = tokenRarity[tokenId];
-        if (rarity == Rarity.NONE) return "";
-
-        return rarityURIs[uint256(rarity)];
+    function supportsInterface(bytes4 interfaceId)
+        public
+        view
+        override(AccessControlUpgradeable, ERC721Upgradeable)
+        returns (bool)
+    {
+        return super.supportsInterface(interfaceId);
     }
 
     /*//////////////////////////////////////////////////////////////
-                                UUPS
+                                UUPS FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
     /**
-     * @dev Upgrades the implementation
-     * @param newImplementation Address of the new implementation
+     * @dev Authorizes the upgrade of the contract
+     * @param newImplementation The address of the new implementation
+     * @notice Only callable by accounts with ADMIN_ROLE
      */
-    function _authorizeUpgrade(address) internal override onlyRole(ADMIN_ROLE) {}
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
 }
 
 

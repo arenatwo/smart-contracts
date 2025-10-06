@@ -13,8 +13,8 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
  */
 contract DeployMembership is Script {
     
-    string public constant NAME = "Team 0 - League 0 - Membership";
-    string public constant SYMBOL = "TEAM0-LEAGUE0-MEM";
+    string public constant NAME = "Barcelona - Champions Trophy 2025 - Membership";
+    string public constant SYMBOL = "BARCELONA-ChampionsTrophy2025-MEM";
     string public constant BASE_URI = "ipfs://bafybeiazuzfw2ovb3sxpzexqbdhwpnxlwixi4fnn4fcuukwuwdpdpaiwpa/";
 
     function run() external {

@@ -69,6 +69,8 @@ contract ATWOMemberNFT is
         __ERC721_init(name_, symbol_);
         __AccessControl_init();
         __UUPSUpgradeable_init();
+        
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ADMIN_ROLE, admin);
         _grantRole(MINTER_ROLE, admin);
     }

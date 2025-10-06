@@ -14,7 +14,7 @@ interface IATWOOGPassSale {
     /**
      * @dev Pass types
      */
-    enum PassType { Champion, Pro, Rookie }
+    enum PassType { Rookie, Pro, Champion }
 
     /*//////////////////////////////////////////////////////////////
                                    ERRORS
@@ -102,14 +102,26 @@ interface IATWOOGPassSale {
 
     /**
      * @dev Initializes the ATWOOGPassSale contract
-     * @param ogPassNft Address of the ATWOOGPass contract
+     * @param rookie Address of the Rookie pass
+     * @param pro Address of the Pro pass
+     * @param champion Address of the Champion pass
      * @param admin Address of the admin
      */
-    function initialize(address ogPassNft, address admin) external;
+    function initialize(address rookie, address pro, address champion, address admin) external;
 
     /*//////////////////////////////////////////////////////////////
-                                   FUNCTIONS
+                            ADMIN FUNCTIONS
     //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Pauses the contract
+     */
+    function pause() external;
+
+    /**
+     * @dev Unpauses the contract
+     */
+    function unpause() external;    
 
     /**
      * @dev Sets a token to be allowed
@@ -119,12 +131,11 @@ interface IATWOOGPassSale {
     function setTokenAllowed(address token, bool allowed) external;
 
     /**
-     * @dev Sets a price
-     * @param token Address of the token
+     * @dev Sets the unified price for a pass type (independent of payment token)
      * @param passType Pass type
      * @param price Price
      */
-    function setPrice(address token, PassType passType, uint256 price) external;
+    function setPrice(PassType passType, uint256 price) external;
 
     /**
      * @dev Sets a supply
@@ -140,10 +151,52 @@ interface IATWOOGPassSale {
      */
     function setStartTime(PassType passType, uint64 startTime) external;
 
+    /*//////////////////////////////////////////////////////////////
+                            EXTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
     /**
      * @dev Buys a pass
      * @param paymentToken Address of the payment token
      * @param passType Pass type
      */
     function buy(address paymentToken, PassType passType) external;
+
+    /*//////////////////////////////////////////////////////////////
+                                VIEW FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Returns the remaining supply for a given pass type
+     * @param passType Pass type
+     * @return remaining Remaining supply
+     */
+    function remainingSupplyOf(PassType passType) external view returns (uint256);
+    
+    /**
+     * @dev Returns the start time for a given pass type
+     * @param passType Pass type
+     * @return startTime Start timestamp
+     */
+    function startTimeOf(PassType passType) external view returns (uint64);
+
+    /**
+     * @dev Returns the price for a given pass type and payment token
+     * @param paymentToken Address of the payment token
+     * @param passType Pass type
+     * @return price Price
+     */
+    function priceOf(address paymentToken, PassType passType) external view returns (uint256);  
+
+    /**
+     * @dev Returns the sale configuration snapshot for a given pass and payment token
+     * @param paymentToken Address of the payment token to resolve price for
+     * @param passType Pass type to query (Rookie, Pro, Champion)
+     * @return remaining Remaining supply
+     * @return startTime Start timestamp
+     * @return price Price for the provided payment token
+     */
+    function getPassConfig(address paymentToken, PassType passType) external view returns (uint256 remaining, uint64 startTime, uint256 price);
+
+
 }

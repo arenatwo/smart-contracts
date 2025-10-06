@@ -122,6 +122,7 @@ contract ATWOStaking is
         stakingToken = IERC20(_stakingToken);
         stableToken = IERC20(_stableToken);
         
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ADMIN_ROLE, admin);
         _grantRole(PAUSER_ROLE, admin);
         _grantRole(UNPAUSER_ROLE, admin);

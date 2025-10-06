@@ -17,10 +17,10 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
                                INITIALIZE
     //////////////////////////////////////////////////////////////*/
 
-    // Initialize reverts when ogPass or admin is zero address
+    // Initialize reverts when any dependency or admin is zero address
     function test_Initialize_Reverts_ZeroAddress() public {
         ATWOOGPassSale impl = new ATWOOGPassSale();
-        bytes memory initData = abi.encodeCall(ATWOOGPassSale.initialize, (address(0), admin));
+        bytes memory initData = abi.encodeCall(ATWOOGPassSale.initialize, (address(0), address(0), address(0), admin));
         vm.expectRevert(IATWOOGPassSale.AddressZero.selector);
         new ERC1967Proxy(address(impl), initData);
     }
@@ -50,12 +50,10 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
                                  SETTERS
     //////////////////////////////////////////////////////////////*/
 
-    // Set price reverts when token not allowed
-    function test_SetPrice_Reverts_TokenNotAllowed() public {
-        address other = address(new StableCoinMock("Other", "OTH", address(this)));
+    // Set price now independent of token; no token param
+    function test_SetPrice_Works_IndependentOfToken() public {
         vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(IATWOOGPassSale.TokenNotAllowed.selector, other));
-        sale.setPrice(other, IATWOOGPassSale.PassType.Champion, 1 ether);
+        sale.setPrice(IATWOOGPassSale.PassType.Champion, 1 ether);
     }
 
     // Buy reverts when price is zero
@@ -63,7 +61,7 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
         // Open Pro sale and force price per type to zero, then attempt a buy
         vm.startPrank(admin);
         sale.setStartTime(IATWOOGPassSale.PassType.Pro, uint64(block.timestamp));
-        sale.setPrice(address(usdt), IATWOOGPassSale.PassType.Pro, 0);
+        sale.setPrice(IATWOOGPassSale.PassType.Pro, 0);
         vm.stopPrank();
 
         vm.startPrank(user);
@@ -97,6 +95,30 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
         // verify new implementation method reachable via proxy
         uint256 v = ATWOOGPassSaleV2(address(sale)).version();
         assertEq(v, 2);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                              GETTERS
+    //////////////////////////////////////////////////////////////*/
+
+    function test_Getters_ReturnExpectedConfig() public {
+        // Precondition from setup
+        // Rookie price was set on usdt, and startTime configured only for Champion in setup.
+        // We'll configure Rookie explicitly and assert getters
+        vm.startPrank(admin);
+        sale.setStartTime(IATWOOGPassSale.PassType.Rookie, uint64(block.timestamp));
+        sale.setSupply(IATWOOGPassSale.PassType.Rookie, 7);
+        sale.setPrice(IATWOOGPassSale.PassType.Rookie, 42 ether);
+        vm.stopPrank();
+
+        (uint256 remaining, uint64 startTime, uint256 price) = sale.getPassConfig(address(usdt), IATWOOGPassSale.PassType.Rookie);
+        assertEq(remaining, 7);
+        assertTrue(startTime >= uint64(block.timestamp));
+        assertEq(price, 42 ether);
+
+        assertEq(sale.remainingSupplyOf(IATWOOGPassSale.PassType.Rookie), 7);
+        assertEq(sale.priceOf(address(usdt), IATWOOGPassSale.PassType.Rookie), 42 ether);
+        assertEq(sale.startTimeOf(IATWOOGPassSale.PassType.Rookie), startTime);
     }
 }
 

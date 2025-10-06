@@ -6,6 +6,42 @@ pragma solidity ^0.8.22;
 library NetworkAddresses {
     error UnsupportedChain(uint256 chainId);
 
+    function rookiePass() internal view returns (address) {
+        // BSC testnet
+        if (block.chainid == 97) return address(0);
+        // BSC mainnet
+        if (block.chainid == 56) return address(0);
+
+        revert UnsupportedChain(block.chainid);
+    }
+
+    function proPass() internal view returns (address) {
+        // BSC testnet
+        if (block.chainid == 97) return address(0);
+        // BSC mainnet
+        if (block.chainid == 56) return address(0);
+
+        revert UnsupportedChain(block.chainid);
+    }
+
+    function championPass() internal view returns (address) {
+        // BSC testnet
+        if (block.chainid == 97) return address(0);
+        // BSC mainnet
+        if (block.chainid == 56) return address(0);
+
+        revert UnsupportedChain(block.chainid);
+    }
+
+    function ogPassSale() internal view returns (address) {
+        // BSC testnet
+        if (block.chainid == 97) return address(0);
+        // BSC mainnet
+        if (block.chainid == 56) return address(0);
+
+        revert UnsupportedChain(block.chainid);
+    }
+
     function atwoToken() internal view returns (address) {
         if (block.chainid == 97) return 0xc96F9FdBA20b9689C90A46bdc1161d75f9D4fe6A;
         if (block.chainid == 56) return address(0);

@@ -14,7 +14,7 @@ interface IATWOOGPassRarity {
     /**
      * @dev Rarity enum
      */
-    enum Rarity { NONE, LEGENDARY, RARE, COMMON }
+    enum Rarity { NONE, COMMON, RARE, LEGENDARY }
     
     /*//////////////////////////////////////////////////////////////
                             CUSTOM ERRORS
@@ -85,11 +85,6 @@ interface IATWOOGPassRarity {
      */
     error MaxSupplyExceeded();
 
-    /**
-     * @dev Thrown when max supply is exceeded
-     */
-    error MaxSupplyExceeded();
-
     /*//////////////////////////////////////////////////////////////
                                 EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -156,12 +151,23 @@ interface IATWOOGPassRarity {
      * @param symbol_ Symbol of the token
      * @param wrapper_ Address of the VRF wrapper
      * @param maxSupply_ Max supply
+     * @param admin Address of the admin
      */
-    function initialize(string memory name_, string memory symbol_, address wrapper, uint256 maxSupply) external;
+    function initialize(string memory name_, string memory symbol_, address wrapper_, uint256 maxSupply_, address admin) external;
 
     /*//////////////////////////////////////////////////////////////
                             EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @dev Pauses the contract
+     */
+    function pause() external;
+
+    /**
+     * @dev Unpauses the contract
+     */
+    function unpause() external;
 
     /**
      * @dev Set the rarity URI
@@ -192,6 +198,13 @@ interface IATWOOGPassRarity {
     function setVRFWrapper(address wrapper) external;
 
     /**
+     * @dev Admin-only direct mint of a single NFT with an explicit rarity, bypassing VRF
+     * @param to Recipient address
+     * @param rarity Explicit rarity to assign (COMMON, RARE, or LEGENDARY)
+     */
+    function airdropTo(address to, Rarity rarity) external;
+
+    /**
      * @dev Mint NFTs
      * @param to Address of the recipient
      * @param quantity Quantity of NFTs to mint
@@ -208,13 +221,6 @@ interface IATWOOGPassRarity {
      * @return Cost of the VRF request
      */
     function estimateVRFCost(uint256 quantity) external view returns (uint256);
-
-    /**
-     * @dev Get the token URI
-     * @param tokenId Token ID
-     * @return Token URI
-     */
-    function tokenURI(uint256 tokenId) external view returns (string memory);
 }
 
 

@@ -75,6 +75,7 @@ contract ATWODistributor is
         atwo = IERC20(_atwo);
         presale = IATWOPresale(_presale);
 
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ADMIN_ROLE, admin);
         _grantRole(PAUSER_ROLE, admin);
         _grantRole(UNPAUSER_ROLE, admin);

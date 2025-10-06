@@ -52,8 +52,8 @@ contract OGPassBuyTest is ATWOOGPassBaseTest {
         usdt.approve(address(sale), type(uint256).max);
         sale.buy(address(usdt), IATWOOGPassSale.PassType.Champion);
         vm.stopPrank();
-        assertEq(nft.balanceOf(user), 1);
-        assertEq(sale.remainingSupply(IATWOOGPassSale.PassType.Champion), 9);
+        assertEq(sale.remainingSupplyOf(IATWOOGPassSale.PassType.Champion), 9);
+        assertEq(simplePass.balanceOf(user), 1);
 
         // Open other types by setting start time and purchase Pro and Rookie
         vm.startPrank(admin);
@@ -65,7 +65,8 @@ contract OGPassBuyTest is ATWOOGPassBaseTest {
         sale.buy(address(usdt), IATWOOGPassSale.PassType.Pro);
         sale.buy(address(usdt), IATWOOGPassSale.PassType.Rookie);
         vm.stopPrank();
-
-        assertEq(nft.balanceOf(user), 3);
+        assertEq(rarityPassA.balanceOf(user), 1);
+        assertEq(rarityPassB.balanceOf(user), 1);
+        assertEq(simplePass.balanceOf(user), 1);
     }
 }

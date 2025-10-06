@@ -79,6 +79,7 @@ contract ATWOPresale is
         __ReentrancyGuard_init();
         __UUPSUpgradeable_init();
         
+        _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ADMIN_ROLE, admin);
         _grantRole(PAUSER_ROLE, admin);
         _grantRole(UNPAUSER_ROLE, admin);
