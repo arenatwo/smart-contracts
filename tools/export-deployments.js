@@ -120,8 +120,8 @@ function parseBroadcastFile(filePath) {
 
   // Map implementation address -> contractName
   const implAddressToName = new Map();
-  // Map contractName -> last created address
-  const nameToCreateAddr = new Map();
+  // Map contractName -> array of created addresses
+  const nameToCreateAddrs = new Map();
   // List of proxies (address and implementation)
   const proxies = [];
 
@@ -130,7 +130,10 @@ function parseBroadcastFile(filePath) {
       const cn = tx.contractName || "Unknown";
       const ca = tx.contractAddress || null;
       if (ca) {
-        nameToCreateAddr.set(cn, ca);
+        if (!nameToCreateAddrs.has(cn)) {
+          nameToCreateAddrs.set(cn, []);
+        }
+        nameToCreateAddrs.get(cn).push(ca);
         // Track implementation by name
         implAddressToName.set(ca.toLowerCase(), cn);
       }
@@ -142,6 +145,7 @@ function parseBroadcastFile(filePath) {
         proxies.push({
           proxyAddress: tx.contractAddress,
           implementationAddress: implementation,
+          arguments: args,
         });
       }
     }
@@ -161,10 +165,45 @@ function parseBroadcastFile(filePath) {
     }
   }
 
+  // Special handling for ATWOOGPassRarity proxies
+  const atwoRarityProxies = proxies.filter((p) => {
+    const impl = (p.implementationAddress || "").toLowerCase();
+    // Check both lowercase and original case
+    const implName =
+      implAddressToName.get(impl) ||
+      implAddressToName.get(p.implementationAddress);
+    return implName === "ATWOOGPassRarity";
+  });
+
+  if (atwoRarityProxies.length >= 2) {
+    // Parse initialization arguments to identify Rookie vs Pro
+    // The maxSupply parameter is at position 3 in the encoded arguments
+    // Rookie: 1000 (0x3e8), Pro: 100 (0x64)
+    for (const proxy of atwoRarityProxies) {
+      if (proxy.arguments && proxy.arguments.length >= 2) {
+        const initData = proxy.arguments[1];
+        if (initData && initData.length >= 202) {
+          // Extract maxSupply from the encoded initialization data
+          // The maxSupply is at offset 202 (101 * 2) in the encoded data
+          const maxSupplyHex = initData.substring(202, 266); // 32 bytes = 64 hex chars
+          const maxSupply = parseInt(maxSupplyHex, 16);
+
+          if (maxSupply === 1000) {
+            mapping["ATWOOGPassRarityRookie"] = proxy.proxyAddress;
+            sources["ATWOOGPassRarityRookie"] = "proxy";
+          } else if (maxSupply === 100) {
+            mapping["ATWOOGPassRarityPro"] = proxy.proxyAddress;
+            sources["ATWOOGPassRarityPro"] = "proxy";
+          }
+        }
+      }
+    }
+  }
+
   // For any created contract without a proxy, expose its own address
-  for (const [name, addr] of nameToCreateAddr.entries()) {
-    if (!mapping[name]) {
-      mapping[name] = addr;
+  for (const [name, addrs] of nameToCreateAddrs.entries()) {
+    if (!mapping[name] && addrs.length > 0) {
+      mapping[name] = addrs[addrs.length - 1]; // Use last address for other contracts
       sources[name] = "impl";
     }
   }
@@ -189,6 +228,10 @@ function exportAddresses({ broadcastDir, outputDir }) {
       ATWOPresale: "Presale",
       ATWODistributor: "Distributor",
       ATWOPublicSale: "PublicSale",
+      ATWOOGPassRarityRookie: "ATWOOGPassRarityRookie",
+      ATWOOGPassRarityPro: "ATWOOGPassRarityPro",
+      ATWOOGPassSimple: "ATWOOGPassSimple",
+      ATWOOGPassSale: "ATWOOGPassSale",
     };
     return map[rawName] || rawName;
   }
@@ -235,6 +278,10 @@ function exportAddresses({ broadcastDir, outputDir }) {
     "Presale",
     "Distributor",
     "PublicSale",
+    "ATWOOGPassRarityRookie",
+    "ATWOOGPassRarityPro",
+    "ATWOOGPassSimple",
+    "ATWOOGPassSale",
   ]);
   // Enforce deterministic order in output files
   const ORDER = [
@@ -245,6 +292,10 @@ function exportAddresses({ broadcastDir, outputDir }) {
     "Presale",
     "Distributor",
     "PublicSale",
+    "ATWOOGPassRarityRookie",
+    "ATWOOGPassRarityPro",
+    "ATWOOGPassSimple",
+    "ATWOOGPassSale",
   ];
 
   for (const [chain, state] of chainToState.entries()) {
@@ -294,6 +345,10 @@ function updateNetworkAddresses({ outputDir }) {
       Presale: "presale",
       Distributor: "distributor",
       PublicSale: "publicSale",
+      ATWOOGPassRarityRookie: "rookiePass",
+      ATWOOGPassRarityPro: "proPass",
+      ATWOOGPassSimple: "championPass",
+      ATWOOGPassSale: "ogPassSale",
     };
 
     const CHAIN_NAME_TO_ID = {
@@ -371,6 +426,17 @@ function updateNetworkAddresses({ outputDir }) {
       return lines.join("\n");
     }
 
+    // Special handling for ATWOOGPassRarity contracts (rookie and pro)
+    const ogPassRarityAddresses = [];
+    for (const [chainId, addresses] of chainIdToAddresses.entries()) {
+      const rarityAddresses = Object.entries(addresses)
+        .filter(([key, _]) => key === "ATWOOGPassRarity")
+        .map(([_, addr]) => addr);
+      if (rarityAddresses.length > 0) {
+        ogPassRarityAddresses.push({ chainId, addresses: rarityAddresses });
+      }
+    }
+
     // Replace each mapped function if it exists
     for (const [contractKey, functionName] of Object.entries(
       CONTRACT_TO_FUNCTION
@@ -382,6 +448,41 @@ function updateNetworkAddresses({ outputDir }) {
       if (funcRegex.test(updated)) {
         const replacement = buildFunctionBody(functionName, contractKey);
         updated = updated.replace(funcRegex, "\n" + replacement);
+      }
+    }
+
+    // Special handling for proPass function - use second ATWOOGPassRarity address
+    if (ogPassRarityAddresses.length > 0) {
+      const proPassRegex = new RegExp(
+        `^\\s*function\\s+proPass\\(\\)\\s+internal\\s+view\\s+returns\\s*\\(address\\)\\s*\\{[\\s\\S]*?\\}`,
+        "m"
+      );
+      if (proPassRegex.test(updated)) {
+        const lines = [];
+        lines.push("    function proPass() internal view returns (address) {");
+        // Write deterministic order: 97 then 56 to match existing style
+        const ORDER = [97, 56];
+        for (const chainId of ORDER) {
+          const rarityData = ogPassRarityAddresses.find(
+            (r) => r.chainId === chainId
+          );
+          if (rarityData && rarityData.addresses.length >= 2) {
+            // Use the second ATWOOGPassRarity address as proPass
+            const addr = toChecksumAddress(rarityData.addresses[1]);
+            lines.push(
+              `        if (block.chainid == ${chainId}) return ${addr};`
+            );
+          } else {
+            lines.push(
+              `        if (block.chainid == ${chainId}) return address(0);`
+            );
+          }
+        }
+        lines.push("");
+        lines.push("        revert UnsupportedChain(block.chainid);");
+        lines.push("    }");
+        const replacement = lines.join("\n");
+        updated = updated.replace(proPassRegex, "\n" + replacement);
       }
     }
 

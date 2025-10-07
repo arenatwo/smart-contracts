@@ -141,7 +141,7 @@ contract AdminPassSimple is ATWOPassSimpleBase {
                                VIEWS
     //////////////////////////////////////////////////////////////*/
 
-    function test_SupportsInterface_ReturnsTrueForKnown() public {
+    function test_SupportsInterface_ReturnsTrueForKnown() public view {
         // ERC165
         assertTrue(nft.supportsInterface(0x01ffc9a7));
         // IERC721 interface id = 0x80ac58cd

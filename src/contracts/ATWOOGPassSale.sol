@@ -178,11 +178,11 @@ contract ATWOOGPassSale is
         return _getPassConfig(passType).startTime;
     }
 
-    function priceOf(address /*paymentToken*/, PassType passType) external view returns (uint256) {
+    function priceOf(PassType passType) external view returns (uint256) {
         return _getPassConfig(passType).price;
     }
 
-    function getPassConfig(address /*paymentToken*/, PassType passType)
+    function getPassConfig(PassType passType)
         external
         view
         returns (uint256 remaining, uint64 startTime, uint256 price)

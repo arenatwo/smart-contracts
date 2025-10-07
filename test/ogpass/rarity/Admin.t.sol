@@ -165,7 +165,8 @@ contract Admin is ATWOOGPassRarityBase {
         vm.prank(admin);
         vm.expectRevert(abi.encodeWithSelector(IATWOOGPassRarity.InvalidRarity.selector));
         bytes memory data = abi.encodeWithSelector(IATWOOGPassRarity.airdropTo.selector, buyer, uint8(4));
-        address(nft).call(data);
+        (bool success, ) = address(nft).call(data);
+        assertFalse(success);
     }
 
     function test_Airdrop_Succeeds_AssignsRarity() public {
@@ -190,7 +191,7 @@ contract Admin is ATWOOGPassRarityBase {
                                VIEWS
     //////////////////////////////////////////////////////////////*/
 
-    function test_SupportsInterface_ReturnsTrueForKnown() public {
+    function test_SupportsInterface_ReturnsTrueForKnown() public view {
         // ERC165
         assertTrue(nft.supportsInterface(0x01ffc9a7));
         // IERC721 interface id = 0x80ac58cd

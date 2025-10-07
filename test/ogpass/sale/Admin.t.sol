@@ -111,13 +111,13 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
         sale.setPrice(IATWOOGPassSale.PassType.Rookie, 42 ether);
         vm.stopPrank();
 
-        (uint256 remaining, uint64 startTime, uint256 price) = sale.getPassConfig(address(usdt), IATWOOGPassSale.PassType.Rookie);
+        (uint256 remaining, uint64 startTime, uint256 price) = sale.getPassConfig(IATWOOGPassSale.PassType.Rookie);
         assertEq(remaining, 7);
         assertTrue(startTime >= uint64(block.timestamp));
         assertEq(price, 42 ether);
 
         assertEq(sale.remainingSupplyOf(IATWOOGPassSale.PassType.Rookie), 7);
-        assertEq(sale.priceOf(address(usdt), IATWOOGPassSale.PassType.Rookie), 42 ether);
+        assertEq(sale.priceOf(IATWOOGPassSale.PassType.Rookie), 42 ether);
         assertEq(sale.startTimeOf(IATWOOGPassSale.PassType.Rookie), startTime);
     }
 }

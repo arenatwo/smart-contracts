@@ -4,5 +4,9 @@
   "Staking": "0xb16e1ae9af6cc69e62f9f7f33ede9efec60b5c77",
   "Voting": "0x8ed81fbfc87cd0e5ddf1f1412422a345bdc142be",
   "Presale": "0xdff79665c317fc175124c2fca59dbd7d5868d30d",
-  "Distributor": "0x1e15db08bf6c29456a4f914047a8fa93f5676eab"
+  "Distributor": "0x1e15db08bf6c29456a4f914047a8fa93f5676eab",
+  "ATWOOGPassRarityRookie": "0x8c0777768ceb6e9f3fc4504034703020ccdd144c",
+  "ATWOOGPassRarityPro": "0x78b31d6676249d7514f1ee0595cac688e0b9c635",
+  "ATWOOGPassSimple": "0xdf572acf9099054246e2e1d421f6b228ac1c69d4",
+  "ATWOOGPassSale": "0xfde75179cd0b2999f81989e3f38a21c32ba59b7f"
 }

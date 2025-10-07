@@ -182,21 +182,19 @@ interface IATWOOGPassSale {
 
     /**
      * @dev Returns the price for a given pass type and payment token
-     * @param paymentToken Address of the payment token
      * @param passType Pass type
      * @return price Price
      */
-    function priceOf(address paymentToken, PassType passType) external view returns (uint256);  
+    function priceOf(PassType passType) external view returns (uint256);  
 
     /**
      * @dev Returns the sale configuration snapshot for a given pass and payment token
-     * @param paymentToken Address of the payment token to resolve price for
      * @param passType Pass type to query (Rookie, Pro, Champion)
      * @return remaining Remaining supply
      * @return startTime Start timestamp
      * @return price Price for the provided payment token
      */
-    function getPassConfig(address paymentToken, PassType passType) external view returns (uint256 remaining, uint64 startTime, uint256 price);
+    function getPassConfig(PassType passType) external view returns (uint256 remaining, uint64 startTime, uint256 price);
 
 
 }

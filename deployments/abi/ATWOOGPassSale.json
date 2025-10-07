@@ -134,6 +134,11 @@
           "name": "startTime",
           "type": "uint64",
           "internalType": "uint64"
+        },
+        {
+          "name": "price",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -142,11 +147,6 @@
       "type": "function",
       "name": "getPassConfig",
       "inputs": [
-        {
-          "name": "paymentToken",
-          "type": "address",
-          "internalType": "address"
-        },
         {
           "name": "passType",
           "type": "uint8",
@@ -286,11 +286,6 @@
       "name": "priceOf",
       "inputs": [
         {
-          "name": "paymentToken",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
           "name": "passType",
           "type": "uint8",
           "internalType": "enum IATWOOGPassSale.PassType"
@@ -332,6 +327,11 @@
           "name": "startTime",
           "type": "uint64",
           "internalType": "uint64"
+        },
+        {
+          "name": "price",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -431,6 +431,11 @@
           "name": "startTime",
           "type": "uint64",
           "internalType": "uint64"
+        },
+        {
+          "name": "price",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -439,11 +444,6 @@
       "type": "function",
       "name": "setPrice",
       "inputs": [
-        {
-          "name": "token",
-          "type": "address",
-          "internalType": "address"
-        },
         {
           "name": "passType",
           "type": "uint8",

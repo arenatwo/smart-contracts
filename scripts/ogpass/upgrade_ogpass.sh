@@ -5,7 +5,7 @@ set -euo pipefail
 ## OG Pass upgrade script
 ##
 ## Usage:
-##   scripts/ogpass/upgrade_ogpass.sh <network> <action> <new_implementation_address>
+##   scripts/ogpass/upgrade_ogpass.sh <network> <action>
 ##
 ## Actions:
 ##   rarity     - Upgrade OG Pass Rarity contracts (Rookie & Pro)
@@ -15,7 +15,7 @@ set -euo pipefail
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
 ## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
-## - Requires new implementation address as third parameter
+## - This script automatically deploys new implementations and upgrades proxies
 
 # Colors
 RED='\033[0;31m'
@@ -29,71 +29,181 @@ print_success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
 print_warning() { echo -e "${YELLOW}[WARNING]${NC} $1"; }
 print_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 
-NETWORK=${1:-}
-ACTION=${2:-}
-NEW_IMPL=${3:-}
-[[ -n "$NETWORK" && -n "$ACTION" && -n "$NEW_IMPL" ]] || { 
-  echo "Usage: $0 <network> <action> <new_implementation_address>" >&2
-  echo "Actions: rarity, simple, sale" >&2
-  exit 1
+show_help() {
+    echo "Usage: $0 [OPTIONS] [NETWORK_ALIAS] [ACTION]"
+    echo
+    echo "Options:"
+    echo "  -h, --help      Show this help"
+    echo "  -d, --dry-run   Print commands without executing"
+    echo "  -f, --force     Skip confirmation"
+    echo
+    echo "Actions:"
+    echo "  rarity     - Upgrade OG Pass Rarity contracts (Rookie & Pro)"
+    echo "  simple     - Upgrade OG Pass Simple contract (Champion)"
+    echo "  sale       - Upgrade OG Pass Sale contract"
+    echo
+    echo "Examples:"
+    echo "  $0 testnet rarity"
+    echo "  $0 --dry-run mainnet sale"
 }
 
-if [[ -f .env ]]; then set -a; source .env; set +a; fi
+# Dependencies
+command -v forge >/dev/null 2>&1 || { print_error "forge not found. Install Foundry (foundryup)."; exit 1; }
+command -v cast >/dev/null 2>&1 || { print_error "cast not found. Install Foundry (foundryup)."; exit 1; }
 
-case "$NETWORK" in
-  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ; ;;
-  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ; ;;
-  *) echo "Unknown network: $NETWORK" >&2; exit 1 ;;
-esac
-[[ -n "$RPC_URL" && -n "${DEPLOYER_PRIVATE_KEY:-}" ]] || { echo "Missing RPC_URL or DEPLOYER_PRIVATE_KEY" >&2; exit 1; }
-
-# Validate address format
-if [[ ! "$NEW_IMPL" =~ ^0x[a-fA-F0-9]{40}$ ]]; then
-  print_error "Invalid address format: $NEW_IMPL"
-  exit 1
+# Load .env for validation if present (Foundry loads it automatically at runtime)
+if [[ -f .env ]]; then
+    set -a; source .env; set +a
+else
+    print_warning ".env not found. Proceeding if foundry.toml endpoints and DEPLOYER_PRIVATE_KEY are configured."
 fi
 
-upgrade_contract() {
-  local contract_name="$1"
-  local contract_address="$2"
-  print_status "Upgrading $contract_name to $NEW_IMPL"
-  
-  # Call upgradeToAndCall with empty data
-  cast send "$contract_address" "upgradeToAndCall(address,bytes)" "$NEW_IMPL" "0x" \
-    --rpc-url "$RPC_URL" --private-key "$DEPLOYER_PRIVATE_KEY"
-  
-  print_success "$contract_name upgraded successfully"
+DRY_RUN=false
+FORCE=false
+NETWORK=""
+ACTION=""
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -h|--help) show_help; exit 0 ;;
+        -d|--dry-run) DRY_RUN=true; shift ;;
+        -f|--force) FORCE=true; shift ;;
+        *) 
+            if [[ -z "$NETWORK" ]]; then 
+                NETWORK="$1"; shift
+            elif [[ -z "$ACTION" ]]; then
+                ACTION="$1"; shift
+            else 
+                print_error "Unknown arg: $1"; show_help; exit 1
+            fi
+            ;;
+    esac
+done
+
+if [[ -z "$NETWORK" || -z "$ACTION" ]]; then
+    print_error "Network and action must be specified"
+    show_help; exit 1
+fi
+
+RPC_URL=""
+case "$NETWORK" in
+    testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+    mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+    local)   RPC_URL="http://localhost:8545" ;;
+    *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
+esac
+
+if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
+    print_error "RPC URL not configured for network: \"$NETWORK\""
+    print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
+    exit 1
+fi
+
+if [[ "$DRY_RUN" = false ]]; then
+    if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then
+        print_error "DEPLOYER_PRIVATE_KEY is not set. Add it to your .env."
+        exit 1
+    fi
+fi
+
+# Validate action
+case "$ACTION" in
+    rarity|simple|sale) ;;
+    *) print_error "Invalid action: $ACTION. Must be one of: rarity, simple, sale"; exit 1 ;;
+esac
+
+# Display upgrade information
+RPC_URL_DISPLAY="$RPC_URL"
+if [[ -z "$RPC_URL_DISPLAY" ]]; then RPC_URL_DISPLAY="<not configured>"; fi
+
+echo
+print_status "=== Arena Two - OG Pass Upgrade ==="
+print_status "Network: \"${NETWORK:-(env)}\""
+print_status "Action: \"$ACTION\""
+print_status "RPC URL: \"$RPC_URL_DISPLAY\""
+echo
+print_warning "IMPORTANT: This will deploy a new implementation and upgrade the contract(s)."
+echo
+
+confirm_action() {
+    echo
+    print_warning "This will upgrade OG Pass contracts."
+    print_warning "Make sure you have:"
+    print_warning "1. Selected the correct network/RPC"
+    print_warning "2. Sufficient funds for gas"
+    print_warning "3. Updated NetworkAddresses.sol with actual contract addresses"
+    echo
+    read -p "Are you sure you want to proceed? (y/N): " -n 1 -r; echo
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        print_status "Upgrade cancelled"
+        exit 0
+    fi
 }
 
+if [[ "$FORCE" = false && "$DRY_RUN" = false ]]; then
+    confirm_action
+fi
+
+print_status "Compiling contracts..."
+forge build --force
+
+GAS_ARGS=()
+if [[ "$NETWORK" == "testnet" ]]; then
+    GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
+    GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+    print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for testnet"
+    GAS_ARGS=(--legacy --gas-price "$GAS_WEI")
+fi
+
+# Determine the script to run based on action
+SCRIPT_PATH=""
 case "$ACTION" in
   rarity)
-    # Get addresses from NetworkAddresses (you'll need to update these after deployment)
-    ROOKIE_ADDR=$(cast call --rpc-url "$RPC_URL" "0x0000000000000000000000000000000000000000" "rookiePass()" | sed 's/0x0000000000000000000000000000000000000000/0x0000000000000000000000000000000000000000/')
-    PRO_ADDR=$(cast call --rpc-url "$RPC_URL" "0x0000000000000000000000000000000000000000" "proPass()" | sed 's/0x0000000000000000000000000000000000000000/0x0000000000000000000000000000000000000000/')
-    
-    print_warning "Please update NetworkAddresses.sol with actual addresses before running upgrades"
-    print_status "Upgrading Rookie Pass: $ROOKIE_ADDR"
-    print_status "Upgrading Pro Pass: $PRO_ADDR"
-    print_warning "Manual upgrade required - use cast send commands with actual addresses"
+    SCRIPT_PATH="script/ogpass/UpgradeOGPassRarity.s.sol:UpgradeOGPassRarity"
+    print_status "Upgrading OG Pass Rarity contracts (Rookie & Pro)..."
     ;;
   simple)
-    CHAMPION_ADDR=$(cast call --rpc-url "$RPC_URL" "0x0000000000000000000000000000000000000000" "championPass()" | sed 's/0x0000000000000000000000000000000000000000/0x0000000000000000000000000000000000000000/')
-    print_warning "Please update NetworkAddresses.sol with actual addresses before running upgrades"
-    print_status "Upgrading Champion Pass: $CHAMPION_ADDR"
-    print_warning "Manual upgrade required - use cast send commands with actual addresses"
+    SCRIPT_PATH="script/ogpass/UpgradeOGPassSimple.s.sol:UpgradeOGPassSimple"
+    print_status "Upgrading OG Pass Simple contract (Champion)..."
     ;;
   sale)
-    SALE_ADDR=$(cast call --rpc-url "$RPC_URL" "0x0000000000000000000000000000000000000000" "ogPassSale()" | sed 's/0x0000000000000000000000000000000000000000/0x0000000000000000000000000000000000000000/')
-    print_warning "Please update NetworkAddresses.sol with actual addresses before running upgrades"
-    print_status "Upgrading OG Pass Sale: $SALE_ADDR"
-    print_warning "Manual upgrade required - use cast send commands with actual addresses"
-    ;;
-  *)
-    print_error "Unknown action: $ACTION"
-    echo "Actions: rarity, simple, sale" >&2
-    exit 1
+    SCRIPT_PATH="script/ogpass/UpgradeOGPassSale.s.sol:UpgradeOGPassSale"
+    print_status "Upgrading OG Pass Sale contract..."
     ;;
 esac
 
-print_warning "This script requires manual address updates in NetworkAddresses.sol"
-print_status "After updating addresses, use: cast send <contract> 'upgradeToAndCall(address,bytes)' <new_impl> '0x'"
+# Set up verification arguments
+VERIFY_ARGS=()
+if [[ "$NETWORK" != "local" ]]; then
+    VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY")
+else
+    print_warning "Local network detected: verification disabled."
+fi
+
+# Run the upgrade script
+if [[ "$DRY_RUN" = true ]]; then
+    print_status "DRY RUN: forge script $SCRIPT_PATH --rpc-url \"$RPC_URL\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]}"
+else
+    print_status "Running upgrade script: $SCRIPT_PATH"
+    forge script "$SCRIPT_PATH" --rpc-url "$RPC_URL" --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]}
+    
+    if [[ $? -eq 0 ]]; then
+        print_success "Upgrade completed successfully!"
+    else
+        print_error "Upgrade failed!"
+        exit 1
+    fi
+fi
+
+# Export deployment artifacts if operation was successful
+if [[ "$DRY_RUN" = false ]]; then
+    echo
+    print_status "Exporting deployment artifacts..."
+    EXPORT_SCRIPT_PATH="${EXPORT_SCRIPT_PATH:-tools/export-deployments.js}"
+    if [[ -f "$EXPORT_SCRIPT_PATH" ]]; then
+        node "$EXPORT_SCRIPT_PATH"
+        print_success "Deployment artifacts exported successfully!"
+    else
+        print_warning "Export script not found at $EXPORT_SCRIPT_PATH, skipping artifact export"
+    fi
+fi

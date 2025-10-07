@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+##
+## Presale upgrade script
+##
+## Usage:
+##   scripts/presale/upgrade_presale.sh <network>
+##
+## Notes:
+## - Private key: DEPLOYER_PRIVATE_KEY
+## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'

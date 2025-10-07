@@ -7,36 +7,28 @@ library NetworkAddresses {
     error UnsupportedChain(uint256 chainId);
 
     function rookiePass() internal view returns (address) {
-        // BSC testnet
-        if (block.chainid == 97) return address(0);
-        // BSC mainnet
+        if (block.chainid == 97) return 0x8c0777768ceB6e9f3Fc4504034703020CcdD144C;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
     }
 
     function proPass() internal view returns (address) {
-        // BSC testnet
-        if (block.chainid == 97) return address(0);
-        // BSC mainnet
+        if (block.chainid == 97) return 0x78B31D6676249d7514f1EE0595cAc688e0b9C635;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
     }
 
     function championPass() internal view returns (address) {
-        // BSC testnet
-        if (block.chainid == 97) return address(0);
-        // BSC mainnet
+        if (block.chainid == 97) return 0xdF572Acf9099054246E2E1d421F6b228ac1c69d4;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
     }
 
     function ogPassSale() internal view returns (address) {
-        // BSC testnet
-        if (block.chainid == 97) return address(0);
-        // BSC mainnet
+        if (block.chainid == 97) return 0xFde75179cd0b2999f81989E3F38a21C32BA59B7f;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);

@@ -8,7 +8,7 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
 
 /**
  * @title ConfigureOGPassSale
- * @dev Script to configure PassSaleConfig for all three OG Pass types
+ * @dev Script to configure PassSaleConfig for all three OG Pass types with delays
  */
 contract ConfigureOGPassSale is Script {
     
@@ -38,21 +38,27 @@ contract ConfigureOGPassSale is Script {
         
         IATWOOGPassSale sale = IATWOOGPassSale(saleAddress);
         
-        console2.log("Configuring OG Pass Sale...");
+        console2.log("Configuring OG Pass Sale with delays...");
         console2.log("Deployer:", deployer);
         console2.log("Sale Contract:", saleAddress);
         console2.log("USDC Token:", USDC_ADDRESS);
         console2.log("USDT Token:", USDT_ADDRESS);
-        
-        vm.startBroadcast(deployerPrivateKey);
         
         // Configure allowed tokens
         console2.log("\n=== Setting Allowed Tokens ===");
         console2.log("Allowing USDC:", USDC_ADDRESS);
         console2.log("Allowing USDT:", USDT_ADDRESS);
         
+        vm.startBroadcast(deployerPrivateKey);
         sale.setTokenAllowed(USDC_ADDRESS, true);
+        vm.stopBroadcast();
+        
+        // Wait 2 seconds between transactions
+        vm.sleep(2000);
+        
+        vm.startBroadcast(deployerPrivateKey);
         sale.setTokenAllowed(USDT_ADDRESS, true);
+        vm.stopBroadcast();
 
         // Configure supplies
         console2.log("\n=== Setting Supplies ===");
@@ -60,18 +66,40 @@ contract ConfigureOGPassSale is Script {
         console2.log("Pro Supply:", PRO_SUPPLY);
         console2.log("Champion Supply:", CHAMPION_SUPPLY);
         
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
         sale.setSupply(IATWOOGPassSale.PassType.Rookie, ROOKIE_SUPPLY);
+        vm.stopBroadcast();
+        
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
         sale.setSupply(IATWOOGPassSale.PassType.Pro, PRO_SUPPLY);
+        vm.stopBroadcast();
+        
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
         sale.setSupply(IATWOOGPassSale.PassType.Champion, CHAMPION_SUPPLY);
+        vm.stopBroadcast();
         
         // Configure start times
         uint64 startTime = uint64(block.timestamp + START_TIME_DELAY);
         console2.log("\n=== Setting Start Times ===");
         console2.log("Start Time:", startTime);
         
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
         sale.setStartTime(IATWOOGPassSale.PassType.Rookie, startTime);
+        vm.stopBroadcast();
+        
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
         sale.setStartTime(IATWOOGPassSale.PassType.Pro, startTime);
+        vm.stopBroadcast();
+        
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
         sale.setStartTime(IATWOOGPassSale.PassType.Champion, startTime);
+        vm.stopBroadcast();
         
         // Configure prices
         console2.log("\n=== Setting Prices ===");
@@ -83,10 +111,19 @@ contract ConfigureOGPassSale is Script {
         console2.log("Champion Price (USDT):", CHAMPION_PRICE_STABLECOIN);
         
         // Set unified prices (same across allowed stablecoins)
-        sale.setPrice(IATWOOGPassSale.PassType.Rookie, ROOKIE_PRICE_STABLECOIN); 
-        sale.setPrice(IATWOOGPassSale.PassType.Pro, PRO_PRICE_STABLECOIN);
-        sale.setPrice(IATWOOGPassSale.PassType.Champion, CHAMPION_PRICE_STABLECOIN);
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
+        sale.setPrice(IATWOOGPassSale.PassType.Rookie, ROOKIE_PRICE_STABLECOIN);
+        vm.stopBroadcast();
         
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
+        sale.setPrice(IATWOOGPassSale.PassType.Pro, PRO_PRICE_STABLECOIN);
+        vm.stopBroadcast();
+        
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
+        sale.setPrice(IATWOOGPassSale.PassType.Champion, CHAMPION_PRICE_STABLECOIN);
         vm.stopBroadcast();
         
         console2.log("\n=== Configuration Complete ===");

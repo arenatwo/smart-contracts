@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+##
+## Public Sale deployment script
+##
+## Usage:
+##   scripts/public/deploy_public_sale.sh <network>
+##
+## Notes:
+## - Private key: DEPLOYER_PRIVATE_KEY
+## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
