@@ -5,11 +5,17 @@ set -euo pipefail
 ## StableCoin Mock deployment script
 ##
 ## Usage:
+
+## Networks:
+##   ethMainnet  - Ethereum Mainnet
+##   bscTestnet - BSC Testnet
+##   bscMainnet - BSC Mainnet
+##
 ##   scripts/mocks/deploy_stable_mock.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
 
 # Colors
 RED='\033[0;31m'
@@ -32,8 +38,8 @@ show_help() {
     echo "  -f, --force     Skip confirmation"
     echo
     echo "Examples:"
-    echo "  $0 testnet"
-    echo "  $0 --dry-run"
+    echo "  $0 bscTestnet"
+    echo "  $0 --dry-run ethMainnet"
 }
 
 # Dependencies

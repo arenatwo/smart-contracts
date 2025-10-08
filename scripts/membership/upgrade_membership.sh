@@ -5,11 +5,17 @@ set -euo pipefail
 ## Membership upgrade script
 ##
 ## Usage:
+
+## Networks:
+##   ethMainnet  - Ethereum Mainnet
+##   bscTestnet - BSC Testnet
+##   bscMainnet - BSC Mainnet
+##
 ##   scripts/membership/upgrade_membership.sh <network> <membership_proxy_address>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

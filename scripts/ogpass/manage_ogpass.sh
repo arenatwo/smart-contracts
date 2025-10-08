@@ -7,6 +7,11 @@ set -euo pipefail
 ## Usage:
 ##   scripts/ogpass/manage_ogpass.sh <network> <action>
 ##
+## Networks:
+##   ethMainnet  - Ethereum Mainnet
+##   bscTestnet - BSC Testnet
+##   bscMainnet - BSC Mainnet
+##
 ## Actions:
 ##   config-sale    - Configure OG Pass Sale (prices, supplies, start times)
 ##   set-uris       - Set URIs for all passes
@@ -16,7 +21,7 @@ set -euo pipefail
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
 
 # Colors
 RED='\033[0;31m'
@@ -46,8 +51,9 @@ show_help() {
     echo "  set-champion   - Set URIs for Champion Pass only"
     echo
     echo "Examples:"
-    echo "  $0 testnet config-sale"
-    echo "  $0 --dry-run mainnet set-uris"
+    echo "  $0 bscTestnet config-sale"
+    echo "  $0 --dry-run ethMainnet set-uris"
+    echo "  $0 bscMainnet set-rookie"
 }
 
 # Dependencies
@@ -89,15 +95,32 @@ fi
 
 RPC_URL=""
 case "$NETWORK" in
-    testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-    mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-    local)   RPC_URL="http://localhost:8545" ;;
-    *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
+    ethMainnet) 
+        RPC_URL="${ETH_MAINNET_RPC_URL:-}"
+        ;;
+    bscTestnet) 
+        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+        ;;
+    bscMainnet) 
+        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+        ;;
+    local)   
+        RPC_URL="http://localhost:8545"
+        ;;
+    *)       
+        print_error "Unknown network: \"$NETWORK\""
+        print_error "Supported networks: ethMainnet, bscTestnet, bscMainnet, local"
+        exit 1 
+        ;;
 esac
 
 if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
     print_error "RPC URL not configured for network: \"$NETWORK\""
-    print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
+    case "$NETWORK" in
+        ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
+        bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
+        bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+    esac
     exit 1
 fi
 
@@ -144,12 +167,27 @@ print_status "Compiling contracts..."
 forge build --force
 
 GAS_ARGS=()
-if [[ "$NETWORK" == "testnet" ]]; then
-    GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
-    GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-    print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for testnet"
-    GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-fi
+case "$NETWORK" in
+    bscTestnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    bscMainnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-5}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    ethMainnet)
+        print_status "Using EIP-1559 transactions for Ethereum mainnet"
+        # No additional gas args needed for EIP-1559
+        ;;
+    local)
+        print_status "Using default gas settings for local network"
+        ;;
+esac
 
 run_script() {
     local script_name="$1"

@@ -6,7 +6,7 @@ import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.s
 import {ATWOPresale} from "../../../src/contracts/ATWOPresale.sol";
 import {ATWODistributor} from "../../../src/contracts/ATWODistributor.sol";
 import {ATWO} from "../../../src/contracts/ATWO.sol";
-import {StableCoinMock} from "../../../script/mocks/StableCoinMock.sol";
+import {MockERC20} from "../../mocks/MockERC20.sol";
 
 // Simple upgraded implementation to test UUPS upgrade
 contract ATWODistributorV2 is ATWODistributor {
@@ -21,7 +21,7 @@ abstract contract ATWODistributorBaseTest is Test {
     ATWOPresale internal presale;
     ATWODistributor internal distributor;
     ATWO internal atwo;
-    StableCoinMock internal usdt;
+    MockERC20 internal usdt;
 
     address internal admin;
     address internal user;
@@ -33,7 +33,7 @@ abstract contract ATWODistributorBaseTest is Test {
         treasury = makeAddr("treasury");
 
         atwo = new ATWO();
-        usdt = new StableCoinMock("MockUSDT", "mUSDT", address(this));
+        usdt = new MockERC20("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000e18);
 
         ATWOPresale pImpl = new ATWOPresale();

@@ -9,7 +9,7 @@ import {ATWOOGPassRarity} from "../../../../src/contracts/ATWOOGPassRarity.sol";
 import {ATWOOGPassSimple} from "../../../../src/contracts/ATWOOGPassSimple.sol";
 import {ATWOOGPassSale} from "../../../../src/contracts/ATWOOGPassSale.sol";
 import {IATWOOGPassSale} from "../../../../src/interfaces/IATWOOGPassSale.sol";
-import {StableCoinMock} from "../../../../script/mocks/StableCoinMock.sol";
+import {MockERC20} from "../../../mocks/MockERC20.sol";
 import {MockVRFWrapper} from "../../../mocks/MockVRFWrapper.sol";
 
 // Simple upgraded implementation to test UUPS upgrade
@@ -30,7 +30,7 @@ abstract contract ATWOOGPassBaseTest is Test {
     ATWOOGPassRarity internal rarityPassB;
     ATWOOGPassSimple internal simplePass;
     ATWOOGPassSale internal sale;
-    StableCoinMock internal usdt;
+    MockERC20 internal usdt;
 
     function setUp() public virtual {
         admin = makeAddr("admin");
@@ -67,14 +67,14 @@ abstract contract ATWOOGPassBaseTest is Test {
         rarityPassB.grantRole(rarityPassB.MINTER_ROLE(), address(sale));
         simplePass.grantRole(simplePass.MINTER_ROLE(), address(sale));
         // Set VRF wrappers for rarity passes, price 0
-        MockVRFWrapper wA = new MockVRFWrapper(address(rarityPassA), 0);
-        MockVRFWrapper wB = new MockVRFWrapper(address(rarityPassB), 0);
+        MockVRFWrapper wA = new MockVRFWrapper(address(0), address(rarityPassA), 0);
+        MockVRFWrapper wB = new MockVRFWrapper(address(0), address(rarityPassB), 0);
         rarityPassA.setVRFWrapper(address(wA));
         rarityPassB.setVRFWrapper(address(wB));
         vm.stopPrank();
 
         // Stable token mock and funds
-        usdt = new StableCoinMock("MockUSDT", "mUSDT", address(this));
+        usdt = new MockERC20("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000 ether);
 
         // Admin config

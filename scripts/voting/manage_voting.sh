@@ -5,6 +5,12 @@ set -euo pipefail
 ## Voting management wrapper
 ##
 ## Usage:
+
+## Networks:
+##   ethMainnet  - Ethereum Mainnet
+##   bscTestnet - BSC Testnet
+##   bscMainnet - BSC Mainnet
+##
 ##   scripts/voting/manage_voting.sh <network> <action>
 ##
 ## Actions:
@@ -16,7 +22,7 @@ set -euo pipefail
 ## Notes:
 ## - Testnet uses legacy txs with fixed gas price (GAS_GWEI env, default 10)
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
 
 # Colors (match deploy/upgrade style)
 RED='\033[0;31m'

@@ -83,8 +83,9 @@ contract Mint is ATWOOGPassRarityBase {
         uint256 fee = nft.estimateVRFCost(qty);
         vm.prank(admin);
         nft.mintTo{value: fee}(buyer, qty);
-        uint256 rid = MockVRFWrapper(address(wrapper)).lastRequestId();
-        MockVRFWrapper(address(wrapper)).fulfill(rid, uint32(qty));
+        uint256 rid = MockVRFWrapper(payable(wrapper)).lastRequestId();
+        vm.prank(admin);
+        MockVRFWrapper(payable(wrapper)).fulfill(rid, uint32(qty));
         // Assert: each token got a non-NONE rarity
         for (uint256 i = 1; i <= qty; i++) {
             uint8 r = uint8(nft.tokenRarity(i));
@@ -95,20 +96,24 @@ contract Mint is ATWOOGPassRarityBase {
     function test_Fulfill_AssignsCommon() public {
         grantMinter(admin);
         setWrapperPrice(0);
-        MockVRFWrapper(address(wrapper)).setNextCommon();
+        vm.prank(admin);
+        MockVRFWrapper(payable(wrapper)).setNextCommon();
         vm.prank(admin);
         nft.mintTo{value: 0}(buyer, 1);
-        MockVRFWrapper(address(wrapper)).fulfillLast();
+        vm.prank(admin);
+        MockVRFWrapper(payable(wrapper)).fulfillLast();
         assertEq(uint8(nft.tokenRarity(1)), uint8(IATWOOGPassRarity.Rarity.COMMON));
     }
 
     function test_Fulfill_AssignsRare() public {
         grantMinter(admin);
         setWrapperPrice(0);
-        MockVRFWrapper(address(wrapper)).setNextRare();
+        vm.prank(admin);
+        MockVRFWrapper(payable(wrapper)).setNextRare();
         vm.prank(admin);
         nft.mintTo{value: 0}(buyer, 1);
-        MockVRFWrapper(address(wrapper)).fulfillLast();
+        vm.prank(admin);
+        MockVRFWrapper(payable(wrapper)).fulfillLast();
         assertEq(uint8(nft.tokenRarity(1)), uint8(IATWOOGPassRarity.Rarity.RARE));
     }
 
@@ -116,10 +121,12 @@ contract Mint is ATWOOGPassRarityBase {
         grantMinter(admin);
         setWrapperPrice(0);
         // set next callback words base to 0
-        MockVRFWrapper(address(wrapper)).setNextLegendary();
+        vm.prank(admin);
+        MockVRFWrapper(payable(wrapper)).setNextLegendary();
         vm.prank(admin);
         nft.mintTo{value: 0}(buyer, 1);
-        MockVRFWrapper(address(wrapper)).fulfillLast();
+        vm.prank(admin);
+        MockVRFWrapper(payable(wrapper)).fulfillLast();
         assertEq(uint8(nft.tokenRarity(1)), uint8(IATWOOGPassRarity.Rarity.LEGENDARY));
     }
 
@@ -146,7 +153,7 @@ contract Mint is ATWOOGPassRarityBase {
         setWrapperPrice(0);
         vm.prank(admin);
         nft.mintTo{value: 0}(buyer, 2);
-        uint256 rid = MockVRFWrapper(address(wrapper)).lastRequestId();
+        uint256 rid = MockVRFWrapper(payable(wrapper)).lastRequestId();
         // Provide fewer words than required
         uint256[] memory words = new uint256[](1);
         words[0] = 0;

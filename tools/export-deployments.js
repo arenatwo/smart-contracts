@@ -302,6 +302,7 @@ function exportAddresses({ broadcastDir, outputDir }) {
     const outDirPerChain = path.join(outputDir, "addresses");
     // Only write human-friendly alias files (no numeric id files)
     const CHAIN_ALIASES = {
+      1: ["ethMainnet"],
       56: ["bscMainnet"],
       97: ["bscTestnet"],
     };
@@ -352,6 +353,7 @@ function updateNetworkAddresses({ outputDir }) {
     };
 
     const CHAIN_NAME_TO_ID = {
+      ethMainnet: 1,
       bscMainnet: 56,
       bscTestnet: 97,
     };
@@ -405,8 +407,8 @@ function updateNetworkAddresses({ outputDir }) {
       lines.push(
         `    function ${functionName}() internal view returns (address) {`
       );
-      // Write deterministic order: 97 then 56 to match existing style
-      const ORDER = [97, 56];
+      // Write deterministic order: 1, 97, 56 to match existing style
+      const ORDER = [1, 97, 56];
       for (const chainId of ORDER) {
         const raw = (chainIdToAddresses.get(chainId) || {})[contractKey];
         const addr = toChecksumAddress(raw);
@@ -460,8 +462,8 @@ function updateNetworkAddresses({ outputDir }) {
       if (proPassRegex.test(updated)) {
         const lines = [];
         lines.push("    function proPass() internal view returns (address) {");
-        // Write deterministic order: 97 then 56 to match existing style
-        const ORDER = [97, 56];
+        // Write deterministic order: 1, 97, 56 to match existing style
+        const ORDER = [1, 97, 56];
         for (const chainId of ORDER) {
           const rarityData = ogPassRarityAddresses.find(
             (r) => r.chainId === chainId

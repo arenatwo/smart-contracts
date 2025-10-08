@@ -28,10 +28,10 @@ contract ATWOOGPassRarityBase is Test {
         bytes memory initData = abi.encodeCall(ATWOOGPassRarity.initialize, ("ATWO OG Rarity", "ATWOR", address(0), 100, admin));
         ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
         nft = ATWOOGPassRarity(address(proxy));
+        
+        wrapper = new MockVRFWrapper(admin, address(nft), 1 ether);
+        nft.setVRFWrapper(address(wrapper));
         vm.stopPrank();
-
-        wrapper = new MockVRFWrapper(address(nft), 1 ether);
-        vm.prank(admin); nft.setVRFWrapper(address(wrapper));
 
         vm.deal(buyer, 100 ether);
         vm.deal(admin, 100 ether);
@@ -48,6 +48,7 @@ contract ATWOOGPassRarityBase is Test {
     }
 
     function setWrapperPrice(uint256 p) internal {
+        vm.prank(admin);
         wrapper.setPrice(p);
     }
 

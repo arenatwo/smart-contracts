@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {ATWOPresaleBaseTest} from "./helpers/ATWOPresaleBase.t.sol";
 import {IATWOPresale} from "../../src/interfaces/IATWOPresale.sol";
-import {StableCoinMock} from "../../script/mocks/StableCoinMock.sol";
+import {MockERC20} from "../mocks/MockERC20.sol";
 
 contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
     
@@ -21,7 +21,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
 
     // Contribute reverts when token is not allowed
     function test_ContributeTokens_Revert_TokenNotAllowed() public {
-        StableCoinMock other = new StableCoinMock("Other", "OTH", address(this));
+        MockERC20 other = new MockERC20("Other", "OTH", address(this));
         other.mint(user, 100e18);
         vm.startPrank(user);
         other.approve(address(presale), 10e18);
@@ -39,7 +39,7 @@ contract ATWOPresaleContributeTokens is ATWOPresaleBaseTest {
 
     // Contribute reverts when price is zero
     function test_ContributeTokens_Revert_PriceZero() public {
-        StableCoinMock other = new StableCoinMock("Other2", "OTH2", address(this));
+        MockERC20 other = new MockERC20("Other2", "OTH2", address(this));
         // allow token but do not set price
         vm.prank(admin);
         presale.setTokenAllowed(address(other), true);

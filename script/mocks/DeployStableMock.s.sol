@@ -3,7 +3,7 @@ pragma solidity ^0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
-import {StableCoinMock} from "./StableCoinMock.sol";
+import {MockERC20} from "../../test/mocks/MockERC20.sol";
 
 contract DeployStableMock is Script {
     function run() external {
@@ -12,11 +12,11 @@ contract DeployStableMock is Script {
 
         vm.startBroadcast(deployerPrivateKey);
 
-        StableCoinMock stable = new StableCoinMock("MockUSD", "mUSD", owner);
+        MockERC20 stable = new MockERC20("MockUSD", "mUSD", owner);
 
         vm.stopBroadcast();
 
-        console2.log("StableCoinMock deployed");
+        console2.log("MockERC20 deployed");
         console2.log("address:", address(stable));
         console2.log("owner:", stable.owner());
     }

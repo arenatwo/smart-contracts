@@ -50,7 +50,7 @@ contract BuyTest is Test {
 
     function setUp() public {
         // Deploy VRF wrapper first
-        vrf = new MockVRFWrapper(address(0), 0.02 ether);
+        vrf = new MockVRFWrapper(address(this), address(0), 0.02 ether);
         
         // Deploy real passes via proxy
         ATWOOGPassSimple championImpl = new ATWOOGPassSimple();
@@ -70,7 +70,7 @@ contract BuyTest is Test {
         
         // Configure VRF wrapper to target both rarity passes
         vrf.setConsumer(address(rookie));
-        usdc = new MockERC20();
+        usdc = new MockERC20("MockUSDC", "mUSDC", address(this));
 
         // Fund buyer native and mint buyer tokens
         vm.deal(buyer, 100 ether);
@@ -117,7 +117,7 @@ contract BuyTest is Test {
     // Buy reverts when token not allowed
     function test_Buy_Reverts_TokenNotAllowed() public {
         // Create a new token that's not allowed
-        MockERC20 otherToken = new MockERC20();
+        MockERC20 otherToken = new MockERC20("OtherToken", "OTH", address(this));
         otherToken.mint(buyer, 1_000_000 ether);
         
         vm.startPrank(buyer);

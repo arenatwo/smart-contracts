@@ -1,27 +1,24 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.22;
 
-contract MockERC20 {
-    string public name = "Mock";
-    string public symbol = "MCK";
-    uint8 public decimals = 18;
-    mapping(address => uint256) public balanceOf;
-    mapping(address => mapping(address => uint256)) public allowance;
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
-    function mint(address to, uint256 amount) external { balanceOf[to] += amount; }
+/// @title MockERC20
+/// @notice Simple ERC20 mock intended for testnets and local testing.
+///         Includes owner-restricted mint for controlled supply issuance.
+contract MockERC20 is ERC20, Ownable {
+    uint256 public constant INITIAL_SUPPLY = 1_000_000e18; // 1M tokens
 
-    function approve(address spender, uint256 amount) external returns (bool) {
-        allowance[msg.sender][spender] = amount;
-        return true;
+    constructor(string memory name_, string memory symbol_, address initialOwner_) ERC20(name_, symbol_) Ownable(initialOwner_) {
+        _mint(initialOwner_, INITIAL_SUPPLY);
     }
 
-    function transferFrom(address from, address to, uint256 amount) external returns (bool) {
-        require(allowance[from][msg.sender] >= amount, "allowance");
-        require(balanceOf[from] >= amount, "balance");
-        allowance[from][msg.sender] -= amount;
-        balanceOf[from] -= amount;
-        balanceOf[to] += amount;
-        return true;
+    /// @notice Mint tokens to a recipient. Only callable by the owner.
+    /// @param to Recipient address.
+    /// @param amount Amount to mint.
+    function mint(address to, uint256 amount) external onlyOwner {
+        _mint(to, amount);
     }
 }
 

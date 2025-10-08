@@ -7,7 +7,7 @@ import {ATWOPresale} from "../../../src/contracts/ATWOPresale.sol";
 import {ATWODistributor} from "../../../src/contracts/ATWODistributor.sol";
 import {IATWOPresale} from "../../../src/interfaces/IATWOPresale.sol";
 import {ATWO} from "../../../src/contracts/ATWO.sol";
-import {StableCoinMock} from "../../../script/mocks/StableCoinMock.sol";
+import {MockERC20} from "../../mocks/MockERC20.sol";
 
 // Simple upgraded implementation to test UUPS upgrade
 contract ATWOPresaleV2 is ATWOPresale {
@@ -21,7 +21,7 @@ interface IUUPSUpgradableCaller {
 abstract contract ATWOPresaleBaseTest is Test {
     ATWOPresale internal presale;
     ATWODistributor internal distributor;
-    StableCoinMock internal usdt;
+    MockERC20 internal usdt;
     ATWO internal atwo;
 
     address internal admin;
@@ -33,7 +33,7 @@ abstract contract ATWOPresaleBaseTest is Test {
         user = makeAddr("user");
         treasury = makeAddr("treasury");
 
-        usdt = new StableCoinMock("MockUSDT", "mUSDT", address(this));
+        usdt = new MockERC20("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000e18);
         atwo = new ATWO();
 

@@ -5,11 +5,17 @@ set -euo pipefail
 ## Distributor deployment script
 ##
 ## Usage:
+
+## Networks:
+##   ethMainnet  - Ethereum Mainnet
+##   bscTestnet - BSC Testnet
+##   bscMainnet - BSC Mainnet
+##
 ##   scripts/distributor/deploy_distributor.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
 
 # Colors
 RED='\033[0;31m'

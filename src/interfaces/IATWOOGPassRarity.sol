@@ -85,6 +85,11 @@ interface IATWOOGPassRarity {
      */
     error MaxSupplyExceeded();
 
+    /**
+     * @dev Thrown when quantity exceeds max batch size
+     */
+    error QuantityExceedsMaxBatch();
+
     /*//////////////////////////////////////////////////////////////
                                 EVENTS
     //////////////////////////////////////////////////////////////*/

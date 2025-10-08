@@ -5,7 +5,7 @@ import {ATWOOGPassBaseTest} from "./helpers/ATWOOGPassBase.t.sol";
 import {IATWOOGPassSale} from "../../../src/interfaces/IATWOOGPassSale.sol";
 import {ATWOOGPassSale} from "../../../src/contracts/ATWOOGPassSale.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {StableCoinMock} from "../../../script/mocks/StableCoinMock.sol";
+import {MockERC20} from "../../mocks/MockERC20.sol";
 import {ATWOOGPassSaleV2, IUUPSUpgradableCaller} from "./helpers/ATWOOGPassBase.t.sol";
 
 contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {

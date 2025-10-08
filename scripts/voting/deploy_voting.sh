@@ -5,11 +5,17 @@ set -euo pipefail
 ## Voting deployment script
 ##
 ## Usage:
+
+## Networks:
+##   ethMainnet  - Ethereum Mainnet
+##   bscTestnet - BSC Testnet
+##   bscMainnet - BSC Mainnet
+##
 ##   scripts/voting/deploy_voting.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
 
 # Colors
 RED='\033[0;31m'
@@ -32,8 +38,8 @@ show_help() {
     echo "  -f, --force     Skip confirmation"
     echo
     echo "Examples:"
-    echo "  $0 testnet"
-    echo "  $0 --dry-run"
+    echo "  $0 bscTestnet"
+    echo "  $0 --dry-run ethMainnet"
 }
 
 # Dependencies
@@ -60,22 +66,48 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$NETWORK" ]]; then
-    print_error "Network must be specified (testnet|mainnet|local)"
+    print_error "Network must be specified"
     show_help; exit 1
 fi
 
-RPC_ARG=(--rpc-url "$NETWORK")
 RPC_URL=""
+VERIFIER=""
+API_KEY_VAR=""
 case "$NETWORK" in
-    testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-    mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-    local)   RPC_URL="http://localhost:8545" ;;
-    *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
+    ethMainnet) 
+        RPC_URL="${ETH_MAINNET_RPC_URL:-}"
+        VERIFIER="etherscan"
+        API_KEY_VAR="ETHERSCAN_API_KEY"
+        ;;
+    bscTestnet) 
+        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+        VERIFIER="etherscan"
+        API_KEY_VAR="BSCSCAN_API_KEY"
+        ;;
+    bscMainnet) 
+        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+        VERIFIER="etherscan"
+        API_KEY_VAR="BSCSCAN_API_KEY"
+        ;;
+    local)   
+        RPC_URL="http://localhost:8545"
+        VERIFIER=""
+        API_KEY_VAR=""
+        ;;
+    *)       
+        print_error "Unknown network: \"$NETWORK\""
+        print_error "Supported networks: ethMainnet, bscTestnet, bscMainnet, local"
+        exit 1 
+        ;;
 esac
 
 if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
     print_error "RPC URL not configured for network: \"$NETWORK\""
-    print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
+    case "$NETWORK" in
+        ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
+        bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
+        bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+    esac
     exit 1
 fi
 
@@ -83,6 +115,12 @@ if [[ "$DRY_RUN" = false ]]; then
     if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then
         print_error "DEPLOYER_PRIVATE_KEY is not set. Add it to your .env."
         exit 1
+    fi
+    if [[ "$NETWORK" != "local" && -n "$API_KEY_VAR" ]]; then
+        if [[ -z "${!API_KEY_VAR:-}" ]]; then
+            print_error "$API_KEY_VAR is not set. Add it to your .env."
+            exit 1
+        fi
     fi
 fi
 
@@ -122,19 +160,39 @@ forge build --force
 
 print_status "Executing deployment..."
 VERIFY_ARGS=()
-if [[ "$NETWORK" != "local" ]]; then
-    VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY")
+if [[ "$NETWORK" != "local" && -n "$VERIFIER" && -n "$API_KEY_VAR" ]]; then
+    if [[ -n "${!API_KEY_VAR:-}" ]]; then
+        API_KEY="${!API_KEY_VAR}"
+        VERIFY_ARGS=(--verify --verifier "$VERIFIER" --etherscan-api-key "$API_KEY")
+    else
+        print_warning "API key not found for $API_KEY_VAR, verification disabled."
+    fi
 else
     print_warning "Local network detected: verification disabled."
 fi
 
 GAS_ARGS=()
-if [[ "$NETWORK" == "testnet" ]]; then
-    GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
-    GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-    print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for testnet"
-    GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-fi
+case "$NETWORK" in
+    bscTestnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    bscMainnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-5}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    ethMainnet)
+        print_status "Using EIP-1559 transactions for Ethereum mainnet"
+        # No additional gas args needed for EIP-1559
+        ;;
+    local)
+        print_status "Using default gas settings for local network"
+        ;;
+esac
 if [[ "$DRY_RUN" = true ]]; then
     print_status "DRY RUN: forge script script/voting/DeployVoting.s.sol:DeployVoting --rpc-url \"$RPC_URL\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"
 else
