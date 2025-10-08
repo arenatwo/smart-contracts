@@ -58,7 +58,7 @@ abstract contract ATWOOGPassBaseTest is Test {
         ATWOOGPassSale saleImpl = new ATWOOGPassSale();
         bytes memory saleInit = abi.encodeCall(ATWOOGPassSale.initialize, (address(rarityPassA), address(rarityPassB), address(simplePass), admin));
         ERC1967Proxy saleProxy = new ERC1967Proxy(address(saleImpl), saleInit);
-        sale = ATWOOGPassSale(address(saleProxy));
+        sale = ATWOOGPassSale(payable(address(saleProxy)));
         vm.stopPrank();
 
         // Grant minter role to sale in all pass contracts

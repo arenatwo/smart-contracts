@@ -25,7 +25,7 @@ contract DeployOGPassSale is Script {
         ATWOOGPassSale impl = new ATWOOGPassSale();
         bytes memory initData = abi.encodeCall(ATWOOGPassSale.initialize, (rookiePass, proPass, championPass, deployer));
         ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
-        ATWOOGPassSale sale = ATWOOGPassSale(address(proxy));
+        ATWOOGPassSale sale = ATWOOGPassSale(payable(address(proxy)));
         
         vm.stopBroadcast();
 

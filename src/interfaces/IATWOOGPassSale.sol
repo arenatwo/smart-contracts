@@ -54,6 +54,11 @@ interface IATWOOGPassSale {
      */
     error NotOpenForType(PassType passType);
 
+    /**
+     * @dev Thrown when insufficient VRF fee is provided
+     */
+    error InsufficientVrfFee();
+
     /*//////////////////////////////////////////////////////////////
                                    EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -160,7 +165,7 @@ interface IATWOOGPassSale {
      * @param paymentToken Address of the payment token
      * @param passType Pass type
      */
-    function buy(address paymentToken, PassType passType) external;
+    function buy(address paymentToken, PassType passType) external payable;
 
     /*//////////////////////////////////////////////////////////////
                                 VIEW FUNCTIONS
@@ -196,5 +201,11 @@ interface IATWOOGPassSale {
      */
     function getPassConfig(PassType passType) external view returns (uint256 remaining, uint64 startTime, uint256 price);
 
+    /**
+     * @dev Calculate the total native (BNB) value recommended to send with `buy` (VRF fee + safety margin)
+     * @param passType The type of pass to purchase
+     * @return totalCost Recommended BNB including safety margin (0 for Champion)
+     */
+    function calculateTotalCost(PassType passType) external view returns (uint256 totalCost);
 
 }

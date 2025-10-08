@@ -6,6 +6,10 @@
       "stateMutability": "nonpayable"
     },
     {
+      "type": "receive",
+      "stateMutability": "payable"
+    },
+    {
       "type": "function",
       "name": "ADMIN_ROLE",
       "inputs": [],
@@ -72,6 +76,19 @@
     },
     {
       "type": "function",
+      "name": "VRF_SAFETY_BPS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "allowedToken",
       "inputs": [
         {
@@ -105,7 +122,26 @@
         }
       ],
       "outputs": [],
-      "stateMutability": "nonpayable"
+      "stateMutability": "payable"
+    },
+    {
+      "type": "function",
+      "name": "calculateTotalCost",
+      "inputs": [
+        {
+          "name": "passType",
+          "type": "uint8",
+          "internalType": "enum IATWOOGPassSale.PassType"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "totalCost",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -886,6 +922,11 @@
     {
       "type": "error",
       "name": "FailedCall",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InsufficientVrfFee",
       "inputs": []
     },
     {

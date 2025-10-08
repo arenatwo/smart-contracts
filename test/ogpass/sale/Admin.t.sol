@@ -93,7 +93,7 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
         IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl), "");
 
         // verify new implementation method reachable via proxy
-        uint256 v = ATWOOGPassSaleV2(address(sale)).version();
+        uint256 v = ATWOOGPassSaleV2(payable(address(sale))).version();
         assertEq(v, 2);
     }
 

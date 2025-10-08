@@ -29,6 +29,9 @@ contract ATWOOGPassSale is
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     bytes32 public constant UNPAUSER_ROLE = keccak256("UNPAUSER_ROLE");
 
+    /// @dev Safety margin (in basis points) to suggest extra native token for VRF
+    uint256 public constant VRF_SAFETY_BPS = 500; // 5%
+
     /*//////////////////////////////////////////////////////////////
                                 STRUCTS
     //////////////////////////////////////////////////////////////*/
@@ -133,15 +136,16 @@ contract ATWOOGPassSale is
                             EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
-    function buy(address paymentToken, PassType passType) external whenNotPaused {
-        // Enforce sale is open by start time
+    function buy(address paymentToken, PassType passType) external payable whenNotPaused {
         PassSaleConfig storage passSaleConfig = _getPassConfig(passType);
+
+        // Enforce sale is open by start time
         uint64 start = passSaleConfig.startTime;
         if (!(start != 0 && block.timestamp >= start)) revert NotOpenForType(passType);
         // Enforce token is allowed
         if (!allowedToken[paymentToken]) revert TokenNotAllowed(paymentToken);
 
-        // Get price per type (same across allowed stablecoins)
+        // Get price per type 
         uint256 price = passSaleConfig.price;
         // Enforce price is set
         if (price == 0) revert PriceZero(paymentToken);
@@ -152,19 +156,41 @@ contract ATWOOGPassSale is
         // Update remaining supply
         passSaleConfig.remainingSupply -= 1;
 
+        // Track balance before to properly forward any ETH leftover/refunds to buyer
+        uint256 balanceBefore = address(this).balance - msg.value;
+
         // Transfer funds to contract
         IERC20(paymentToken).safeTransferFrom(msg.sender, address(this), price);
+        
         // Route to corresponding NFT contract
         if (passType == PassType.Rookie) {
-            rookiePass.mintTo(msg.sender, 1);
+            // Calculate VRF cost for Rookie pass
+            uint256 vrfCost = rookiePass.estimateVRFCost(1);
+            if (msg.value < vrfCost) revert InsufficientVrfFee();
+
+            rookiePass.mintTo{value: vrfCost}(msg.sender, 1);
         } else if (passType == PassType.Pro) {
-            proPass.mintTo(msg.sender, 1);
+            // Calculate VRF cost for Pro pass
+            uint256 vrfCost = proPass.estimateVRFCost(1);
+            if (msg.value < vrfCost) revert InsufficientVrfFee();
+            
+            proPass.mintTo{value: vrfCost}(msg.sender, 1);
         } else {
+            // Champion pass doesn't require VRF fee
             championPass.mintTo(msg.sender, 1);
+        }
+
+        // Forward any ETH increase (leftover/refunds) back to buyer
+        uint256 refundToUser = address(this).balance - balanceBefore;
+        if (refundToUser > 0) {
+            (bool success, ) = msg.sender.call{value: refundToUser}("");
+            require(success, "Refund failed");
         }
 
         emit Purchased(msg.sender, passType, paymentToken, price);
     }
+
+    receive() external payable {}
 
     /*//////////////////////////////////////////////////////////////
                                 VIEWS
@@ -191,6 +217,20 @@ contract ATWOOGPassSale is
         remaining = passSaleConfig.remainingSupply;
         startTime = passSaleConfig.startTime;
         price = passSaleConfig.price;
+    }
+
+    function calculateTotalCost(PassType passType) external view returns (uint256 totalCost) {
+        uint256 minNative;
+        if (passType == PassType.Rookie) {
+            minNative = rookiePass.estimateVRFCost(1);
+        } else if (passType == PassType.Pro) {
+            minNative = proPass.estimateVRFCost(1);
+        } else {
+            return 0; // Champion: no VRF fee
+        }
+
+        // recommended = min * (1 + VRF_SAFETY_BPS/10000)
+        totalCost = minNative + (minNative * VRF_SAFETY_BPS) / 10_000;
     }
 
     /*//////////////////////////////////////////////////////////////
