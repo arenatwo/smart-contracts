@@ -98,7 +98,7 @@ contract ATWOOGPassSimple is
         // Mint NFT
         uint256 newTokenId = tokenIdCounter + 1;
         _safeMint(to, newTokenId);
-        tokenIdCounter = newTokenId;
+        tokenIdCounter += 1;
         
         emit NFTMinted(to, newTokenId, 1);
     }

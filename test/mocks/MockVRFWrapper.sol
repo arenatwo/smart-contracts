@@ -148,16 +148,16 @@ contract MockVRFWrapper {
     function forceFulfillWithRarity(uint256 requestId, uint8 rarity) external onlyAdmin {
         MockRequest storage request = mockRequests[requestId];
         require(!request.fulfilled, "Request already fulfilled");
-        require(rarity <= 2, "Invalid rarity"); // 0=COMMON, 1=RARE, 2=LEGENDARY
+        require(rarity >= 1 && rarity <= 3, "Invalid rarity"); // 1=COMMON, 2=RARE, 3=LEGENDARY (NONE=0 not allowed)
         
         uint256[] memory randomWords = new uint256[](request.numWords);
         
         for (uint32 i = 0; i < request.numWords; i++) {
-            if (rarity == 2) { // LEGENDARY
+            if (rarity == 3) { // LEGENDARY
                 randomWords[i] = LEGENDARY_MAX; // 9
-            } else if (rarity == 1) { // RARE
+            } else if (rarity == 2) { // RARE
                 randomWords[i] = LEGENDARY_MAX + 1; // 10
-            } else { // COMMON
+            } else { // COMMON (rarity == 1)
                 randomWords[i] = RARE_MAX + 1; // 30
             }
         }

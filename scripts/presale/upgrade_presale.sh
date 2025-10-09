@@ -123,12 +123,33 @@ else
 fi
 
 GAS_ARGS=()
-if [[ "$NETWORK" == "testnet" ]]; then
-    GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
-    GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-    print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for testnet"
-    GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-fi
+case "$NETWORK" in
+    bscTestnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    bscMainnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-3}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
+        print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    ethMainnet)
+        print_status "Using EIP-1559 transactions for Ethereum mainnet"
+        # Optional: Add custom gas settings if needed
+        if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
+            GAS_ARGS=(--gas-limit "$ETH_GAS_LIMIT")
+            print_status "Using custom gas limit: $ETH_GAS_LIMIT"
+        fi
+        # No additional gas args needed for EIP-1559 by default
+        ;;
+    local)
+        print_status "Using default gas settings for local network"
+        ;;
+esac
 
 if [[ "$DRY_RUN" = true ]]; then
     print_status "DRY RUN: forge script script/presale/UpgradePresale.s.sol:UpgradePresale --rpc-url \"$RPC_URL\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"

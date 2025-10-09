@@ -23,7 +23,7 @@ contract DeployOGPassRarity is Script {
     uint256 public constant PRO_MAX_SUPPLY = 100;
     
     // Chainlink VRF Wrapper address 
-    address public constant VRF_WRAPPER = 0x471506e6ADED0b9811D05B8cAc8Db25eE839Ac94; 
+    address public constant VRF_WRAPPER = 0x02aae1A04f9828517b3007f83f6181900CaD910c; 
     
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");

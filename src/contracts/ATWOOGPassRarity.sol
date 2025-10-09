@@ -194,7 +194,9 @@ contract ATWOOGPassRarity is
 
         // Mint NFTs
         uint256 startTokenId = tokenIdCounter + 1;
-        _safeMint(to, quantity);
+        for (uint256 i = 0; i < quantity; i++) {
+            _safeMint(to, startTokenId + i);
+        }
         tokenIdCounter += quantity;
 
         // Calculate remaining and current start token id

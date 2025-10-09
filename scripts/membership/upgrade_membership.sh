@@ -48,16 +48,57 @@ done
 
 if [[ -f .env ]]; then set -a; source .env; set +a; fi
 
+RPC_URL=""
+VERIFIER=""
+API_KEY_VAR=""
 case "$NETWORK" in
-  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-  local)   RPC_URL="http://localhost:8545" ;;
-  *) print_error "Unknown network: $NETWORK"; exit 1 ;;
+    ethMainnet) 
+        RPC_URL="${ETH_MAINNET_RPC_URL:-}"
+        VERIFIER="etherscan"
+        API_KEY_VAR="ETHERSCAN_API_KEY"
+        ;;
+    bscTestnet) 
+        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+        VERIFIER="etherscan"
+        API_KEY_VAR="BSCSCAN_API_KEY"
+        ;;
+    bscMainnet) 
+        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+        VERIFIER="etherscan"
+        API_KEY_VAR="BSCSCAN_API_KEY"
+        ;;
+    local)   
+        RPC_URL="http://localhost:8545"
+        VERIFIER=""
+        API_KEY_VAR=""
+        ;;
+    *)       
+        print_error "Unknown network: \"$NETWORK\""
+        print_error "Supported networks: ethMainnet, bscTestnet, bscMainnet, local"
+        exit 1 
+        ;;
 esac
 
-if [[ -z "$RPC_URL" ]]; then print_error "RPC URL missing for $NETWORK"; exit 1; fi
-if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then print_error "DEPLOYER_PRIVATE_KEY missing"; exit 1; fi
-if [[ "$NETWORK" != "local" && -z "${BSCSCAN_API_KEY:-}" ]]; then print_error "BSCSCAN_API_KEY missing"; exit 1; fi
+if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
+    print_error "RPC URL not configured for network: \"$NETWORK\""
+    case "$NETWORK" in
+        ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
+        bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
+        bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+    esac
+    exit 1
+fi
+
+if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then
+    print_error "DEPLOYER_PRIVATE_KEY is not set. Add it to your .env."
+    exit 1
+fi
+if [[ "$NETWORK" != "local" && -n "$API_KEY_VAR" ]]; then
+    if [[ -z "${!API_KEY_VAR:-}" ]]; then
+        print_error "$API_KEY_VAR is not set. Add it to your .env."
+        exit 1
+    fi
+fi
 
 print_status "Upgrading ATWOMemberNFT at $PROXY_ADDR on $NETWORK"
 
@@ -70,18 +111,52 @@ confirm() {
 if [[ "$FORCE" = false ]]; then confirm; fi
 
 VERIFY_ARGS=()
-if [[ "$NETWORK" != "local" ]]; then
-  VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY")
+if [[ "$NETWORK" != "local" && -n "$VERIFIER" && -n "$API_KEY_VAR" ]]; then
+    if [[ -n "${!API_KEY_VAR:-}" ]]; then
+        API_KEY="${!API_KEY_VAR}"
+        VERIFY_ARGS=(--verify --verifier "$VERIFIER" --etherscan-api-key "$API_KEY")
+    else
+        print_warning "API key not found for $API_KEY_VAR, verification disabled."
+    fi
 else
-  print_warning "Local network detected: verification disabled."
+    print_warning "Local network detected: verification disabled."
 fi
 
+GAS_ARGS=()
+case "$NETWORK" in
+    bscTestnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    bscMainnet)
+        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-3}
+        GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
+        print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
+        GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    ethMainnet)
+        print_status "Using EIP-1559 transactions for Ethereum mainnet"
+        # Optional: Add custom gas settings if needed
+        if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
+            GAS_ARGS=(--gas-limit "$ETH_GAS_LIMIT")
+            print_status "Using custom gas limit: $ETH_GAS_LIMIT"
+        fi
+        # No additional gas args needed for EIP-1559 by default
+        ;;
+    local)
+        print_status "Using default gas settings for local network"
+        ;;
+esac
+
 if [[ "$DRY_RUN" = true ]]; then
-  print_status "DRY RUN: forge script script/membership/UpgradeMembership.s.sol:UpgradeMembership --rpc-url $RPC_URL --broadcast ${VERIFY_ARGS[*]} --sig 'run(address)' $PROXY_ADDR -vvv"
+  print_status "DRY RUN: forge script script/membership/UpgradeMembership.s.sol:UpgradeMembership --rpc-url $RPC_URL --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} --sig 'run(address)' $PROXY_ADDR -vvv"
 else
   forge script script/membership/UpgradeMembership.s.sol:UpgradeMembership \
     --rpc-url "$RPC_URL" \
-    --broadcast ${VERIFY_ARGS[@]} \
+    --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]} \
     --sig "run(address)" "$PROXY_ADDR" -vvv
 fi
 

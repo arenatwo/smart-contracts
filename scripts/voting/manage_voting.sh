@@ -68,10 +68,26 @@ if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then
 fi
 
 TX_ARGS=()
-if [[ "$NETWORK" == "testnet" ]]; then
-  GAS_GWEI=${GAS_GWEI:-10}
-  TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
-fi
+case "$NETWORK" in
+    bscTestnet)
+        GAS_GWEI=${GAS_GWEI:-10}
+        TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
+        ;;
+    bscMainnet)
+        GAS_GWEI=${GAS_GWEI:-3}
+        TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
+        ;;
+    ethMainnet)
+        # Optional: Add custom gas settings if needed
+        if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
+            TX_ARGS+=(--gas-limit "$ETH_GAS_LIMIT")
+        fi
+        # No additional gas args needed for EIP-1559 by default
+        ;;
+    local)
+        # Use default gas settings for local network
+        ;;
+esac
 
 DEPLOYER_ADDR=$(cast wallet address --private-key "$DEPLOYER_PRIVATE_KEY")
 
@@ -82,12 +98,21 @@ print_header() {
   print_status "RPC URL: ${RPC_URL}"
   print_status "Deployer: ${DEPLOYER_ADDR}"
   print_status "Contract: <resolved in script>"
-  if [[ "${NETWORK}" == "testnet" ]]; then
-    print_status "Tx Type: legacy"
-    print_status "Gas (gwei): ${GAS_GWEI}"
-  else
-    print_status "Tx Type: EIP-1559 (default)"
-  fi
+  case "$NETWORK" in
+    bscTestnet|bscMainnet)
+      print_status "Tx Type: legacy (BSC requirement)"
+      print_status "Gas (gwei): ${GAS_GWEI}"
+      ;;
+    ethMainnet)
+      print_status "Tx Type: EIP-1559"
+      if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
+        print_status "Gas Limit: ${ETH_GAS_LIMIT}"
+      fi
+      ;;
+    local)
+      print_status "Tx Type: default"
+      ;;
+  esac
   print_status "Action: ${ACTION}"
   echo
 }
