@@ -599,6 +599,19 @@
     },
     {
       "type": "function",
+      "name": "setMaxSupply",
+      "inputs": [
+        {
+          "name": "maxSupply_",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
       "name": "setRarityThresholds",
       "inputs": [
         {
@@ -865,6 +878,19 @@
     },
     {
       "type": "event",
+      "name": "BaseURIUpdated",
+      "inputs": [
+        {
+          "name": "baseURI",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
       "name": "Initialized",
       "inputs": [
         {
@@ -872,6 +898,19 @@
           "type": "uint64",
           "indexed": false,
           "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "MaxSupplyUpdated",
+      "inputs": [
+        {
+          "name": "maxSupply",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
         }
       ],
       "anonymous": false

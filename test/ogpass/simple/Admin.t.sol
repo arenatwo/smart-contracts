@@ -169,4 +169,53 @@ contract AdminPassSimple is ATWOPassSimpleBase {
         uint256 v = ATWOPassSimpleV2(address(nft)).version();
         assertEq(v, 2);
     }
+
+    /*//////////////////////////////////////////////////////////////
+                              SET MAX SUPPLY
+    //////////////////////////////////////////////////////////////*/
+
+    function test_SetMaxSupply_Reverts_WhenNotAdmin() public {
+        bytes32 adminRole = nft.ADMIN_ROLE();
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, adminRole));
+        nft.setMaxSupply(500);
+    }
+
+    function test_SetMaxSupply_Succeeds_AsAdmin() public {
+        uint256 newMaxSupply = 500;
+        uint256 oldMaxSupply = nft.maxSupply();
+        
+        vm.prank(admin);
+        nft.setMaxSupply(newMaxSupply);
+        
+        assertEq(nft.maxSupply(), newMaxSupply);
+        assertTrue(newMaxSupply != oldMaxSupply);
+    }
+
+    function test_SetMaxSupply_EmitsEvent() public {
+        uint256 newMaxSupply = 750;
+        
+        vm.expectEmit(true, false, false, true);
+        emit IATWOOGPassSimple.MaxSupplyUpdated(newMaxSupply);
+        
+        vm.prank(admin);
+        nft.setMaxSupply(newMaxSupply);
+    }
+
+    function test_SetMaxSupply_CanSetToZero() public {
+        vm.prank(admin);
+        nft.setMaxSupply(0);
+        
+        assertEq(nft.maxSupply(), 0);
+    }
+
+    function test_SetMaxSupply_CanIncreaseSupply() public {
+        uint256 currentSupply = nft.maxSupply();
+        uint256 newSupply = currentSupply + 1000;
+        
+        vm.prank(admin);
+        nft.setMaxSupply(newSupply);
+        
+        assertEq(nft.maxSupply(), newSupply);
+    }
 }

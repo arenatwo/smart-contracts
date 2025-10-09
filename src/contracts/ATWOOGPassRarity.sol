@@ -124,6 +124,12 @@ contract ATWOOGPassRarity is
         emit RarityURIUpdated(rarity, uri);
     }
 
+    function setMaxSupply(uint256 maxSupply_) external onlyRole(ADMIN_ROLE) {
+        maxSupply = maxSupply_;
+
+        emit MaxSupplyUpdated(maxSupply_);
+    }
+
     function setRarityThresholds(uint256 legendaryPct, uint256 rarePct) external onlyRole(ADMIN_ROLE) {
         if (legendaryPct >= rarePct) revert BadThresholds();
         if (rarePct > 100) revert BadThresholds();

@@ -87,6 +87,14 @@ contract ATWOOGPassSimple is
 
     function setBaseURI(string calldata baseURI) external onlyRole(ADMIN_ROLE) {
         baseTokenURI = baseURI;
+
+        emit BaseURIUpdated(baseURI);
+    }
+
+    function setMaxSupply(uint256 maxSupply_) external onlyRole(ADMIN_ROLE) {
+        maxSupply = maxSupply_;
+
+        emit MaxSupplyUpdated(maxSupply_);
     }
 
     function airdropTo(address to) external onlyRole(ADMIN_ROLE) whenNotPaused {

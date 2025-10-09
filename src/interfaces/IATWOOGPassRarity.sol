@@ -95,6 +95,18 @@ interface IATWOOGPassRarity {
     //////////////////////////////////////////////////////////////*/
 
     /**
+     * @dev Emitted when the base URI is updated
+     * @param baseURI Base URI
+     */ 
+    event BaseURIUpdated(string baseURI);
+    
+    /**
+     * @dev Emitted when the max supply is updated
+     * @param maxSupply Max supply
+     */
+    event MaxSupplyUpdated(uint256 maxSupply);
+
+    /**
      * @dev Emitted when an NFT is minted
      * @param to Address of the recipient
      * @param startTokenId Starting token ID
@@ -180,6 +192,12 @@ interface IATWOOGPassRarity {
      * @param uri URI
      */
     function setRarityURI(Rarity rarity, string calldata uri) external;
+
+    /**
+     * @dev Set the max supply
+     * @param maxSupply Max supply
+     */
+    function setMaxSupply(uint256 maxSupply) external;
 
     /**
      * @dev Set the rarity thresholds
