@@ -21,6 +21,9 @@ contract ConfigureOGPassSale is Script {
     address public constant USDC_ADDRESS = 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d;
     address public constant USDT_ADDRESS = 0x55d398326f99059fF775485246999027B3197955;
     
+    // Treasury wallet address
+    address public constant TREASURY_WALLET = 0xF66D5276bDc188c9866868fCade9b02b6e23Ee7b;
+    
     // Prices in wei (adjust as needed)
     uint256 public constant ROOKIE_PRICE_STABLECOIN = 300 ether; // 300 USDC
     uint256 public constant PRO_PRICE_STABLECOIN = 1000 ether;    // 1000 USDC
@@ -101,6 +104,15 @@ contract ConfigureOGPassSale is Script {
         sale.setStartTime(IATWOOGPassSale.PassType.Champion, startTime);
         vm.stopBroadcast();
         
+        // Configure treasury wallet
+        console2.log("\n=== Setting Treasury Wallet ===");
+        console2.log("Treasury Wallet:", TREASURY_WALLET);
+        
+        vm.sleep(2000);
+        vm.startBroadcast(deployerPrivateKey);
+        sale.setTreasuryWallet(TREASURY_WALLET);
+        vm.stopBroadcast();
+        
         // Configure prices
         console2.log("\n=== Setting Prices ===");
         console2.log("Rookie Price (USDC):", ROOKIE_PRICE_STABLECOIN);
@@ -129,5 +141,6 @@ contract ConfigureOGPassSale is Script {
         console2.log("\n=== Configuration Complete ===");
         console2.log("All PassSaleConfig parameters have been set!");
         console2.log("USDC and USDT tokens are now allowed for purchases");
+        console2.log("Treasury wallet configured:", TREASURY_WALLET);
     }
 }

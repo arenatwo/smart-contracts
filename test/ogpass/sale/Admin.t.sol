@@ -120,6 +120,42 @@ contract ATWOOGPassSaleAdminTest is ATWOOGPassBaseTest {
         assertEq(sale.priceOf(IATWOOGPassSale.PassType.Rookie), 42 ether);
         assertEq(sale.startTimeOf(IATWOOGPassSale.PassType.Rookie), startTime);
     }
+
+    /*//////////////////////////////////////////////////////////////
+                              TREASURY WALLET
+    //////////////////////////////////////////////////////////////*/
+
+    function test_SetTreasuryWallet_Reverts_WhenNotAdmin() public {
+        vm.prank(user);
+        vm.expectRevert();
+        sale.setTreasuryWallet(address(0x123));
+    }
+
+    function test_SetTreasuryWallet_Reverts_ZeroAddress() public {
+        vm.prank(admin);
+        vm.expectRevert(IATWOOGPassSale.AddressZero.selector);
+        sale.setTreasuryWallet(address(0));
+    }
+
+    function test_SetTreasuryWallet_Succeeds_AsAdmin() public {
+        address newTreasury = address(0x123);
+        
+        vm.prank(admin);
+        sale.setTreasuryWallet(newTreasury);
+        
+        assertEq(sale.treasuryWallet(), newTreasury);
+    }
+
+    function test_SetTreasuryWallet_EmitsEvent() public {
+        address newTreasury = address(0x123);
+        
+        vm.expectEmit(true, true, false, true);
+        emit IATWOOGPassSale.TreasuryWalletSet(address(0), newTreasury);
+        
+        vm.prank(admin);
+        sale.setTreasuryWallet(newTreasury);
+    }
+
 }
 
 

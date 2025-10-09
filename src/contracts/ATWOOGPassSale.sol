@@ -62,6 +62,9 @@ contract ATWOOGPassSale is
     /// @dev Allowed tokens
     mapping(address => bool) public allowedToken;
 
+    /// @dev Treasury wallet address for receiving sale proceeds
+    address public treasuryWallet;
+
     /*//////////////////////////////////////////////////////////////
                                 CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
@@ -132,6 +135,16 @@ contract ATWOOGPassSale is
         emit StartTimeSet(passType, startTime);
     }
 
+    function setTreasuryWallet(address treasury) external onlyRole(ADMIN_ROLE) {
+        if (treasury == address(0)) revert AddressZero();
+        
+        address oldTreasury = treasuryWallet;
+        treasuryWallet = treasury;
+
+        emit TreasuryWalletSet(oldTreasury, treasury);
+    }
+
+
     /*//////////////////////////////////////////////////////////////
                             EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
@@ -161,6 +174,9 @@ contract ATWOOGPassSale is
 
         // Transfer funds to contract
         IERC20(paymentToken).safeTransferFrom(msg.sender, address(this), price);
+        
+        // Transfer payment to treasury wallet 
+        IERC20(paymentToken).safeTransfer(treasuryWallet, price);
         
         // Route to corresponding NFT contract
         if (passType == PassType.Rookie) {
@@ -232,6 +248,7 @@ contract ATWOOGPassSale is
         // recommended = min * (1 + VRF_SAFETY_BPS/10000)
         totalCost = minNative + (minNative * VRF_SAFETY_BPS) / 10_000;
     }
+
 
     /*//////////////////////////////////////////////////////////////
                                 INTERNAL FUNCTIONS

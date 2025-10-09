@@ -92,6 +92,14 @@ interface IATWOOGPassSale {
      */
     event StartTimeSet(PassType indexed passType, uint64 startTime);
 
+
+    /**
+     * @dev Emitted when the treasury wallet is set
+     * @param oldTreasury Previous treasury wallet address
+     * @param newTreasury New treasury wallet address
+     */
+    event TreasuryWalletSet(address indexed oldTreasury, address indexed newTreasury);
+
     /**
      * @dev Emitted when a purchase is made
      * @param buyer Address of the buyer
@@ -156,6 +164,12 @@ interface IATWOOGPassSale {
      */
     function setStartTime(PassType passType, uint64 startTime) external;
 
+    /**
+     * @dev Sets the treasury wallet address
+     * @param treasury Address of the treasury wallet
+     */
+    function setTreasuryWallet(address treasury) external;
+
     /*//////////////////////////////////////////////////////////////
                             EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
@@ -207,5 +221,6 @@ interface IATWOOGPassSale {
      * @return totalCost Recommended BNB including safety margin (0 for Champion)
      */
     function calculateTotalCost(PassType passType) external view returns (uint256 totalCost);
+
 
 }

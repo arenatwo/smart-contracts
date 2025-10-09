@@ -35,7 +35,7 @@ library NetworkAddresses {
 
     function ogPassSale() internal view returns (address) {
         if (block.chainid == 1) return address(0);
-        if (block.chainid == 97) return 0x1A6cfDA64B6ee09690E483B213DaBb823664c164;
+        if (block.chainid == 97) return 0xFde75179cd0b2999f81989E3F38a21C32BA59B7f;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);

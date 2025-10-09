@@ -107,6 +107,8 @@ contract BuyTest is Test {
         sale.setPrice(IATWOOGPassSale.PassType.Rookie, 100 ether);
         sale.setPrice(IATWOOGPassSale.PassType.Pro, 200 ether);
         sale.setPrice(IATWOOGPassSale.PassType.Champion, 300 ether);
+        // Set treasury wallet to admin for all tests
+        sale.setTreasuryWallet(admin);
         vm.stopPrank();
     }
 
@@ -306,6 +308,124 @@ contract BuyTest is Test {
         usdc.approve(address(sale), type(uint256).max);
         sale.buy(address(usdc), IATWOOGPassSale.PassType.Champion);
         vm.stopPrank();
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                              TREASURY INTEGRATION
+    //////////////////////////////////////////////////////////////*/
+
+    function test_Buy_TransfersFundsToTreasury_WhenSet() public {
+        address treasury = address(0x123);
+        
+        // Set treasury wallet
+        vm.prank(admin);
+        sale.setTreasuryWallet(treasury);
+        
+        // Configure sale
+        vm.prank(admin);
+        sale.setStartTime(IATWOOGPassSale.PassType.Champion, uint64(block.timestamp));
+        vm.prank(admin);
+        sale.setPrice(IATWOOGPassSale.PassType.Champion, 100 ether);
+        
+        uint256 treasuryBalanceBefore = usdc.balanceOf(treasury);
+        uint256 saleBalanceBefore = usdc.balanceOf(address(sale));
+        
+        // Buy pass
+        vm.startPrank(buyer);
+        usdc.approve(address(sale), type(uint256).max);
+        
+        // No event expected since FundsTransferred was removed
+        
+        sale.buy(address(usdc), IATWOOGPassSale.PassType.Champion);
+        vm.stopPrank();
+        
+        // Verify funds were transferred to treasury
+        assertEq(usdc.balanceOf(treasury), treasuryBalanceBefore + 100 ether);
+        assertEq(usdc.balanceOf(address(sale)), saleBalanceBefore); // Sale contract should not hold funds
+    }
+
+    function test_Buy_TransfersFundsToDifferentTreasury() public {
+        address differentTreasury = address(0x456);
+        
+        // Set different treasury wallet
+        vm.prank(admin);
+        sale.setTreasuryWallet(differentTreasury);
+        
+        // Configure sale
+        vm.prank(admin);
+        sale.setStartTime(IATWOOGPassSale.PassType.Champion, uint64(block.timestamp));
+        vm.prank(admin);
+        sale.setPrice(IATWOOGPassSale.PassType.Champion, 100 ether);
+        
+        uint256 treasuryBalanceBefore = usdc.balanceOf(differentTreasury);
+        
+        // Buy pass
+        vm.startPrank(buyer);
+        usdc.approve(address(sale), type(uint256).max);
+        
+        // No event expected since FundsTransferred was removed
+        
+        sale.buy(address(usdc), IATWOOGPassSale.PassType.Champion);
+        vm.stopPrank();
+        
+        // Verify funds were transferred to different treasury
+        assertEq(usdc.balanceOf(differentTreasury), treasuryBalanceBefore + 100 ether);
+    }
+
+    function test_Buy_TransfersFundsToTreasury_RookiePass() public {
+        address treasury = address(0x123);
+        
+        // Set treasury wallet
+        vm.prank(admin);
+        sale.setTreasuryWallet(treasury);
+        
+        // Configure sale
+        vm.prank(admin);
+        sale.setStartTime(IATWOOGPassSale.PassType.Rookie, uint64(block.timestamp));
+        vm.prank(admin);
+        sale.setPrice(IATWOOGPassSale.PassType.Rookie, 50 ether);
+        
+        uint256 treasuryBalanceBefore = usdc.balanceOf(treasury);
+        
+        // Buy pass
+        vm.startPrank(buyer);
+        usdc.approve(address(sale), type(uint256).max);
+        
+        // No event expected since FundsTransferred was removed
+        
+        sale.buy{value: 0.1 ether}(address(usdc), IATWOOGPassSale.PassType.Rookie);
+        vm.stopPrank();
+        
+        // Verify funds were transferred to treasury
+        assertEq(usdc.balanceOf(treasury), treasuryBalanceBefore + 50 ether);
+    }
+
+    function test_Buy_TransfersFundsToTreasury_ProPass() public {
+        address treasury = address(0x123);
+        
+        // Set treasury wallet
+        vm.prank(admin);
+        sale.setTreasuryWallet(treasury);
+        
+        // Configure sale
+        vm.prank(admin);
+        sale.setStartTime(IATWOOGPassSale.PassType.Pro, uint64(block.timestamp));
+        vm.prank(admin);
+        sale.setPrice(IATWOOGPassSale.PassType.Pro, 75 ether);
+        
+        uint256 treasuryBalanceBefore = usdc.balanceOf(treasury);
+        
+        // Buy pass
+        vm.startPrank(buyer);
+        usdc.approve(address(sale), type(uint256).max);
+        
+        // No event expected since FundsTransferred was removed
+        
+        sale.buy{value: 0.1 ether}(address(usdc), IATWOOGPassSale.PassType.Pro);
+        vm.stopPrank();
+        
+        // Verify funds were transferred to treasury
+        assertEq(usdc.balanceOf(treasury), treasuryBalanceBefore + 75 ether);
     }
 
 }

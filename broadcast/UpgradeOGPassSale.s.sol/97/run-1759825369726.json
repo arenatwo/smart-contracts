@@ -22,15 +22,12 @@
       "hash": "0x2e6479dfe05c96916e873771f2e167b70b5674296918d31a4a45a121ec4c514b",
       "transactionType": "CALL",
       "contractName": null,
-      "contractAddress": "0xfde75179cd0b2999f81989e3f38a21c32ba59b7f",
+      "contractAddress": "0xFde75179cd0b2999f81989E3F38a21C32BA59B7f",
       "function": "upgradeToAndCall(address,bytes)",
-      "arguments": [
-        "0x3EB97aCD249866cBF1AAac7118e001d13FAc9649",
-        "0x"
-      ],
+      "arguments": ["0x3EB97aCD249866cBF1AAac7118e001d13FAc9649", "0x"],
       "transaction": {
         "from": "0x9f070ea09bc678ea64147a6a35b54e7791a07501",
-        "to": "0xfde75179cd0b2999f81989e3f38a21c32ba59b7f",
+        "to": "0xFde75179cd0b2999f81989E3F38a21C32BA59B7f",
         "gas": "0xd90c",
         "value": "0x0",
         "input": "0x4f1ef2860000000000000000000000003eb97acd249866cbf1aaac7118e001d13fac964900000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
@@ -77,7 +74,7 @@
       "cumulativeGasUsed": "0x19dab6",
       "logs": [
         {
-          "address": "0xfde75179cd0b2999f81989e3f38a21c32ba59b7f",
+          "address": "0xFde75179cd0b2999f81989E3F38a21C32BA59B7f",
           "topics": [
             "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
             "0x0000000000000000000000003eb97acd249866cbf1aaac7118e001d13fac9649"
@@ -100,7 +97,7 @@
       "gasUsed": "0x9469",
       "effectiveGasPrice": "0x3b9aca00",
       "from": "0x9f070ea09bc678ea64147a6a35b54e7791a07501",
-      "to": "0xfde75179cd0b2999f81989e3f38a21c32ba59b7f",
+      "to": "0xFde75179cd0b2999f81989E3F38a21C32BA59B7f",
       "contractAddress": null
     }
   ],
