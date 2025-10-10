@@ -13,9 +13,9 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
 contract SetRookiePassURIs is Script {
     
     // Hardcoded URIs for Rookie Pass
-    string public constant COMMON_URI = "ipfs://bafkreiackhhw6c5e6ndmb47t22x3j3gk45m46ffxiyj7dlzmxparsd3ive";
-    string public constant RARE_URI = "ipfs://bafkreig36z67mdb65kiddz4g44lir7tul32umskmxioiylwz7b42r3fhne";
-    string public constant LEGENDARY_URI = "ipfs://bafkreihkf7inp63tb7rqy34b3x4asbaz2gazsj5umiax2sxinnapla7r64";
+    string public constant COMMON_URI = "ipfs://bafkreidbljfpclx4kwdehbbjbnwqosbhbphs4ocxz7xozb43odt3itwk3i";
+    string public constant RARE_URI = "ipfs://bafkreihghhbl2tapbwkg7757ukd6dg4f4dtpfaif4gnvju7ezl5g2yvahm";
+    string public constant LEGENDARY_URI = "ipfs://bafkreihffyfqddntcg3f57n5iolyhtcsurk4lgxfp4twi7ofy332c2xyou";
     
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");

@@ -183,29 +183,100 @@ fi
 print_status "Compiling contracts..."
 forge build --force
 
+# Function to get current gas price
+get_current_gas_price() {
+    local rpc_url="$1"
+    local gas_price_wei=$(cast gas-price --rpc-url "$rpc_url" 2>/dev/null || echo "")
+    if [[ -z "$gas_price_wei" || "$gas_price_wei" == "0" ]]; then
+        echo ""
+        return
+    fi
+    local gas_price_gwei=$(cast to-unit "$gas_price_wei" gwei 2>/dev/null || echo "")
+    echo "$gas_price_gwei"
+}
+
+# Function to get recommended gas price with buffer
+get_recommended_gas_price() {
+    local current_price="$1"
+    local buffer_percent="${2:-20}"  # 20% buffer by default
+    local recommended=$(echo "$current_price * (100 + $buffer_percent) / 100" | bc -l 2>/dev/null || echo "$current_price")
+    local rounded=$(printf "%.0f" "$recommended")
+    # Ensure minimum gas price of 1 gwei
+    if [[ "$rounded" -lt 1 ]]; then
+        echo "1"
+    else
+        echo "$rounded"
+    fi
+}
+
 GAS_ARGS=()
 case "$NETWORK" in
     bscTestnet)
-        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
+        # Check if manual gas price is set, otherwise use current + buffer
+        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
+            GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"
+        else
+            current_gas=$(get_current_gas_price "$RPC_URL")
+            if [[ -n "$current_gas" && "$current_gas" != "0" ]]; then
+                recommended_gas=$(get_recommended_gas_price "$current_gas" 30)
+                GAS_PRICE_GWEI=${recommended_gas:-10}
+                print_status "Current BSC testnet gas: ${current_gas} gwei, using ${GAS_PRICE_GWEI} gwei (30% buffer)"
+            else
+                GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
+                print_status "Using default gas price: ${GAS_PRICE_GWEI} gwei for BSC testnet"
+            fi
+        fi
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
         ;;
     bscMainnet)
-        GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-3}
+        # Check if manual gas price is set, otherwise use current + buffer
+        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
+            GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"
+        else
+            current_gas=$(get_current_gas_price "$RPC_URL")
+            if [[ -n "$current_gas" && "$current_gas" != "0" ]]; then
+                recommended_gas=$(get_recommended_gas_price "$current_gas" 20)
+                GAS_PRICE_GWEI=${recommended_gas:-3}
+                print_status "Current BSC mainnet gas: ${current_gas} gwei, using ${GAS_PRICE_GWEI} gwei (20% buffer)"
+            else
+                GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-3}
+                print_status "Using default gas price: ${GAS_PRICE_GWEI} gwei for BSC mainnet"
+            fi
+        fi
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
         print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
         ;;
     ethMainnet)
-        print_status "Using EIP-1559 transactions for Ethereum mainnet"
-        # Optional: Add custom gas settings if needed
-        if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
-            GAS_ARGS=(--gas-limit "$ETH_GAS_LIMIT")
-            print_status "Using custom gas limit: $ETH_GAS_LIMIT"
+        # Check if manual gas price is set
+        if [[ -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then
+            GAS_PRICE_GWEI="$ETH_GAS_PRICE_GWEI"
+            GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
+            print_status "Using manual gas price: ${GAS_PRICE_GWEI} gwei for Ethereum mainnet"
+            GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        else
+            # Use EIP-1559 with current gas price monitoring
+            current_gas=$(get_current_gas_price "$RPC_URL")
+            if [[ -n "$current_gas" && "$current_gas" != "0" ]]; then
+                print_status "Current network gas price: ${current_gas} gwei"
+                recommended_gas=$(get_recommended_gas_price "$current_gas" 25)
+                print_status "Recommended gas price: ${recommended_gas} gwei (25% buffer)"
+                print_warning "If transactions get stuck, set ETH_GAS_PRICE_GWEI=${recommended_gas} for faster confirmation"
+            else
+                print_warning "Could not fetch current gas price. Using EIP-1559 with default settings."
+                print_warning "If transactions get stuck, set ETH_GAS_PRICE_GWEI=20 for faster confirmation"
+            fi
+            print_status "Using EIP-1559 transactions for Ethereum mainnet"
+            
+            # Optional: Add custom gas settings if needed
+            if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
+                GAS_ARGS=(--gas-limit "$ETH_GAS_LIMIT")
+                print_status "Using custom gas limit: $ETH_GAS_LIMIT"
+            fi
         fi
-        # No additional gas args needed for EIP-1559 by default
         ;;
     local)
         print_status "Using default gas settings for local network"

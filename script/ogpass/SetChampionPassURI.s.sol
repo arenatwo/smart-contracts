@@ -13,7 +13,7 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
 contract SetChampionPassURI is Script {
     
     // Hardcoded base URI for Champion Pass
-    string public constant BASE_URI = "ipfs://bafkreibfhv6ekocepoc4rkpn27ameqsrtj2venkdcnqrzxbnubt5uzkezm";
+    string public constant BASE_URI = "ipfs://bafkreie3yftp4gi7p7wnh5esq55t3vwlysth5r3yq6b3ktj2ykplrsf3ve";
     
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");

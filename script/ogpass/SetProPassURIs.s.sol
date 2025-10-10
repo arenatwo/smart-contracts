@@ -12,10 +12,10 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
  */
 contract SetProPassURIs is Script {
     
-    // Hardcoded URIs for Pro Pass
-    string public constant COMMON_URI = "ipfs://bafkreiaid6youqtyy6wmpniduv2xsdmiwlvwmaysuediyzv3y33jjs6emq";
-    string public constant RARE_URI = "ipfs://bafkreifq5wex2ujej5knnhvto6twnqueh5p6uy3pwbanylvms37e7je6xq";
-    string public constant LEGENDARY_URI = "ipfs://bafkreihcusimed7qsbzwyalrcuklnjsfncaozafvv7zlbf2fzvzqxf4zym";
+    // Hardcoded URIs for Pro Pass 
+    string public constant COMMON_URI = "ipfs://bafkreig6b5447lhk7gzdyo2l53mjggfwinxysupb5z2dn5mdtwxvqf5hda";
+    string public constant RARE_URI = "ipfs://bafkreibjr7lvg2baxblf33ekakh4p6sblxcuuydulhbwhg7jlxuuxbh6gq";
+    string public constant LEGENDARY_URI = "ipfs://bafkreighssmoipmke7eytemlrubexap6gvweftl26si35pecqxgcrxwery";
     
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");

@@ -10,7 +10,7 @@ library NetworkAddresses {
     error UnsupportedChain(uint256 chainId);
 
     function rookiePass() internal view returns (address) {
-        if (block.chainid == 1) return address(0);
+        if (block.chainid == 1) return 0xDAafB1E51517920CF42dA549F83A190a8F6A194B;
         if (block.chainid == 97) return 0x8c0777768ceB6e9f3Fc4504034703020CcdD144C;
         if (block.chainid == 56) return address(0);
 
@@ -18,7 +18,7 @@ library NetworkAddresses {
     }
 
     function proPass() internal view returns (address) {
-        if (block.chainid == 1) return address(0);
+        if (block.chainid == 1) return 0x20181e8e16b0a51B0d382128B4C04Ffce5BF7d0C;
         if (block.chainid == 97) return 0x78B31D6676249d7514f1EE0595cAc688e0b9C635;
         if (block.chainid == 56) return address(0);
 
@@ -26,15 +26,15 @@ library NetworkAddresses {
     }
 
     function championPass() internal view returns (address) {
-        if (block.chainid == 1) return address(0);
+        if (block.chainid == 1) return 0x29915eDaDd3358c0C21834ee818709e9c77F3A94;
         if (block.chainid == 97) return 0xdF572Acf9099054246E2E1d421F6b228ac1c69d4;
-        if (block.chainid == 56) return address(0);
+        if (block.chainid == 56) return 0x27813F7EF9A5A65966641356db1D075AD5A871F6;
 
         revert UnsupportedChain(block.chainid);
     }
 
     function ogPassSale() internal view returns (address) {
-        if (block.chainid == 1) return address(0);
+        if (block.chainid == 1) return 0x61BcC978729FFB885c3a957af6CBEaBB237e9aEE;
         if (block.chainid == 97) return 0xFde75179cd0b2999f81989E3F38a21C32BA59B7f;
         if (block.chainid == 56) return address(0);
 
