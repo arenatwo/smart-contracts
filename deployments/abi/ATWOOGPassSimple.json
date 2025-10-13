@@ -148,6 +148,19 @@
     },
     {
       "type": "function",
+      "name": "batchAirdropTo",
+      "inputs": [
+        {
+          "name": "recipients",
+          "type": "address[]",
+          "internalType": "address[]"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
       "name": "getApproved",
       "inputs": [
         {
@@ -1020,6 +1033,11 @@
           "internalType": "uint256"
         }
       ]
+    },
+    {
+      "type": "error",
+      "name": "EmptyBatch",
+      "inputs": []
     },
     {
       "type": "error",

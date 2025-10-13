@@ -81,14 +81,19 @@ interface IATWOOGPassRarity {
      error InvalidRarity();
 
     /**
+     * @dev Thrown when a provided batch is empty
+     */
+    error EmptyBatch();
+
+    /**
+     * @dev Thrown when a provided arrays length mismatch
+     */
+    error ArraysLengthMismatch();
+
+    /**
      * @dev Thrown when max supply would be exceeded
      */
     error MaxSupplyExceeded();
-
-    /**
-     * @dev Thrown when quantity exceeds max batch size
-     */
-    error QuantityExceedsMaxBatch();
 
     /*//////////////////////////////////////////////////////////////
                                 EVENTS
@@ -226,6 +231,13 @@ interface IATWOOGPassRarity {
      * @param rarity Explicit rarity to assign (COMMON, RARE, or LEGENDARY)
      */
     function airdropTo(address to, Rarity rarity) external;
+
+    /**
+     * @dev Admin-only batch airdrop of NFTs with explicit rarities
+     * @param recipients Array of recipient addresses
+     * @param rarities Array of rarities to assign
+     */
+    function batchAirdropTo(address[] calldata recipients, uint8[] calldata rarities) external;
 
     /**
      * @dev Mint NFTs

@@ -181,6 +181,28 @@ contract ATWOOGPassRarity is
         emit NFTMinted(to, newTokenId, 1);
     }
 
+    function batchAirdropTo(address[] calldata recipients, uint8[] calldata rarities) external onlyRole(MINTER_ROLE) whenNotPaused {
+        if (recipients.length == 0) revert EmptyBatch();
+        if (recipients.length != rarities.length) revert ArraysLengthMismatch();
+        if (tokenIdCounter + recipients.length > maxSupply) revert MaxSupplyExceeded();
+        
+        uint256 startTokenId = tokenIdCounter + 1;
+        
+        for (uint256 i = 0; i < recipients.length; i++) {
+            if (recipients[i] == address(0)) revert ZeroAddress();
+            if (rarities[i] > 3) revert BadThresholds(); // 0=None, 1=Common, 2=Rare, 3=Legendary
+            
+            uint256 newTokenId = startTokenId + i;
+            _safeMint(recipients[i], newTokenId);
+            tokenRarity[newTokenId] = Rarity(rarities[i]);
+
+            emit RarityAssigned(newTokenId, Rarity(rarities[i]));
+            emit NFTMinted(recipients[i], newTokenId, 1);
+        }
+        
+        tokenIdCounter += recipients.length;
+    }
+
     /*//////////////////////////////////////////////////////////////
                                 MINT
     //////////////////////////////////////////////////////////////*/

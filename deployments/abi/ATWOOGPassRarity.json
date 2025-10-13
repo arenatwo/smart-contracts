@@ -140,6 +140,24 @@
     },
     {
       "type": "function",
+      "name": "batchAirdropTo",
+      "inputs": [
+        {
+          "name": "recipients",
+          "type": "address[]",
+          "internalType": "address[]"
+        },
+        {
+          "name": "rarities",
+          "type": "uint8[]",
+          "internalType": "uint8[]"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
       "name": "callbackGasLimit",
       "inputs": [],
       "outputs": [
@@ -1239,6 +1257,11 @@
     },
     {
       "type": "error",
+      "name": "ArraysLengthMismatch",
+      "inputs": []
+    },
+    {
+      "type": "error",
       "name": "BadThresholds",
       "inputs": []
     },
@@ -1368,6 +1391,11 @@
     },
     {
       "type": "error",
+      "name": "EmptyBatch",
+      "inputs": []
+    },
+    {
+      "type": "error",
       "name": "EnforcedPause",
       "inputs": []
     },
@@ -1424,11 +1452,6 @@
     {
       "type": "error",
       "name": "OnlyWrapper",
-      "inputs": []
-    },
-    {
-      "type": "error",
-      "name": "QuantityExceedsMaxBatch",
       "inputs": []
     },
     {

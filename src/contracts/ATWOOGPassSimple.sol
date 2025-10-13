@@ -111,6 +111,23 @@ contract ATWOOGPassSimple is
         emit NFTMinted(to, newTokenId, 1);
     }
 
+    function batchAirdropTo(address[] calldata recipients) external onlyRole(MINTER_ROLE) whenNotPaused {
+        if (recipients.length == 0) revert EmptyBatch();
+        if (tokenIdCounter + recipients.length > maxSupply) revert MaxSupplyExceeded();
+        
+        uint256 startTokenId = tokenIdCounter + 1;
+        
+        for (uint256 i = 0; i < recipients.length; i++) {
+            if (recipients[i] == address(0)) revert ZeroAddress();
+
+            _safeMint(recipients[i], startTokenId + i);
+
+            emit NFTMinted(recipients[i], startTokenId + i, 1);
+        }
+        
+        tokenIdCounter += recipients.length;
+    }
+
     /*//////////////////////////////////////////////////////////////
                                 MINT
     //////////////////////////////////////////////////////////////*/

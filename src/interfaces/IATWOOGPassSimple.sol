@@ -22,6 +22,11 @@ interface IATWOOGPassSimple {
     error QuantityZero();
 
     /**
+     * @dev Thrown when a provided batch is empty
+     */
+    error EmptyBatch();
+
+    /**
      * @dev Thrown when a provided max supply is exceeded
      */
     error MaxSupplyExceeded();
@@ -95,6 +100,12 @@ interface IATWOOGPassSimple {
      * @param to Address of the recipient
      */
     function airdropTo(address to) external;
+
+    /**
+     * @dev Admin-only batch airdrop of NFTs
+     * @param recipients Array of recipient addresses
+     */
+    function batchAirdropTo(address[] calldata recipients) external;
 
     /**
      * @dev Mints an NFT to a recipient
