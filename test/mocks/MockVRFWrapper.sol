@@ -73,6 +73,13 @@ contract MockVRFWrapper {
         // Simple calculation: base cost * numWords
         return MOCK_COST_PER_REQUEST * numWords;
     }
+
+    function estimateRequestPriceNative(uint32 /* gasLimit */, uint32 numWords, uint256 gasPrice) external view returns (uint256) {
+        // Simple calculation: base cost * numWords * gas price factor
+        // For testing purposes, we'll use a simple multiplier based on gas price
+        uint256 gasPriceFactor = gasPrice > 0 ? gasPrice / 1e9 : 1; // Convert wei to gwei for factor
+        return MOCK_COST_PER_REQUEST * numWords * gasPriceFactor;
+    }
     
     function requestRandomWordsInNative(
         uint32 gasLimit,

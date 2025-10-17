@@ -256,6 +256,14 @@ interface IATWOOGPassRarity {
      * @return Cost of the VRF request
      */
     function estimateVRFCost(uint256 quantity) external view returns (uint256);
+
+    /**
+     * @dev Estimate the cost of a VRF request with custom gas price
+     * @param quantity Quantity of NFTs to mint
+     * @param gasPrice Gas price for the request
+     * @return Cost of the VRF request
+     */
+    function estimateVRFCostWithGasPrice(uint256 quantity, uint256 gasPrice) external view returns (uint256);
 }
 
 

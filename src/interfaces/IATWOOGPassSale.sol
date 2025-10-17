@@ -218,9 +218,10 @@ interface IATWOOGPassSale {
     /**
      * @dev Calculate the total native (BNB) value recommended to send with `buy` (VRF fee + safety margin)
      * @param passType The type of pass to purchase
+     * @param gasPrice Gas price for VRF cost estimation (0 to use default)
      * @return totalCost Recommended BNB including safety margin (0 for Champion)
      */
-    function calculateTotalCost(PassType passType) external view returns (uint256 totalCost);
+    function calculateTotalCost(PassType passType, uint256 gasPrice) external view returns (uint256 totalCost);
 
 
 }

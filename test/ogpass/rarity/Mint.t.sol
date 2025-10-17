@@ -73,6 +73,11 @@ contract Mint is ATWOOGPassRarityBase {
         nft.estimateVRFCost(0);
     }
 
+    function test_EstimateVRFCostWithGasPrice_RevertWhenQtyZero() public {
+        vm.expectRevert(abi.encodeWithSelector(IATWOOGPassRarity.QuantityZero.selector));
+        nft.estimateVRFCostWithGasPrice(0, 20 gwei);
+    }
+
     /*//////////////////////////////////////////////////////////////
                               POSITIVE PATHS
     //////////////////////////////////////////////////////////////*/
@@ -160,6 +165,83 @@ contract Mint is ATWOOGPassRarityBase {
         vm.expectRevert(abi.encodeWithSelector(IATWOOGPassRarity.InsufficientWords.selector));
         vm.prank(address(wrapper));
         nft.fulfillRandomWords(rid, words);
+    }
+
+    function test_EstimateVRFCostWithGasPrice_SingleNFT() public {
+        uint256 quantity = 1;
+        uint256 gasPrice = 20 gwei; // 20 gwei
+        
+        uint256 cost = nft.estimateVRFCostWithGasPrice(quantity, gasPrice);
+        
+        // Should be MOCK_COST_PER_REQUEST * 1 * (20 gwei / 1 gwei) = MOCK_COST_PER_REQUEST * 20
+        uint256 expectedCost = MockVRFWrapper(payable(wrapper)).MOCK_COST_PER_REQUEST() * 20;
+        assertEq(cost, expectedCost);
+    }
+
+    function test_EstimateVRFCostWithGasPrice_MultipleNFTs() public {
+        uint256 quantity = 5;
+        uint256 gasPrice = 30 gwei; // 30 gwei
+        
+        uint256 cost = nft.estimateVRFCostWithGasPrice(quantity, gasPrice);
+        
+        // Should be MOCK_COST_PER_REQUEST * 5 * (30 gwei / 1 gwei) = MOCK_COST_PER_REQUEST * 150
+        uint256 expectedCost = MockVRFWrapper(payable(wrapper)).MOCK_COST_PER_REQUEST() * 150;
+        assertEq(cost, expectedCost);
+    }
+
+    function test_EstimateVRFCostWithGasPrice_BatchSizeExceeded() public {
+        // Set max batch size to 3 for testing
+        vm.prank(admin);
+        nft.setVRFConfig(200000, 1, 3);
+        
+        uint256 quantity = 7; // Will require 3 + 3 + 1 batches
+        uint256 gasPrice = 15 gwei; // 15 gwei
+        
+        uint256 cost = nft.estimateVRFCostWithGasPrice(quantity, gasPrice);
+        
+        // Should be MOCK_COST_PER_REQUEST * 7 * (15 gwei / 1 gwei) = MOCK_COST_PER_REQUEST * 105
+        uint256 expectedCost = MockVRFWrapper(payable(wrapper)).MOCK_COST_PER_REQUEST() * 105;
+        assertEq(cost, expectedCost);
+    }
+
+    function test_EstimateVRFCostWithGasPrice_ZeroGasPrice() public {
+        uint256 quantity = 2;
+        uint256 gasPrice = 0; // Zero gas price
+        
+        uint256 cost = nft.estimateVRFCostWithGasPrice(quantity, gasPrice);
+        
+        // Should be MOCK_COST_PER_REQUEST * 2 * 1 (fallback factor) = MOCK_COST_PER_REQUEST * 2
+        uint256 expectedCost = MockVRFWrapper(payable(wrapper)).MOCK_COST_PER_REQUEST() * 2;
+        assertEq(cost, expectedCost);
+    }
+
+    function test_EstimateVRFCostWithGasPrice_CompareWithRegularEstimate() public {
+        uint256 quantity = 3;
+        uint256 gasPrice = 25 gwei;
+        
+        uint256 costWithGasPrice = nft.estimateVRFCostWithGasPrice(quantity, gasPrice);
+        uint256 regularCost = nft.estimateVRFCost(quantity);
+        
+        // Cost with gas price should be higher due to gas price factor
+        assertTrue(costWithGasPrice > regularCost);
+        
+        // Verify the ratio matches expected gas price factor
+        uint256 expectedRatio = gasPrice / 1e9; // 25
+        uint256 actualRatio = costWithGasPrice / regularCost;
+        assertEq(actualRatio, expectedRatio);
+    }
+
+    function test_EstimateVRFCostWithGasPrice_ChampionPass_NotAffected() public {
+        // Champion pass doesn't use VRF, so this test is mainly for completeness
+        // We'll test that the function works even though Champion doesn't need VRF
+        uint256 quantity = 1;
+        uint256 gasPrice = 30 gwei;
+        
+        // This should work without errors even though Champion doesn't use VRF
+        uint256 cost = nft.estimateVRFCostWithGasPrice(quantity, gasPrice);
+        
+        // The cost should be calculated normally (though Champion doesn't actually use VRF)
+        assertTrue(cost > 0);
     }
 }
 

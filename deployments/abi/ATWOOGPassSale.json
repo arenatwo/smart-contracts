@@ -132,6 +132,11 @@
           "name": "passType",
           "type": "uint8",
           "internalType": "enum IATWOOGPassSale.PassType"
+        },
+        {
+          "name": "gasPrice",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "outputs": [

@@ -198,7 +198,7 @@ contract BuyTest is Test {
         usdc.approve(address(testSale), type(uint256).max);
         
         // Debug: check what calculateTotalCost returns
-        uint256 totalCost = testSale.calculateTotalCost(IATWOOGPassSale.PassType.Pro);
+        uint256 totalCost = testSale.calculateTotalCost(IATWOOGPassSale.PassType.Pro, 0);
         console.log("Total cost:", totalCost);
         
         vm.expectRevert(abi.encodeWithSelector(IATWOOGPassSale.NotOpenForType.selector, IATWOOGPassSale.PassType.Pro));
@@ -236,7 +236,7 @@ contract BuyTest is Test {
         vm.deal(address(rejector), 100 ether);
         
         // Try to buy Rookie pass with the rejector as buyer - should revert with "Refund failed"
-        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie);
+        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie, 0);
         vm.expectRevert("Refund failed");
         rejector.buyPass(IATWOOGPassSale.PassType.Rookie, valueToSend);
     }
@@ -251,7 +251,7 @@ contract BuyTest is Test {
         vm.deal(address(rejector), 100 ether);
         
         // Try to buy Pro pass with the rejector as buyer - should revert with "Refund failed"
-        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Pro);
+        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Pro, 0);
         vm.expectRevert("Refund failed");
         rejector.buyPass(IATWOOGPassSale.PassType.Pro, valueToSend);
     }
@@ -265,22 +265,77 @@ contract BuyTest is Test {
         // Wrapper price is 0.02 ether; calculateTotalCost adds safety margin 5%
         uint256 rookieMin = vrf.reqPrice();
         uint256 expected = rookieMin + (rookieMin * sale.VRF_SAFETY_BPS()) / 10_000;
-        uint256 quoted = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie);
+        uint256 quoted = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie, 0);
         assertEq(quoted, expected);
     }
 
     // CalculateTotalCost returns zero for Champion
     function test_CalculateTotalCost_ChampionReturnsZero() public view {
         // Champion pass doesn't require VRF fee, so calculateTotalCost should return 0
-        uint256 quoted = sale.calculateTotalCost(IATWOOGPassSale.PassType.Champion);
+        uint256 quoted = sale.calculateTotalCost(IATWOOGPassSale.PassType.Champion, 0);
         assertEq(quoted, 0);
+    }
+
+    // CalculateTotalCost with custom gas price for Rookie
+    function test_CalculateTotalCost_RookieWithCustomGasPrice() public view {
+        uint256 gasPrice = 25 gwei;
+        uint256 cost = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie, gasPrice);
+        
+        // Should be estimateVRFCostWithGasPrice(1, gasPrice) + safety margin
+        uint256 expectedVrfCost = rookie.estimateVRFCostWithGasPrice(1, gasPrice);
+        uint256 expectedTotal = expectedVrfCost + (expectedVrfCost * sale.VRF_SAFETY_BPS()) / 10_000;
+        
+        assertEq(cost, expectedTotal);
+    }
+
+    // CalculateTotalCost with custom gas price for Pro
+    function test_CalculateTotalCost_ProWithCustomGasPrice() public view {
+        uint256 gasPrice = 30 gwei;
+        uint256 cost = sale.calculateTotalCost(IATWOOGPassSale.PassType.Pro, gasPrice);
+        
+        // Should be estimateVRFCostWithGasPrice(1, gasPrice) + safety margin
+        uint256 expectedVrfCost = pro.estimateVRFCostWithGasPrice(1, gasPrice);
+        uint256 expectedTotal = expectedVrfCost + (expectedVrfCost * sale.VRF_SAFETY_BPS()) / 10_000;
+        
+        assertEq(cost, expectedTotal);
+    }
+
+    // CalculateTotalCost compares zero gas vs custom gas price
+    function test_CalculateTotalCost_CompareZeroVsCustomGasPrice() public view {
+        uint256 gasPrice = 20 gwei;
+        
+        uint256 costZeroGas = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie, 0);
+        uint256 costWithGas = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie, gasPrice);
+        
+        // Cost with gas price should be different from zero gas
+        // In our mock, gas price factor = gasPrice / 1e9 = 20, so cost should be higher
+        assertTrue(costWithGas > costZeroGas);
+        
+        // Verify the ratio matches expected gas price factor
+        uint256 vrfCostZeroGas = rookie.estimateVRFCost(1);
+        uint256 vrfCostWithGas = rookie.estimateVRFCostWithGasPrice(1, gasPrice);
+        uint256 expectedRatio = vrfCostWithGas / vrfCostZeroGas;
+        uint256 actualRatio = costWithGas / costZeroGas;
+        
+        assertEq(actualRatio, expectedRatio);
+    }
+
+    // CalculateTotalCost with zero gas price should match original behavior
+    function test_CalculateTotalCost_ZeroGasPriceMatchesOriginal() public view {
+        uint256 costZeroGas = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie, 0);
+        
+        // Should be estimateVRFCost(1) + safety margin (original behavior)
+        uint256 expectedVrfCost = rookie.estimateVRFCost(1);
+        uint256 expectedTotal = expectedVrfCost + (expectedVrfCost * sale.VRF_SAFETY_BPS()) / 10_000;
+        
+        assertEq(costZeroGas, expectedTotal);
     }
 
     // Buy Rookie refunds leftover to buyer
     function test_Buy_Succeeds_RookieRefundsLeftover() public {
         vm.startPrank(buyer);
         usdc.approve(address(sale), type(uint256).max);
-        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie);
+        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Rookie, 0);
         uint256 buyerBalBefore = buyer.balance;
         sale.buy{value: valueToSend}(address(usdc), IATWOOGPassSale.PassType.Rookie);
         uint256 buyerBalAfter = buyer.balance;
@@ -293,7 +348,7 @@ contract BuyTest is Test {
     function test_Buy_Succeeds_ProExactConsumesValue() public {
         vm.startPrank(buyer);
         usdc.approve(address(sale), type(uint256).max);
-        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Pro);
+        uint256 valueToSend = sale.calculateTotalCost(IATWOOGPassSale.PassType.Pro, 0);
         uint256 buyerBalBefore = buyer.balance;
         sale.buy{value: valueToSend}(address(usdc), IATWOOGPassSale.PassType.Pro);
         uint256 buyerBalAfter = buyer.balance;

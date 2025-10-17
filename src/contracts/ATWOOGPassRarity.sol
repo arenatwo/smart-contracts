@@ -342,6 +342,21 @@ contract ATWOOGPassRarity is
         return total;
     }
 
+    function estimateVRFCostWithGasPrice(uint256 quantity, uint256 gasPrice) public view returns (uint256) {
+        // Enforce quantity is not zero
+        if (quantity == 0) revert QuantityZero();
+
+        uint256 remaining = quantity;
+        uint256 total;
+        // Calculate total cost with custom gas price
+        while (remaining > 0) {
+            uint32 batch = remaining > maxBatchSize ? uint32(maxBatchSize) : uint32(remaining);
+            total += IVRFV2PlusWrapper(vrfWrapper).estimateRequestPriceNative(callbackGasLimit, batch, gasPrice);
+            remaining -= batch;
+        }
+        return total;
+    }
+
     function supportsInterface(bytes4 interfaceId)
         public
         view

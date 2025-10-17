@@ -11,6 +11,7 @@ import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/Pau
 import {ATWOOGPassRarity} from "./ATWOOGPassRarity.sol";
 import {ATWOOGPassSimple} from "./ATWOOGPassSimple.sol";
 import {IATWOOGPassSale} from "../interfaces/IATWOOGPassSale.sol";
+import {IATWOOGPassRarity} from "../interfaces/IATWOOGPassRarity.sol";
 
 contract ATWOOGPassSale is 
     Initializable, 
@@ -235,12 +236,20 @@ contract ATWOOGPassSale is
         price = passSaleConfig.price;
     }
 
-    function calculateTotalCost(PassType passType) external view returns (uint256 totalCost) {
+    function calculateTotalCost(PassType passType, uint256 gasPrice) external view returns (uint256 totalCost) {
         uint256 minNative;
         if (passType == PassType.Rookie) {
-            minNative = rookiePass.estimateVRFCost(1);
+            if (gasPrice > 0) {
+                minNative = IATWOOGPassRarity(address(rookiePass)).estimateVRFCostWithGasPrice(1, gasPrice);
+            } else {
+                minNative = IATWOOGPassRarity(address(rookiePass)).estimateVRFCost(1);
+            }
         } else if (passType == PassType.Pro) {
-            minNative = proPass.estimateVRFCost(1);
+            if (gasPrice > 0) {
+                minNative = IATWOOGPassRarity(address(proPass)).estimateVRFCostWithGasPrice(1, gasPrice);
+            } else {
+                minNative = IATWOOGPassRarity(address(proPass)).estimateVRFCost(1);
+            }
         } else {
             return 0; // Champion: no VRF fee
         }
