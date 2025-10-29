@@ -50,20 +50,20 @@ contract ATWOMemberNFTTest is Test {
         nft.setBaseUri(newBase);
     }
 
-    function test_TokenURI_Concatenation() public {
-        // set base URI
-        string memory newBase = "ipfs://metadata/";
-        vm.prank(owner);
-        nft.setBaseUri(newBase);
+	function test_TokenURI_ReturnsBaseURI() public {
+		// set base URI
+		string memory newBase = "ipfs://metadata/";
+		vm.prank(owner);
+		nft.setBaseUri(newBase);
 
-        // mint membership to user via MINTER_ROLE (owner has it by default)
-        vm.prank(minter);
-        nft.mintMembership(user);
+		// mint membership to user via MINTER_ROLE (owner has it by default)
+		vm.prank(minter);
+		nft.mintMembership(user);
 
-        // tokenId starts at 1
-        string memory uri = nft.tokenURI(1);
-        assertEq(uri, string.concat(newBase, "1.json"));
-    }
+		// tokenURI should return the base URI directly, independent of tokenId
+		string memory uri1 = nft.tokenURI(1);
+		assertEq(uri1, newBase);
+	}
 
     /*//////////////////////////////////////////////////////////////
                                EXTERNAL FUNCTIONS

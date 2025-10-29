@@ -96,6 +96,19 @@
     },
     {
       "type": "function",
+      "name": "baseTokenUri",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "string",
+          "internalType": "string"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "burn",
       "inputs": [
         {
@@ -275,6 +288,19 @@
           "name": "",
           "type": "string",
           "internalType": "string"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "nextTokenId",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
       "stateMutability": "view"
@@ -466,7 +492,7 @@
       "name": "tokenURI",
       "inputs": [
         {
-          "name": "tokenId",
+          "name": "",
           "type": "uint256",
           "internalType": "uint256"
         }

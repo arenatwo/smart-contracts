@@ -42,9 +42,9 @@ contract ATWOMemberNFT is
     //////////////////////////////////////////////////////////////*/
 
     /// @dev Base token URI
-    string private baseTokenUri;
+    string public baseTokenUri;
     /// @dev Token ID counter
-    uint256 private nextTokenId;
+    uint256 public nextTokenId;
 
     /*//////////////////////////////////////////////////////////////
                                 CONSTRUCTOR
@@ -108,14 +108,8 @@ contract ATWOMemberNFT is
         return balanceOf(user) > 0;
     }
 
-    /**
-     * @dev Returns the token URI
-     * @param tokenId Token ID
-     * @return Token URI
-     */
-    function tokenURI(uint256 tokenId) public view override returns (string memory) {
-        _requireOwned(tokenId);
-        return string(abi.encodePacked(baseTokenUri, Strings.toString(tokenId), ".json"));
+    function tokenURI(uint256) public view override returns (string memory) {
+        return baseTokenUri;
     }
 
     /**

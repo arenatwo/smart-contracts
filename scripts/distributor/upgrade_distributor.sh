@@ -7,7 +7,7 @@ set -euo pipefail
 ## Usage:
 
 ## Networks:
-##   ethMainnet  - Ethereum Mainnet
+##   ethMainnet - Ethereum Mainnet
 ##   bscTestnet - BSC Testnet
 ##   bscMainnet - BSC Mainnet
 ##

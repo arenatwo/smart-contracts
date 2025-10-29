@@ -8,7 +8,7 @@ set -euo pipefail
 ##   scripts/mocks/deploy_vrf_mock.sh <network>
 ##
 ## Networks:
-##   ethMainnet  - Ethereum Mainnet
+##   ethMainnet - Ethereum Mainnet
 ##   bscTestnet - BSC Testnet
 ##   bscMainnet - BSC Mainnet
 ##

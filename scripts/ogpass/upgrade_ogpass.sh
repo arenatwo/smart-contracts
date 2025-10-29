@@ -8,7 +8,7 @@ set -euo pipefail
 ##   scripts/ogpass/upgrade_ogpass.sh <network> <action>
 ##
 ## Networks:
-##   ethMainnet  - Ethereum Mainnet
+##   ethMainnet - Ethereum Mainnet
 ##   bscTestnet - BSC Testnet
 ##   bscMainnet - BSC Mainnet
 ##

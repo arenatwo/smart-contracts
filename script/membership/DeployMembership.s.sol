@@ -13,9 +13,9 @@ import {NetworkAddresses} from "../NetworkAddresses.sol";
  */
 contract DeployMembership is Script {
     
-    string public constant NAME = "Barcelona - Champions Trophy 2025 - Membership";
-    string public constant SYMBOL = "BARCELONA-ChampionsTrophy2025-MEM";
-    string public constant BASE_URI = "ipfs://bafybeiazuzfw2ovb3sxpzexqbdhwpnxlwixi4fnn4fcuukwuwdpdpaiwpa/";
+    string public constant NAME = "Team USA - Arena Two Season 1 - Membership";
+    string public constant SYMBOL = "Team-USA-ATWO-SEASON-1-MEM";
+    string public constant BASE_URI = "https://firebasestorage.googleapis.com/v0/b/arenatwocom.firebasestorage.app/o/membership-nfts%2Fteam-usa-arena-two-season-1-membership.json?alt=media&token=0c31bbd3-358c-4a2b-b401-ec5578638a21";
 
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");

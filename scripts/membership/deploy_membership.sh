@@ -8,7 +8,7 @@ set -euo pipefail
 ##   scripts/membership/deploy_membership.sh <network>
 ##
 ## Networks:
-##   ethMainnet  - Ethereum Mainnet
+##   ethMainnet - Ethereum Mainnet
 ##   bscTestnet - BSC Testnet
 ##   bscMainnet - BSC Mainnet
 ##
