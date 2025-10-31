@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+##
+## Vesting management wrapper
+##
+## Usage:
+##   scripts/vesting/manage_vesting.sh <network> <action>
+##
+## Actions:
+##   set-schedule
+##
+
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
+print_status() { echo -e "${BLUE}[INFO]${NC} $1"; }
+print_success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
+print_warning() { echo -e "${YELLOW}[WARNING]${NC} $1"; }
+print_error() { echo -e "${RED}[ERROR]${NC} $1"; }
+
+if [[ -f .env ]]; then set -a; source .env; set +a; fi
+
+NETWORK=${1:-}
+ACTION=${2:-}
+[[ -n "$NETWORK" && -n "$ACTION" ]] || { echo "Usage: $0 <network> <action>" >&2; exit 1; }
+
+case "$NETWORK" in
+  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+  local)   RPC_URL="http://localhost:8545" ;;
+  *) echo "Unknown network: $NETWORK" >&2; exit 1 ;;
+esac
+
+[[ -n "${RPC_URL:-}" ]] || { echo "Missing RPC URL for $NETWORK" >&2; exit 1; }
+[[ -n "${DEPLOYER_PRIVATE_KEY:-}" ]] || { echo "DEPLOYER_PRIVATE_KEY not set" >&2; exit 1; }
+
+get_current_gas_price() { local gas=$(cast gas-price --rpc-url "$RPC_URL" 2>/dev/null || echo "0"); cast to-unit "$gas" gwei 2>/dev/null || echo "0"; }
+get_recommended_gas_price() { local cur="$1"; local buf="${2:-20}"; local rec=$(echo "$cur * (100 + $buf) / 100" | bc -l 2>/dev/null || echo "$cur"); printf "%.0f" "$rec"; }
+
+TX_ARGS=()
+case "$NETWORK" in
+  bscTestnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 30); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
+  bscMainnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 20); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
+  ethMainnet) if [[ -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then TX_ARGS+=(--legacy --gas-price $(cast to-wei "$ETH_GAS_PRICE_GWEI" gwei)); fi ;;
+  local) : ;;
+esac
+
+DEPLOYER_ADDR=$(cast wallet address --private-key "$DEPLOYER_PRIVATE_KEY")
+
+run_script() {
+  local script_path="$1"; shift
+  forge script "$script_path" \
+    --rpc-url "$RPC_URL" \
+    --broadcast \
+    --private-key "$DEPLOYER_PRIVATE_KEY" \
+    ${TX_ARGS[@]} -vvv | cat
+}
+
+case "$ACTION" in
+  set-schedule)
+    print_status "Setting vesting schedule via script/vesting/SetSchedule.s.sol"
+    run_script script/vesting/SetSchedule.s.sol
+    ;;
+  *) echo "Unknown action: $ACTION" >&2; exit 1 ;;
+esac
+
+
