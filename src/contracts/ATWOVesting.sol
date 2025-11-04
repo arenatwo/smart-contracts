@@ -115,6 +115,48 @@ contract ATWOVesting is
         emit ScheduleUpdated(user, startTime, cliffDuration, vestingDuration, total);
     }
 
+    function setScheduleBatch(
+        address[] calldata users,
+        uint64[] calldata startTimes,
+        uint64[] calldata cliffDurations,
+        uint64[] calldata vestingDurations,
+        uint256[] calldata totals
+    ) external onlyRole(ADMIN_ROLE) {
+        uint256 length = users.length;
+        if (!(length == startTimes.length && length == cliffDurations.length && length == vestingDurations.length && length == totals.length)) {
+            revert LengthMismatch();
+        }
+
+        for (uint256 i = 0; i < length; i++) {
+            address user = users[i];
+            if (user == address(0)) revert ZeroAddress();
+
+            uint64 startTime = startTimes[i];
+            uint64 cliffDuration = cliffDurations[i];
+            uint64 vestingDuration = vestingDurations[i];
+            uint256 total = totals[i];
+
+            if (!(startTime > 0 && vestingDuration > 0)) {
+                revert InvalidSchedule(startTime, cliffDuration, vestingDuration);
+            }
+
+            VestingSchedule storage schedule = scheduleByUser[user];
+
+            uint256 alreadyClaimed = schedule.claimed;
+            if (total < alreadyClaimed) {
+                revert InvalidSchedule(startTime, cliffDuration, vestingDuration);
+            }
+
+            schedule.startTime = startTime;
+            schedule.cliffDuration = cliffDuration;
+            schedule.vestingDuration = vestingDuration;
+            schedule.total = total;
+            schedule.claimed = alreadyClaimed;
+
+            emit ScheduleUpdated(user, startTime, cliffDuration, vestingDuration, total);
+        }
+    }
+
     function emergencyWithdraw(address to, uint256 amount) external onlyRole(ADMIN_ROLE) {
         if (to == address(0)) revert ZeroAddress();
         if (amount == 0) revert AmountZero();

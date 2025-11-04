@@ -99,7 +99,7 @@ library NetworkAddresses {
 
     function vesting() internal view returns (address) {
         if (block.chainid == 1) return address(0);
-        if (block.chainid == 97) return address(0);
+        if (block.chainid == 97) return 0xfCa407605B2b14526Fd8Fc4302AF616309a7A3aD;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);

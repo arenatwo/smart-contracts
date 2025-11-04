@@ -7,6 +7,9 @@ set -euo pipefail
 ## Usage:
 ##   scripts/vesting/upgrade_vesting.sh <network>
 ##
+## Networks:
+##   bscTestnet | bscMainnet | ethMainnet | local
+##
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
 print_status() { echo -e "${BLUE}[INFO]${NC} $1"; }
@@ -19,12 +22,13 @@ command -v forge >/dev/null 2>&1 || { print_error "forge not found. Install Foun
 if [[ -f .env ]]; then set -a; source .env; set +a; else print_warning ".env not found. Proceeding"; fi
 
 NETWORK=${1:-}
-[[ -n "$NETWORK" ]] || { print_error "Network must be specified (testnet|mainnet|local)"; exit 1; }
+[[ -n "$NETWORK" ]] || { print_error "Network must be specified (bscTestnet|bscMainnet|ethMainnet|local)"; exit 1; }
 
 case "$NETWORK" in
-  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-  local)   RPC_URL="http://localhost:8545" ;;
+  bscTestnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+  bscMainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+  ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}" ;;
+  local)      RPC_URL="http://localhost:8545" ;;
   *) print_error "Unknown network: $NETWORK"; exit 1 ;;
 esac
 

@@ -8,7 +8,7 @@ set -euo pipefail
 ##   scripts/vesting/deploy_vesting.sh <network>
 ##
 ## Networks:
-##   testnet | mainnet | local
+##   bscTestnet | bscMainnet | ethMainnet | local
 ##
 
 # Colors
@@ -55,13 +55,14 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$NETWORK" ]]; then print_error "Network must be specified (testnet|mainnet|local)"; show_help; exit 1; fi
+if [[ -z "$NETWORK" ]]; then print_error "Network must be specified (bscTestnet|bscMainnet|ethMainnet|local)"; show_help; exit 1; fi
 
 RPC_URL=""
 case "$NETWORK" in
-  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-  local)   RPC_URL="http://localhost:8545" ;;
+  bscTestnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+  bscMainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+  ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}" ;;
+  local)      RPC_URL="http://localhost:8545" ;;
   *) print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
 esac
 
@@ -72,7 +73,12 @@ fi
 if [[ "$DRY_RUN" = false ]]; then
   [[ -n "${DEPLOYER_PRIVATE_KEY:-}" ]] || { print_error "DEPLOYER_PRIVATE_KEY is not set"; exit 1; }
   if [[ "$NETWORK" != "local" ]]; then
-    [[ -n "${BSCSCAN_API_KEY:-}" ]] || { print_error "BSCSCAN_API_KEY is not set"; exit 1; }
+    case "$NETWORK" in
+      bscTestnet|bscMainnet)
+        [[ -n "${BSCSCAN_API_KEY:-}" ]] || { print_error "BSCSCAN_API_KEY is not set"; exit 1; } ;;
+      ethMainnet)
+        [[ -n "${ETHERSCAN_API_KEY:-}" ]] || { print_warning "ETHERSCAN_API_KEY not set: verification will be skipped"; } ;;
+    esac
   fi
 fi
 
@@ -95,7 +101,14 @@ if [[ "$FORCE" = false ]]; then confirm_action; fi
 print_status "Compiling contracts..."; forge build --force
 
 VERIFY_ARGS=()
-if [[ "$NETWORK" != "local" ]]; then VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY"); fi
+if [[ "$NETWORK" != "local" ]]; then
+  case "$NETWORK" in
+    bscTestnet|bscMainnet)
+      VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY") ;;
+    ethMainnet)
+      if [[ -n "${ETHERSCAN_API_KEY:-}" ]]; then VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$ETHERSCAN_API_KEY"); fi ;;
+  esac
+fi
 
 get_current_gas_price() { local gas=$(cast gas-price --rpc-url "$RPC_URL" 2>/dev/null || echo "0"); cast to-unit "$gas" gwei 2>/dev/null || echo "0"; }
 get_recommended_gas_price() { local cur="$1"; local buf="${2:-20}"; local rec=$(echo "$cur * (100 + $buf) / 100" | bc -l 2>/dev/null || echo "$cur"); printf "%.0f" "$rec"; }

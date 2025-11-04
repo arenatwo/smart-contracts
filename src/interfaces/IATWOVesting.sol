@@ -54,6 +54,11 @@ interface IATWOVesting {
      */
     error AmountZero();
 
+    /**
+     * @dev Thrown when provided array parameters have mismatched lengths
+     */
+    error LengthMismatch();
+
     /*//////////////////////////////////////////////////////////////
                                     EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -122,6 +127,23 @@ interface IATWOVesting {
      * @param total Total allocation amount
      */
     function setSchedule(address user, uint64 startTime, uint64 cliffDuration, uint64 vestingDuration, uint256 total) external;
+
+    /**
+     * @notice Set or update multiple users' vesting schedules in batch
+     * @dev All arrays must have the same length
+     * @param users Array of user addresses
+     * @param startTimes Array of start timestamps (cliff start)
+     * @param cliffDurations Array of cliff durations in seconds (>= 0)
+     * @param vestingDurations Array of linear vesting durations in seconds (> 0)
+     * @param totals Array of total allocation amounts
+     */
+    function setScheduleBatch(
+        address[] calldata users,
+        uint64[] calldata startTimes,
+        uint64[] calldata cliffDurations,
+        uint64[] calldata vestingDurations,
+        uint256[] calldata totals
+    ) external;
 
     /**
      * @notice Deposit tokens for future claims

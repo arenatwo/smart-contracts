@@ -7,8 +7,11 @@ set -euo pipefail
 ## Usage:
 ##   scripts/vesting/manage_vesting.sh <network> <action>
 ##
+## Networks:
+##   bscTestnet | bscMainnet | ethMainnet | local
+##
 ## Actions:
-##   set-schedule
+##   set-schedule-batch
 ##
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -24,9 +27,10 @@ ACTION=${2:-}
 [[ -n "$NETWORK" && -n "$ACTION" ]] || { echo "Usage: $0 <network> <action>" >&2; exit 1; }
 
 case "$NETWORK" in
-  testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-  mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-  local)   RPC_URL="http://localhost:8545" ;;
+  bscTestnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+  bscMainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+  ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}" ;;
+  local)      RPC_URL="http://localhost:8545" ;;
   *) echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
 
@@ -56,9 +60,9 @@ run_script() {
 }
 
 case "$ACTION" in
-  set-schedule)
-    print_status "Setting vesting schedule via script/vesting/SetSchedule.s.sol"
-    run_script script/vesting/SetSchedule.s.sol
+  set-schedule-batch)
+    print_status "Setting vesting schedules (batch) via script/vesting/SetScheduleBatch.s.sol"
+    run_script script/vesting/SetScheduleBatch.s.sol:SetScheduleBatch
     ;;
   *) echo "Unknown action: $ACTION" >&2; exit 1 ;;
 esac
