@@ -23,7 +23,7 @@ contract ATWOVotingBaseTest is Test {
         user = makeAddr("user");
         treasury = makeAddr("treasury");
 
-        atwo = new ATWO();
+        atwo = new ATWO(admin);
 
         // Deploy Voting implementation and UUPS proxy with initializer
         ATWOVoting impl = new ATWOVoting();
@@ -32,6 +32,7 @@ contract ATWOVotingBaseTest is Test {
         voting = ATWOVoting(address(proxy));
 
         // fund user
+        vm.prank(admin);
         atwo.transfer(user, 1000 ether);
 
         // grant roles

@@ -101,6 +101,12 @@ interface IATWOPublicSale {
      */
     event TokenPriceUpdated(address indexed token, uint256 pricePerATWO);
 
+    /**
+     * @dev Emitted when treasury is updated
+     * @param treasury Treasury address
+     */
+    event TreasuryUpdated(address treasury);
+
     /*//////////////////////////////////////////////////////////////
                                    INITIALIZE
     //////////////////////////////////////////////////////////////*/
@@ -151,18 +157,16 @@ interface IATWOPublicSale {
     function setTokenPrice(address token, uint256 _pricePerATWO) external;
 
     /**
+     * @notice Set treasury address to receive payments
+     * @param treasury Treasury address
+     */
+    function setTreasury(address treasury) external;
+
+    /**
      * @notice Seed the contract with ATWO
      * @param amount Amount of ATWO to seed
      */
     function seed(uint256 amount) external;
-
-    /**
-     * @notice Recover a token from the contract
-     * @param token Address of the token
-     * @param to Recipient address
-     * @param amount Amount to recover
-     */
-    function recover(address token, address to, uint256 amount) external;
 
     /*//////////////////////////////////////////////////////////////
                                USER FUNCTIONS

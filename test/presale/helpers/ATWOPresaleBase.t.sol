@@ -35,7 +35,7 @@ abstract contract ATWOPresaleBaseTest is Test {
 
         usdt = new MockERC20("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000e18);
-        atwo = new ATWO();
+        atwo = new ATWO(admin);
 
         ATWOPresale impl = new ATWOPresale();
         bytes memory initData = abi.encodeCall(ATWOPresale.initialize, (admin));
@@ -59,8 +59,7 @@ abstract contract ATWOPresaleBaseTest is Test {
         ERC1967Proxy dProxy = new ERC1967Proxy(address(dImpl), dInit);
         distributor = ATWODistributor(address(dProxy));
 
-        // fund admin with ATWO for seeding
-        atwo.transfer(admin, 10_000e18);
+        // admin already holds initial supply via constructor
     }
 }
 

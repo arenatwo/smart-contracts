@@ -32,7 +32,7 @@ abstract contract ATWODistributorBaseTest is Test {
         user = makeAddr("user");
         treasury = makeAddr("treasury");
 
-        atwo = new ATWO();
+        atwo = new ATWO(admin);
         usdt = new MockERC20("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000e18);
 
@@ -56,7 +56,7 @@ abstract contract ATWODistributorBaseTest is Test {
         ERC1967Proxy dProxy = new ERC1967Proxy(address(dImpl), dInit);
         distributor = ATWODistributor(address(dProxy));
 
-        atwo.transfer(admin, 5_000e18);
+        // admin already holds initial supply via constructor
     }
 }
 

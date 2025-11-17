@@ -65,13 +65,12 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
 
     // Buy reverts if insufficient ATWO balance in contract
     function test_Revert_InsufficientAtwoBalance() public {
-        // Drain sale ATWO
-        vm.prank(admin);
-        sale.recover(address(atwo), admin, 500_000e18);
+        // Attempt to buy more ATWO than available inventory (seeded 500_000e18 in setup)
+        uint256 payAmount = 600_000e18; // 600k USDT -> 600k ATWO requested
         vm.startPrank(user);
         usdt.approve(address(sale), type(uint256).max);
-        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.InsufficientAtwoBalance.selector, 100e18, 0));
-        sale.buyToken(address(usdt), 100e18);
+        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.InsufficientAtwoBalance.selector, payAmount, 500_000e18));
+        sale.buyToken(address(usdt), payAmount);
         vm.stopPrank();
     }
 
@@ -89,6 +88,17 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
 
         assertEq(atwo.balanceOf(user), payAmount, "user received ATWO");
         assertEq(sale.purchasedAtwo(user), payAmount, "accounting updated");
+    }
+
+    // Buy forwards funds to treasury
+    function test_Buy_ForwardsFundsToTreasury() public {
+        uint256 payAmount = 100e18;
+        uint256 beforeTreasury = usdt.balanceOf(treasury);
+        vm.startPrank(user);
+        usdt.approve(address(sale), type(uint256).max);
+        sale.buyToken(address(usdt), payAmount);
+        vm.stopPrank();
+        assertEq(usdt.balanceOf(treasury), beforeTreasury + payAmount);
     }
 }
 

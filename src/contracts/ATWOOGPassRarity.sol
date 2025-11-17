@@ -279,18 +279,17 @@ contract ATWOOGPassRarity is
                                 VRF CALLBACK
     //////////////////////////////////////////////////////////////*/
 
-    function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) external {
-        // Enforce msg.sender is the VRF wrapper
+    function rawFulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) external {
         if (msg.sender != address(vrfWrapper)) revert OnlyWrapper();
+        _fulfillRarities(requestId, randomWords);
+    }
 
-        // Enforce requestId is pending
+    function _fulfillRarities(uint256 requestId, uint256[] memory randomWords) internal {
         MintInfo memory info = _pendingMints[requestId];
         if (info.quantity == 0) revert InvalidRequest();
 
-        // Enforce random words is sufficient
         if (randomWords.length < info.quantity) revert InsufficientWords();
 
-        // Assign rarities
         uint256 tokenId = info.startTokenId;
         for (uint256 i = 0; i < info.quantity; i++) {
             uint256 rnd = randomWords[i] % 100;
@@ -303,11 +302,9 @@ contract ATWOOGPassRarity is
                 rarity = Rarity.COMMON;
             }
             tokenRarity[tokenId + i] = rarity;
-
             emit RarityAssigned(tokenId + i, rarity);
         }
 
-        // Delete pending mints
         delete _pendingMints[requestId];
     }
 

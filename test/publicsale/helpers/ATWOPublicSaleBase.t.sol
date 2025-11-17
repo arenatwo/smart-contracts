@@ -32,7 +32,7 @@ abstract contract ATWOPublicSaleBaseTest is Test {
         user = makeAddr("user");
         treasury = makeAddr("treasury");
 
-        atwo = new ATWO();
+        atwo = new ATWO(admin);
         usdt = new MockERC20("MockUSDT", "mUSDT", address(this));
         usdt.mint(user, 1_000_000e18);
 
@@ -48,10 +48,10 @@ abstract contract ATWOPublicSaleBaseTest is Test {
         sale.setHardCapAtwo(10_000_000e18);
         sale.setTokenAllowed(address(usdt), true);
         sale.setTokenPrice(address(usdt), 1e18); // 1 USDT per 1 ATWO
+        sale.setTreasury(treasury);
         vm.stopPrank();
 
         // Seed ATWO inventory to sale via seed()
-        atwo.transfer(admin, 1_000_000e18);
         vm.startPrank(admin);
         atwo.approve(address(sale), type(uint256).max);
         sale.seed(500_000e18);

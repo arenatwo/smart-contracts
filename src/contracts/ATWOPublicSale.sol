@@ -40,6 +40,9 @@ contract ATWOPublicSale is
     /// @dev ATWO token used for payments
     IERC20 public atwo;
 
+    /// @dev Treasury receiving payment tokens directly
+    address public treasury;
+
     /// @dev Sale window
     uint64 public startTime;
 
@@ -120,16 +123,14 @@ contract ATWOPublicSale is
         emit TokenPriceUpdated(token, _pricePerATWO);
     }
 
-    function seed(uint256 amount) external onlyRole(ADMIN_ROLE) {
-        atwo.safeTransferFrom(msg.sender, address(this), amount);
+    function setTreasury(address _treasury) external onlyRole(ADMIN_ROLE) {
+        if (_treasury == address(0)) revert ZeroAddress();
+        treasury = _treasury;
+        emit TreasuryUpdated(_treasury);
     }
 
-    function recover(address token, address to, uint256 amount) external onlyRole(ADMIN_ROLE) {
-        if (token == address(atwo)) {
-            atwo.safeTransfer(to, amount);
-        } else {
-            IERC20(token).safeTransfer(to, amount);
-        }
+    function seed(uint256 amount) external onlyRole(ADMIN_ROLE) {
+        atwo.safeTransferFrom(msg.sender, address(this), amount);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -165,8 +166,8 @@ contract ATWOPublicSale is
         purchasedAtwoByUser[msg.sender] += purchased;
         totalPurchasedAtwo = newTotal;
 
-        // Transfer funds to contract
-        IERC20(paymentToken).safeTransferFrom(msg.sender, address(this), amountPayment);
+        // Transfer funds directly to treasury
+        IERC20(paymentToken).safeTransferFrom(msg.sender, treasury, amountPayment);
         atwo.safeTransfer(msg.sender, purchased);
 
         emit Purchased(msg.sender, paymentToken, amountPayment, purchased);

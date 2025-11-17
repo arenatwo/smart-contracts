@@ -19,7 +19,7 @@ contract DeployToken is Script {
 
         vm.startBroadcast(deployerPrivateKey);
 
-        ATWO token = new ATWO();
+        ATWO token = new ATWO(deployer);
         
         vm.stopBroadcast();
 

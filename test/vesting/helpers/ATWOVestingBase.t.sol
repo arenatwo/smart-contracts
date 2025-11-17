@@ -26,15 +26,12 @@ abstract contract ATWOVestingBaseTest is Test {
         admin = makeAddr("admin");
         user = makeAddr("user");
 
-        atwo = new ATWO();
+        atwo = new ATWO(admin);
 
         ATWOVesting impl = new ATWOVesting();
         bytes memory initData = abi.encodeCall(ATWOVesting.initialize, (address(atwo), admin));
         ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
         vesting = ATWOVesting(address(proxy));
-
-        // Fund admin with tokens to seed the vesting contract during tests
-        atwo.transfer(admin, 1_000_000e18);
     }
 }
 

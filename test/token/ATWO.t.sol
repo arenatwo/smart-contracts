@@ -24,8 +24,8 @@ contract ATWOTest is Test {
         user1 = makeAddr("user1");
         user2 = makeAddr("user2");
         
-        vm.prank(owner);
-        token = new ATWO();
+        // Deploy token minting to owner multisig
+        token = new ATWO(owner);
     }
     
     /*//////////////////////////////////////////////////////////////
@@ -39,6 +39,12 @@ contract ATWOTest is Test {
         assertEq(token.decimals(), 18);
         assertEq(token.totalSupply(), 1_000_000 * 10**18);
         assertEq(token.balanceOf(owner), 1_000_000 * 10**18);
+    }
+
+    // Constructor reverts when multisig is zero address
+    function test_Constructor_Reverts_ZeroAddress() public {
+        vm.expectRevert(ATWO.InvalidAddress.selector);
+        new ATWO(address(0));
     }
 
     // Burn reduces user balance and total supply

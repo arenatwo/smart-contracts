@@ -133,7 +133,7 @@ contract MockVRFWrapper {
         
         // Call the callback function on the requester
         (bool success, ) = request.requester.call(
-            abi.encodeWithSignature("fulfillRandomWords(uint256,uint256[])", requestId, randomWords)
+            abi.encodeWithSignature("rawFulfillRandomWords(uint256,uint256[])", requestId, randomWords)
         );
         
         require(success, "Callback failed");
@@ -221,7 +221,7 @@ contract MockVRFWrapper {
         
         // Call the callback function on the requester
         (bool success, ) = request.requester.call(
-            abi.encodeWithSignature("fulfillRandomWords(uint256,uint256[])", requestId, randomWords)
+            abi.encodeWithSignature("rawFulfillRandomWords(uint256,uint256[])", requestId, randomWords)
         );
         
         require(success, "Callback failed");

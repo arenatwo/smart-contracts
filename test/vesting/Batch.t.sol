@@ -105,18 +105,18 @@ contract ATWOVestingBatchTest is ATWOVestingBaseTest {
         emit IATWOVesting.ScheduleUpdated(u2, startTimes[1], cliffDurations[1], vestingDurations[1], totals[1]);
         vesting.setScheduleBatch(users, startTimes, cliffDurations, vestingDurations, totals);
 
-        (uint64 s1, uint64 c1, uint64 v1, uint256 t1, uint256 cl1) = vesting.scheduleByUser(u1);
-        (uint64 s2, uint64 c2, uint64 v2, uint256 t2, uint256 cl2) = vesting.scheduleByUser(u2);
-        assertEq(s1, startTimes[0]);
-        assertEq(c1, cliffDurations[0]);
-        assertEq(v1, vestingDurations[0]);
-        assertEq(t1, totals[0]);
-        assertEq(cl1, 0);
-        assertEq(s2, startTimes[1]);
-        assertEq(c2, cliffDurations[1]);
-        assertEq(v2, vestingDurations[1]);
-        assertEq(t2, totals[1]);
-        assertEq(cl2, 0);
+        (uint64 s, uint64 c, uint64 v, uint256 t, uint256 cl) = vesting.scheduleByUser(u1);
+        assertEq(s, startTimes[0]);
+        assertEq(c, cliffDurations[0]);
+        assertEq(v, vestingDurations[0]);
+        assertEq(t, totals[0]);
+        assertEq(cl, 0);
+        (s, c, v, t, cl) = vesting.scheduleByUser(u2);
+        assertEq(s, startTimes[1]);
+        assertEq(c, cliffDurations[1]);
+        assertEq(v, vestingDurations[1]);
+        assertEq(t, totals[1]);
+        assertEq(cl, 0);
     }
 
     function test_SetScheduleBatch_PreservesClaimed_And_RevertsIfBelowClaimed() public {

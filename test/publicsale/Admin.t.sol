@@ -72,25 +72,20 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
     }
 
     /*//////////////////////////////////////////////////////////////
-                                 RECOVER
+                                TREASURY
     //////////////////////////////////////////////////////////////*/
 
-    // Recover transfers payment token to recipient
-    function test_Recover_NonAtwo_TransfersPaymentToken() public {
-        // user buys so sale holds USDT
-        vm.startPrank(user);
-        usdt.approve(address(sale), type(uint256).max);
-        sale.buyToken(address(usdt), 50e18);
-        vm.stopPrank();
-
-        uint256 beforeContract = usdt.balanceOf(address(sale));
-        uint256 beforeAdmin = usdt.balanceOf(admin);
-
+    // Set treasury reverts when address is zero
+    function test_SetTreasury_Reverts_ZeroAddress() public {
         vm.prank(admin);
-        sale.recover(address(usdt), admin, 20e18);
+        vm.expectRevert(IATWOPublicSale.ZeroAddress.selector);
+        sale.setTreasury(address(0));
+    }
 
-        assertEq(usdt.balanceOf(address(sale)), beforeContract - 20e18);
-        assertEq(usdt.balanceOf(admin), beforeAdmin + 20e18);
+    // Setting treasury works and funds are forwarded on buy (checked in Buy tests)
+    function test_SetTreasury_Works() public {
+        vm.prank(admin);
+        sale.setTreasury(admin);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -118,15 +113,12 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                                UUPS UPGRADE
     //////////////////////////////////////////////////////////////*/
 
-    // Admin can seed and then recover ATWO
+    // Admin can seed ATWO inventory
     function test_Admin_CanSeedAndRecover() public {
         vm.prank(admin);
         atwo.approve(address(sale), type(uint256).max);
         vm.prank(admin);
         sale.seed(1e18);
-
-        vm.prank(admin);
-        sale.recover(address(atwo), admin, 1e18);
     }
 
     // UUPS upgrade works and exposes new method

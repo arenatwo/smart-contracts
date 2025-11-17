@@ -214,24 +214,6 @@
     },
     {
       "type": "function",
-      "name": "fulfillRandomWords",
-      "inputs": [
-        {
-          "name": "requestId",
-          "type": "uint256",
-          "internalType": "uint256"
-        },
-        {
-          "name": "randomWords",
-          "type": "uint256[]",
-          "internalType": "uint256[]"
-        }
-      ],
-      "outputs": [],
-      "stateMutability": "nonpayable"
-    },
-    {
-      "type": "function",
       "name": "getApproved",
       "inputs": [
         {
@@ -520,6 +502,24 @@
         }
       ],
       "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "rawFulfillRandomWords",
+      "inputs": [
+        {
+          "name": "requestId",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "randomWords",
+          "type": "uint256[]",
+          "internalType": "uint256[]"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
     },
     {
       "type": "function",

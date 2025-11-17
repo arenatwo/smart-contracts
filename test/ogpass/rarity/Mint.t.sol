@@ -140,7 +140,7 @@ contract Mint is ATWOOGPassRarityBase {
         words[0] = 0;
         vm.expectRevert(abi.encodeWithSelector(IATWOOGPassRarity.OnlyWrapper.selector));
         vm.prank(address(0xBEEF));
-        nft.fulfillRandomWords(1, words);
+        nft.rawFulfillRandomWords(1, words);
     }
 
     function test_Fulfill_RevertWhenInvalidRequest() public {
@@ -149,7 +149,7 @@ contract Mint is ATWOOGPassRarityBase {
         words[0] = 0;
         vm.expectRevert(abi.encodeWithSelector(IATWOOGPassRarity.InvalidRequest.selector));
         vm.prank(address(wrapper));
-        nft.fulfillRandomWords(999, words);
+        nft.rawFulfillRandomWords(999, words);
     }
 
     function test_Fulfill_RevertWhenInsufficientWords() public {
@@ -164,7 +164,7 @@ contract Mint is ATWOOGPassRarityBase {
         words[0] = 0;
         vm.expectRevert(abi.encodeWithSelector(IATWOOGPassRarity.InsufficientWords.selector));
         vm.prank(address(wrapper));
-        nft.fulfillRandomWords(rid, words);
+        nft.rawFulfillRandomWords(rid, words);
     }
 
     function test_EstimateVRFCostWithGasPrice_SingleNFT() public {

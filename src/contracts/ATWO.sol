@@ -15,14 +15,22 @@ contract ATWO is ERC20, ERC20Burnable {
     uint256 public constant INITIAL_SUPPLY = 1_000_000 * 10**18;
     
     /*//////////////////////////////////////////////////////////////
+                            CUSTOM ERRORS
+    //////////////////////////////////////////////////////////////*/
+    
+    /// @dev Thrown when an invalid (zero) address is provided
+    error InvalidAddress();
+    
+    /*//////////////////////////////////////////////////////////////
                             CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
     
     /**
      * @dev Initializes the token with fixed name and symbol and mints INITIAL_SUPPLY to deployer
+     * @param _multiSigWallet The address of the multi-sig wallet that will receive the initial supply
      */
-    constructor() ERC20("ATWO", "ATWO") {
-        _mint(msg.sender, INITIAL_SUPPLY);
+    constructor(address _multiSigWallet) ERC20("ATWO", "ATWO") {
+        if (_multiSigWallet == address(0)) revert InvalidAddress();
+        _mint(_multiSigWallet, INITIAL_SUPPLY);
     }
-
 }

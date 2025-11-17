@@ -77,15 +77,16 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$NETWORK" ]]; then
-    print_error "Network must be specified (testnet|mainnet|local)"; show_help; exit 1
+    print_error "Network must be specified"; show_help; exit 1
 fi
 
 RPC_URL=""
 case "$NETWORK" in
-    testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-    mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-    local)   RPC_URL="http://localhost:8545" ;;
-    *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
+    bscTestnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+    bscMainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+    ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}" ;;
+    local)      RPC_URL="http://localhost:8545" ;;
+    *)          print_error "Unknown network: \"$NETWORK\""; print_error "Supported: ethMainnet, bscTestnet, bscMainnet, local"; exit 1 ;;
 esac
 
 if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then

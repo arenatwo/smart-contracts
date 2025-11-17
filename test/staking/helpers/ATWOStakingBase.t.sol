@@ -43,7 +43,7 @@ abstract contract ATWOStakingBaseTest is Test {
 
         // Deploy token
         vm.prank(owner);
-        token = new ATWO();
+        token = new ATWO(owner);
 
         // Deploy staking implementation and UUPS proxy
         ATWOStaking implementation = new ATWOStaking();

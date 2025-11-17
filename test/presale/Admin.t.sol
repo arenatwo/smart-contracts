@@ -112,11 +112,12 @@ contract ATWOPresaleAdmin is ATWOPresaleBaseTest {
         vm.prank(admin);
         p.setTimes(uint64(block.timestamp + 100), uint64(block.timestamp + 200));
         assertEq(uint8(p.status()), uint8(IATWOPresale.ATWOSaleStatus.NotStarted));
-
-        vm.warp(block.timestamp + 150);
+        uint64 s = p.startTime();
+        uint64 e = p.endTime();
+        vm.warp(uint256(s) + 1);
         assertEq(uint8(p.status()), uint8(IATWOPresale.ATWOSaleStatus.Live));
 
-        vm.warp(block.timestamp + 100);
+        vm.warp(uint256(e) + 1);
         assertEq(uint8(p.status()), uint8(IATWOPresale.ATWOSaleStatus.Ended));
     }
 

@@ -36,7 +36,7 @@ abstract contract ATWOOGPassBaseTest is Test {
         admin = makeAddr("admin");
         user = makeAddr("user");
 
-        atwo = new ATWO();
+        atwo = new ATWO(admin);
 
         // Deploy two Rarity Passes as admin so roles are granted to admin
         vm.startPrank(admin);
