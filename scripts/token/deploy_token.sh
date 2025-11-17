@@ -79,22 +79,23 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$NETWORK" ]]; then
-    print_error "Network must be specified (testnet|mainnet|local)"
+    print_error "Network must be specified"
     show_help; exit 1
 fi
 
-RPC_ARG=(--rpc-url "$NETWORK")
 RPC_URL=""
+VERIFIER_KEY_VAR=""
 case "$NETWORK" in
-    testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-    mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-    local)   RPC_URL="http://localhost:8545" ;;
-    *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
+    bscTestnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}"; VERIFIER_KEY_VAR="BSCSCAN_API_KEY" ;;
+    bscMainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}"; VERIFIER_KEY_VAR="BSCSCAN_API_KEY" ;;
+    ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}"; VERIFIER_KEY_VAR="ETHERSCAN_API_KEY" ;;
+    local)      RPC_URL="http://localhost:8545"; VERIFIER_KEY_VAR="" ;;
+    *)          print_error "Unknown network: \"$NETWORK\""; print_error "Supported: ethMainnet, bscTestnet, bscMainnet, local"; exit 1 ;;
 esac
 
 if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
     print_error "RPC URL not configured for network: \"$NETWORK\""
-    print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
+    print_error "Set ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL in your .env"
     exit 1
 fi
 
@@ -103,9 +104,11 @@ if [[ "$DRY_RUN" = false ]]; then
         print_error "DEPLOYER_PRIVATE_KEY is not set. Add it to your .env."
         exit 1
     fi
-    if [[ "$NETWORK" != "local" && -z "${BSCSCAN_API_KEY:-}" ]]; then
-        print_error "BSCSCAN_API_KEY is not set. Add it to your .env."
-        exit 1
+    if [[ "$NETWORK" != "local" ]]; then
+        if [[ -n "$VERIFIER_KEY_VAR" && -z "${!VERIFIER_KEY_VAR:-}" ]]; then
+            print_error "$VERIFIER_KEY_VAR is not set. Add it to your .env."
+            exit 1
+        fi
     fi
 fi
 
@@ -147,7 +150,11 @@ print_status "Executing deployment..."
 # Verification flags
 VERIFY_ARGS=()
 if [[ "$NETWORK" != "local" ]]; then
-    VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY")
+    if [[ -n "$VERIFIER_KEY_VAR" && -n "${!VERIFIER_KEY_VAR:-}" ]]; then
+        VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "${!VERIFIER_KEY_VAR}")
+    else
+        print_warning "API key not set for verification; proceeding without --verify"
+    fi
 else
     print_warning "Local network detected: verification disabled."
 fi

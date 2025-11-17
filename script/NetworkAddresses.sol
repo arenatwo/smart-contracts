@@ -44,7 +44,7 @@ library NetworkAddresses {
     function atwoToken() internal view returns (address) {
         if (block.chainid == 1) return address(0);
         if (block.chainid == 97) return 0xc96F9FdBA20b9689C90A46bdc1161d75f9D4fe6A;
-        if (block.chainid == 56) return address(0);
+        if (block.chainid == 56) return 0x499D35eBE6cEe9B2Ac35Fd003fcBbeeB9CFc7B32;
 
         revert UnsupportedChain(block.chainid);
     }

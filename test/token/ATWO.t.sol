@@ -17,7 +17,7 @@ contract ATWOTest is Test {
     // Test parameters
     string public constant TOKEN_NAME = "Test Token";
     string public constant TOKEN_SYMBOL = "TEST";
-    uint256 public constant INITIAL_SUPPLY = 1000000 * 10**18;
+    uint256 public constant INITIAL_SUPPLY = 1_000_000_000 * 10**18;
     
     function setUp() public {
         owner = makeAddr("owner");
@@ -37,8 +37,8 @@ contract ATWOTest is Test {
         assertEq(token.name(), "ATWO");
         assertEq(token.symbol(), "ATWO");
         assertEq(token.decimals(), 18);
-        assertEq(token.totalSupply(), 1_000_000 * 10**18);
-        assertEq(token.balanceOf(owner), 1_000_000 * 10**18);
+        assertEq(token.totalSupply(), 1_000_000_000 * 10**18);
+        assertEq(token.balanceOf(owner), 1_000_000_000 * 10**18);
     }
 
     // Constructor reverts when multisig is zero address
@@ -61,7 +61,7 @@ contract ATWOTest is Test {
         token.burn(burnAmount);
         
         assertEq(token.balanceOf(user1), 0);
-        assertEq(token.totalSupply(), 1_000_000 * 10**18 - burnAmount);
+        assertEq(token.totalSupply(), 1_000_000_000 * 10**18 - burnAmount);
     }
 
     // Burn reverts when insufficient balance
@@ -83,7 +83,7 @@ contract ATWOTest is Test {
         assertTrue(ok2);
         
         assertEq(token.balanceOf(user1), transferAmount);
-        assertEq(token.balanceOf(owner), 1_000_000 * 10**18 - transferAmount);
+        assertEq(token.balanceOf(owner), 1_000_000_000 * 10**18 - transferAmount);
     }
 
     // TransferFrom moves tokens with allowance
@@ -100,6 +100,6 @@ contract ATWOTest is Test {
         assertTrue(ok3);
         
         assertEq(token.balanceOf(user2), transferAmount);
-        assertEq(token.balanceOf(owner), 1_000_000 * 10**18 - transferAmount);
+        assertEq(token.balanceOf(owner), 1_000_000_000 * 10**18 - transferAmount);
     }
 }

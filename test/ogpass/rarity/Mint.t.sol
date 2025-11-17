@@ -167,7 +167,7 @@ contract Mint is ATWOOGPassRarityBase {
         nft.rawFulfillRandomWords(rid, words);
     }
 
-    function test_EstimateVRFCostWithGasPrice_SingleNFT() public {
+    function test_EstimateVRFCostWithGasPrice_SingleNFT() public view {
         uint256 quantity = 1;
         uint256 gasPrice = 20 gwei; // 20 gwei
         
@@ -178,7 +178,7 @@ contract Mint is ATWOOGPassRarityBase {
         assertEq(cost, expectedCost);
     }
 
-    function test_EstimateVRFCostWithGasPrice_MultipleNFTs() public {
+    function test_EstimateVRFCostWithGasPrice_MultipleNFTs() public view {
         uint256 quantity = 5;
         uint256 gasPrice = 30 gwei; // 30 gwei
         
@@ -204,7 +204,7 @@ contract Mint is ATWOOGPassRarityBase {
         assertEq(cost, expectedCost);
     }
 
-    function test_EstimateVRFCostWithGasPrice_ZeroGasPrice() public {
+    function test_EstimateVRFCostWithGasPrice_ZeroGasPrice() public view {
         uint256 quantity = 2;
         uint256 gasPrice = 0; // Zero gas price
         
@@ -215,7 +215,7 @@ contract Mint is ATWOOGPassRarityBase {
         assertEq(cost, expectedCost);
     }
 
-    function test_EstimateVRFCostWithGasPrice_CompareWithRegularEstimate() public {
+    function test_EstimateVRFCostWithGasPrice_CompareWithRegularEstimate() public view {
         uint256 quantity = 3;
         uint256 gasPrice = 25 gwei;
         
@@ -231,7 +231,7 @@ contract Mint is ATWOOGPassRarityBase {
         assertEq(actualRatio, expectedRatio);
     }
 
-    function test_EstimateVRFCostWithGasPrice_ChampionPass_NotAffected() public {
+    function test_EstimateVRFCostWithGasPrice_ChampionPass_NotAffected() public view {
         // Champion pass doesn't use VRF, so this test is mainly for completeness
         // We'll test that the function works even though Champion doesn't need VRF
         uint256 quantity = 1;

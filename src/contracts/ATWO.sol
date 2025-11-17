@@ -11,8 +11,8 @@ import {ERC20Burnable} from "@openzeppelin/contracts/token/ERC20/extensions/ERC2
  */
 contract ATWO is ERC20, ERC20Burnable {
     
-    /// @dev Initial mint amount (1,000,000 ATWO with 18 decimals)
-    uint256 public constant INITIAL_SUPPLY = 1_000_000 * 10**18;
+    /// @dev Initial mint amount (1,000,000,000 ATWO with 18 decimals)
+    uint256 public constant INITIAL_SUPPLY = 1_000_000_000 * 10**18;
     
     /*//////////////////////////////////////////////////////////////
                             CUSTOM ERRORS

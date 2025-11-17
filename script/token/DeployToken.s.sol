@@ -13,19 +13,20 @@ contract DeployToken is Script {
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
         address deployer = vm.addr(deployerPrivateKey);
+        address multiSigWallet = 0x62bE9a48Cfb205F5dfC52A6A280Fd2CCB6C1A0C8;
 
         console2.log("Deploying ATWO token...");
         console2.log("Deployer:", deployer);
 
         vm.startBroadcast(deployerPrivateKey);
 
-        ATWO token = new ATWO(deployer);
+        ATWO token = new ATWO(multiSigWallet);
         
         vm.stopBroadcast();
 
         console2.log("Token deployed at:", address(token));
         console2.log("Total Supply:", token.totalSupply());
-        console2.log("Deployer Balance:", token.balanceOf(deployer));
+        console2.log("Deployer Balance:", token.balanceOf(multiSigWallet));
     }
 }
 
