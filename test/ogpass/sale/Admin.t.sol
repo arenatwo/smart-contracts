@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWOOGPassBaseTest} from "./helpers/ATWOOGPassBase.t.sol";
 import {IATWOOGPassSale} from "../../../src/interfaces/IATWOOGPassSale.sol";

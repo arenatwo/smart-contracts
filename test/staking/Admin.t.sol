@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWOStakingBaseTest, StableMock} from "./helpers/ATWOStakingBase.t.sol";
 import {IATWOStaking} from "../../src/interfaces/IATWOStaking.sol";

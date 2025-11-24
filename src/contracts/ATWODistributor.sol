@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
@@ -35,6 +35,9 @@ contract ATWODistributor is
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     bytes32 public constant UNPAUSER_ROLE = keccak256("UNPAUSER_ROLE");
 
+    /// @dev Grace period end timestamp (unix seconds) - recover becomes available after this timestamp
+    uint64 public constant GRACE_PERIOD_END = 1795686869;
+
     /*//////////////////////////////////////////////////////////////
                                 VARIABLES
     //////////////////////////////////////////////////////////////*/
@@ -65,7 +68,7 @@ contract ATWODistributor is
     //////////////////////////////////////////////////////////////*/
 
     function initialize(address _atwo, address _presale, address admin) public initializer {
-        if (_atwo == address(0) || _presale == address(0)) revert ZeroAddress();
+        if (_atwo == address(0) || _presale == address(0) || admin == address(0)) revert ZeroAddress();
 
         __AccessControl_init();
         __Pausable_init();
@@ -101,10 +104,21 @@ contract ATWODistributor is
 
     function seed(uint256 amount) external onlyRole(ADMIN_ROLE) {
         atwo.safeTransferFrom(msg.sender, address(this), amount);
+
+        emit Seed(amount);
     }
 
     function recover(address to, uint256 amount) external onlyRole(ADMIN_ROLE) {
+        if (to == address(0)) revert ZeroAddress();
+        
+        // Ensure sufficient grace period has passed (365 days from deployment)
+        if (block.timestamp < GRACE_PERIOD_END) {
+            revert GracePeriodNotPassed(uint64(block.timestamp), GRACE_PERIOD_END - 365 days, GRACE_PERIOD_END);
+        }
+        
         atwo.safeTransfer(to, amount);
+
+        emit Recover(to, amount);
     }
 
     /*//////////////////////////////////////////////////////////////

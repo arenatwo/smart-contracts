@@ -222,13 +222,21 @@ function exportAddresses({ broadcastDir, outputDir }) {
   // Normalize internal contract names to external alias keys used in addresses files
   function normalizeName(rawName) {
     const map = {
-      ATWO: "ArenaTwo",
-      ATWOVoting: "Voting",
-      ATWOStaking: "Staking",
-      ATWOPresale: "Presale",
-      ATWODistributor: "Distributor",
-      ATWOPublicSale: "PublicSale",
-      ATWOVesting: "Vesting",
+      ATWO: "ATWO",
+      ArenaTwo: "ATWO", // Handle legacy/alternative naming from broadcast files
+      // Keep full contract names with ATWO prefix
+      ATWOVoting: "ATWOVoting",
+      Voting: "ATWOVoting", // Handle legacy naming from broadcast files
+      ATWOStaking: "ATWOStaking",
+      Staking: "ATWOStaking", // Handle legacy naming from broadcast files
+      ATWOPresale: "ATWOPresale",
+      Presale: "ATWOPresale", // Handle legacy naming from broadcast files
+      ATWODistributor: "ATWODistributor",
+      Distributor: "ATWODistributor", // Handle legacy naming from broadcast files
+      ATWOPublicSale: "ATWOPublicSale",
+      PublicSale: "ATWOPublicSale", // Handle legacy naming from broadcast files
+      ATWOVesting: "ATWOVesting",
+      Vesting: "ATWOVesting", // Handle legacy naming from broadcast files
       ATWOOGPassRarityRookie: "ATWOOGPassRarityRookie",
       ATWOOGPassRarityPro: "ATWOOGPassRarityPro",
       ATWOOGPassSimple: "ATWOOGPassSimple",
@@ -273,13 +281,13 @@ function exportAddresses({ broadcastDir, outputDir }) {
   // Only keep a curated subset of contract addresses in alias files
   const ALLOWED_KEYS = new Set([
     "StableCoinMock",
-    "ArenaTwo",
-    "Staking",
-    "Voting",
-    "Presale",
-    "Distributor",
-    "PublicSale",
-    "Vesting",
+    "ATWO",
+    "ATWOStaking",
+    "ATWOVoting",
+    "ATWOPresale",
+    "ATWODistributor",
+    "ATWOPublicSale",
+    "ATWOVesting",
     "ATWOOGPassRarityRookie",
     "ATWOOGPassRarityPro",
     "ATWOOGPassSimple",
@@ -288,13 +296,13 @@ function exportAddresses({ broadcastDir, outputDir }) {
   // Enforce deterministic order in output files
   const ORDER = [
     "StableCoinMock",
-    "ArenaTwo",
-    "Staking",
-    "Voting",
-    "Presale",
-    "Distributor",
-    "PublicSale",
-    "Vesting",
+    "ATWO",
+    "ATWOStaking",
+    "ATWOVoting",
+    "ATWOPresale",
+    "ATWODistributor",
+    "ATWOPublicSale",
+    "ATWOVesting",
     "ATWOOGPassRarityRookie",
     "ATWOOGPassRarityPro",
     "ATWOOGPassSimple",
@@ -342,14 +350,14 @@ function updateNetworkAddresses({ outputDir }) {
     }
 
     const CONTRACT_TO_FUNCTION = {
-      ArenaTwo: "atwoToken",
+      ATWO: "atwoToken",
       StableCoinMock: "stableToken",
-      Staking: "staking",
-      Voting: "voting",
-      Presale: "presale",
-      Distributor: "distributor",
-      PublicSale: "publicSale",
-      Vesting: "vesting",
+      ATWOStaking: "staking",
+      ATWOVoting: "voting",
+      ATWOPresale: "presale",
+      ATWODistributor: "distributor",
+      ATWOPublicSale: "publicSale",
+      ATWOVesting: "vesting",
       ATWOOGPassRarityRookie: "rookiePass",
       ATWOOGPassRarityPro: "proPass",
       ATWOOGPassSimple: "championPass",

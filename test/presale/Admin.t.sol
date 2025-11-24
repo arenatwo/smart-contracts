@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWOPresaleBaseTest, ATWOPresaleV2, IUUPSUpgradableCaller} from "./helpers/ATWOPresaleBase.t.sol";
 import {IATWOPresale} from "../../src/interfaces/IATWOPresale.sol";

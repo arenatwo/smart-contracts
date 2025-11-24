@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWODistributorBaseTest} from "./helpers/ATWODistributorBase.t.sol";
 import {ATWODistributor} from "../../src/contracts/ATWODistributor.sol";
@@ -82,20 +82,122 @@ contract ATWODistributorAdminTest is ATWODistributorBaseTest {
         distributor.setTgeTimestamp(uint64(block.timestamp + 123));
     }
 
-    // Recover transfers tokens from contract to recipient
-    function test_Recover_Succeeds_Transfers() public {
+    /*//////////////////////////////////////////////////////////////
+                              RECOVER / GRACE PERIOD
+    //////////////////////////////////////////////////////////////*/
+
+    // Recover reverts when grace period has not passed
+    function test_Recover_Reverts_GracePeriodNotPassed() public {
         // Seed distributor with tokens
         vm.startPrank(admin);
         atwo.approve(address(distributor), 1_000e18);
         distributor.seed(1_000e18);
         vm.stopPrank();
 
+        // Warp to before grace period end (GRACE_PERIOD_END = 1795686869)
+        uint64 gracePeriodEnd = distributor.GRACE_PERIOD_END();
+        vm.warp(gracePeriodEnd - 1);
+
+        address recipient = makeAddr("recipient");
+        vm.startPrank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IATWODistributor.GracePeriodNotPassed.selector,
+                uint64(block.timestamp),
+                gracePeriodEnd - 365 days,
+                gracePeriodEnd
+            )
+        );
+        distributor.recover(recipient, 123e18);
+        vm.stopPrank();
+    }
+
+    // Recover succeeds when called exactly at grace period end (>= means equal is allowed)
+    function test_Recover_Succeeds_ExactlyAtGracePeriodEnd() public {
+        // Seed distributor with tokens
+        vm.startPrank(admin);
+        atwo.approve(address(distributor), 1_000e18);
+        distributor.seed(1_000e18);
+        vm.stopPrank();
+
+        // Warp to exactly grace period end (should succeed since condition is <, not <=)
+        uint64 gracePeriodEnd = distributor.GRACE_PERIOD_END();
+        vm.warp(gracePeriodEnd);
+
         address recipient = makeAddr("recipient");
         uint256 before = atwo.balanceOf(recipient);
+        uint256 recoverAmount = 123e18;
+        
         vm.prank(admin);
-        distributor.recover(recipient, 123e18);
+        distributor.recover(recipient, recoverAmount);
+        
         uint256 afterBal = atwo.balanceOf(recipient);
-        assertEq(afterBal - before, 123e18);
+        assertEq(afterBal - before, recoverAmount);
+    }
+
+    // Recover succeeds after grace period has passed
+    function test_Recover_Succeeds_AfterGracePeriod() public {
+        // Seed distributor with tokens
+        vm.startPrank(admin);
+        atwo.approve(address(distributor), 1_000e18);
+        distributor.seed(1_000e18);
+        vm.stopPrank();
+
+        // Warp to after grace period end
+        uint64 gracePeriodEnd = distributor.GRACE_PERIOD_END();
+        vm.warp(gracePeriodEnd + 1);
+
+        address recipient = makeAddr("recipient");
+        uint256 before = atwo.balanceOf(recipient);
+        uint256 recoverAmount = 123e18;
+        
+        vm.prank(admin);
+        distributor.recover(recipient, recoverAmount);
+        
+        uint256 afterBal = atwo.balanceOf(recipient);
+        assertEq(afterBal - before, recoverAmount);
+    }
+
+    // Recover reverts when recipient is zero address
+    function test_Recover_Reverts_ZeroAddress() public {
+        // Seed distributor with tokens
+        vm.startPrank(admin);
+        atwo.approve(address(distributor), 1_000e18);
+        distributor.seed(1_000e18);
+        vm.stopPrank();
+
+        // Warp to after grace period end
+        uint64 gracePeriodEnd = distributor.GRACE_PERIOD_END();
+        vm.warp(gracePeriodEnd + 1);
+
+        vm.prank(admin);
+        vm.expectRevert(IATWODistributor.ZeroAddress.selector);
+        distributor.recover(address(0), 123e18);
+    }
+
+    // Recover succeeds with full balance after grace period
+    function test_Recover_Succeeds_FullBalance() public {
+        uint256 seedAmount = 1_000e18;
+        
+        // Seed distributor with tokens
+        vm.startPrank(admin);
+        atwo.approve(address(distributor), seedAmount);
+        distributor.seed(seedAmount);
+        vm.stopPrank();
+
+        // Warp to after grace period end
+        uint64 gracePeriodEnd = distributor.GRACE_PERIOD_END();
+        vm.warp(gracePeriodEnd + 1);
+
+        address recipient = makeAddr("recipient");
+        uint256 before = atwo.balanceOf(recipient);
+        
+        vm.prank(admin);
+        distributor.recover(recipient, seedAmount);
+        
+        uint256 afterBal = atwo.balanceOf(recipient);
+        assertEq(afterBal - before, seedAmount);
+        assertEq(atwo.balanceOf(address(distributor)), 0);
     }
 
     /*//////////////////////////////////////////////////////////////

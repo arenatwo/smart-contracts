@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWOVestingBaseTest} from "./helpers/ATWOVestingBase.t.sol";
 
@@ -11,8 +11,11 @@ contract ATWOVestingUnlockedTest is ATWOVestingBaseTest {
         uint64 vestingDuration = 1_000;
         uint256 total = 5_000e18;
 
-        vm.prank(admin);
+        // Fund contract with sufficient balance
+        vm.startPrank(admin);
+        atwo.transfer(address(vesting), total);
         vesting.setSchedule(user, start, cliffDuration, vestingDuration, total);
+        vm.stopPrank();
 
         // Before cliff end
         uint256 unlocked1 = vesting.getUnlockedAmount(user, start + cliffDuration - 1);
@@ -29,8 +32,11 @@ contract ATWOVestingUnlockedTest is ATWOVestingBaseTest {
         uint64 vestingDuration = 1_000;
         uint256 total = 10_000e18;
 
-        vm.prank(admin);
+        // Fund contract with sufficient balance
+        vm.startPrank(admin);
+        atwo.transfer(address(vesting), total);
         vesting.setSchedule(user, start, cliffDuration, vestingDuration, total);
+        vm.stopPrank();
 
         // Quarter into vesting
         uint64 ts = start + cliffDuration + (vestingDuration / 4);
@@ -45,8 +51,11 @@ contract ATWOVestingUnlockedTest is ATWOVestingBaseTest {
         uint64 vestingDuration = 500;
         uint256 total = 3_000e18;
 
-        vm.prank(admin);
+        // Fund contract with sufficient balance
+        vm.startPrank(admin);
+        atwo.transfer(address(vesting), total);
         vesting.setSchedule(user, start, cliffDuration, vestingDuration, total);
+        vm.stopPrank();
 
         // After vesting ends
         uint64 ts = start + cliffDuration + vestingDuration + 1;

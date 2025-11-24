@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 /**
  * @title IATWODistributor
@@ -28,6 +28,14 @@ interface IATWODistributor {
      */
     error ZeroAddress();
 
+    /**
+     * @dev Thrown when recover is attempted before the grace period has passed
+     * @param nowTs Current timestamp (unix seconds)
+     * @param deploymentTs Deployment timestamp (unix seconds) - calculated as gracePeriodEnd - 365 days
+     * @param gracePeriodEnd Grace period end timestamp (unix seconds) - when recover becomes available
+     */
+    error GracePeriodNotPassed(uint64 nowTs, uint64 deploymentTs, uint64 gracePeriodEnd);
+
     /*//////////////////////////////////////////////////////////////
                                   EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -44,6 +52,19 @@ interface IATWODistributor {
      * @param tgeTimestamp New TGE timestamp (unix seconds)
      */
     event TgeUpdated(uint64 tgeTimestamp);
+
+    /**
+     * @dev Emitted when ATWO is seeded
+     * @param amount Amount of ATWO seeded
+     */
+    event Seed(uint256 amount);
+
+    /**
+     * @dev Emitted when tokens are recovered
+     * @param to Address to recover tokens to
+     * @param amount Amount of tokens recovered
+     */
+    event Recover(address indexed to, uint256 amount);
 
     /*//////////////////////////////////////////////////////////////
                                 INITIALIZE

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
@@ -12,7 +12,7 @@ contract DeployStableMock is Script {
 
         vm.startBroadcast(deployerPrivateKey);
 
-        MockERC20 stable = new MockERC20("MockUSD", "mUSD", owner);
+        MockERC20 stable = new MockERC20("MockUSDC", "mUSDC", owner);
 
         vm.stopBroadcast();
 

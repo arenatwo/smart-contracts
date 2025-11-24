@@ -126,7 +126,7 @@ echo
 
 confirm_action() {
     echo
-    print_warning "This will deploy the ArenaTwo token implementation."
+    print_warning "This will deploy the ATWO token implementation."
     print_warning "Make sure you have:"
     print_warning "1. Reviewed constructor/script parameters"
     print_warning "2. Selected the correct network/RPC"
