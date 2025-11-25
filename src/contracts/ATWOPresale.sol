@@ -6,9 +6,9 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
 import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
-import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
+import {ATWOUpgradeProxyTimelock} from "./ATWOUpgradeProxyTimelock.sol";
 import {IATWOPresale} from "../interfaces/IATWOPresale.sol";
 
 /**
@@ -20,7 +20,7 @@ contract ATWOPresale is
     AccessControlUpgradeable, 
     PausableUpgradeable, 
     ReentrancyGuardUpgradeable, 
-    UUPSUpgradeable, 
+    ATWOUpgradeProxyTimelock,
     IATWOPresale 
 {
 
@@ -46,6 +46,11 @@ contract ATWOPresale is
     /// @dev Sale window
     uint64 public endTime;
 
+    /// @dev Global purchased
+    uint256 public totalPurchasedAtwo; 
+    /// @dev Hard cap on total purchased ATWO
+    uint256 public hardCapAtwo; 
+
     /// @dev Allowed stablecoins and their fixed price per 1 ATWO (denominated in token's decimals)
     mapping(address => bool) public allowedToken;
     /// @dev Price per 1 ATWO in payment token decimals
@@ -55,11 +60,6 @@ contract ATWOPresale is
     mapping(address => mapping(address => uint256)) public contributedByToken; 
     /// @dev Per-user purchased
     mapping(address => uint256) public purchasedAtwoByUser;
-
-    /// @dev Global purchased
-    uint256 public totalPurchasedAtwo; 
-    /// @dev Hard cap on total purchased ATWO
-    uint256 public hardCapAtwo; 
 
     /*//////////////////////////////////////////////////////////////
                             CONSTRUCTOR
@@ -77,7 +77,7 @@ contract ATWOPresale is
         __AccessControl_init();
         __Pausable_init();
         __ReentrancyGuard_init();
-        __UUPSUpgradeable_init();
+        __ATWOUpgradeProxyTimelock_init(7 days);
         
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ADMIN_ROLE, admin);
@@ -100,6 +100,9 @@ contract ATWOPresale is
     function setTimes(uint64 _startTime, uint64 _endTime) external onlyRole(ADMIN_ROLE) {
         if (!(_startTime < _endTime)) revert InvalidTimes(_startTime, _endTime);
         if (status() == IATWOPresale.ATWOSaleStatus.Live) revert SaleLive();
+        // Block changes after sale has started (prevents historical manipulation)
+        // Allow setting times if they haven't been set yet (startTime == 0) or if sale hasn't started
+        if (startTime != 0 && status() != IATWOPresale.ATWOSaleStatus.NotStarted) revert SaleAlreadyStarted();
 
         startTime = _startTime;
         endTime = _endTime;
@@ -131,6 +134,10 @@ contract ATWOPresale is
         treasury = _treasury;
 
         emit TreasuryUpdated(_treasury);
+    }
+
+    function setUpgradeTimelockDelay(uint64 delay) external onlyRole(ADMIN_ROLE) {
+        _setUpgradeTimelockDelay(delay);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -190,7 +197,9 @@ contract ATWOPresale is
                                  UUPS
     //////////////////////////////////////////////////////////////*/
 
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {
+        _checkTimelock(newImplementation);
+    }
 }
 
 

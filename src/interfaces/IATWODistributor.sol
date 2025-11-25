@@ -31,8 +31,8 @@ interface IATWODistributor {
     /**
      * @dev Thrown when recover is attempted before the grace period has passed
      * @param nowTs Current timestamp (unix seconds)
-     * @param deploymentTs Deployment timestamp (unix seconds) - calculated as gracePeriodEnd - 365 days
-     * @param gracePeriodEnd Grace period end timestamp (unix seconds) - when recover becomes available
+     * @param deploymentTs Deployment timestamp (unix seconds) - actual deployment time
+     * @param gracePeriodEnd Grace period end timestamp (unix seconds) - when recover becomes available (deploymentTs + 365 days)
      */
     error GracePeriodNotPassed(uint64 nowTs, uint64 deploymentTs, uint64 gracePeriodEnd);
 
@@ -123,6 +123,13 @@ interface IATWODistributor {
      * @return amount of ATWO currently claimable by user
      */
     function claimable(address user) external view returns (uint256);
+
+    /**
+     * @notice Set the timelock delay for upgrades
+     * @param delay Delay in seconds
+     * @dev Upgrades can only be performed if enough time has passed since the last upgrade
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
 }
 
 
