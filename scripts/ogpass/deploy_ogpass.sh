@@ -103,6 +103,7 @@ if [[ -z "$NETWORK" || -z "$ACTION" ]]; then
 fi
 
 RPC_URL=""
+RPC_FALLBACKS=()
 VERIFIER=""
 API_KEY_VAR=""
 case "$NETWORK" in
@@ -113,11 +114,23 @@ case "$NETWORK" in
         ;;
     bscTestnet) 
         RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+        # Fallback RPC endpoints for BSC testnet
+        RPC_FALLBACKS=(
+            "https://rpc.ankr.com/bsc_testnet_chapel"
+            "https://data-seed-prebsc-1-s1.binance.org:8545"
+            "https://data-seed-prebsc-2-s1.binance.org:8545"
+        )
         VERIFIER="etherscan"
         API_KEY_VAR="BSCSCAN_API_KEY"
         ;;
     bscMainnet) 
         RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+        # Fallback RPC endpoints for BSC mainnet
+        RPC_FALLBACKS=(
+            "https://bsc-dataseed1.binance.org"
+            "https://bsc-dataseed2.binance.org"
+            "https://rpc.ankr.com/bsc"
+        )
         VERIFIER="etherscan"
         API_KEY_VAR="BSCSCAN_API_KEY"
         ;;
@@ -133,14 +146,78 @@ case "$NETWORK" in
         ;;
 esac
 
-if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
-    print_error "RPC URL not configured for network: \"$NETWORK\""
-    case "$NETWORK" in
-        ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
-        bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
-        bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
-    esac
-    exit 1
+# Function to test RPC connectivity with a more robust check
+test_rpc() {
+    local url="$1"
+    # Test with timeout if available, otherwise just test
+    if command -v timeout >/dev/null 2>&1; then
+        if timeout 5 cast block-number --rpc-url "$url" >/dev/null 2>&1 && \
+           timeout 5 cast chain-id --rpc-url "$url" >/dev/null 2>&1; then
+            return 0
+        else
+            return 1
+        fi
+    else
+        # Fallback without timeout
+        if cast block-number --rpc-url "$url" >/dev/null 2>&1 && \
+           cast chain-id --rpc-url "$url" >/dev/null 2>&1; then
+            return 0
+        else
+            return 1
+        fi
+    fi
+}
+
+# Try to find a working RPC endpoint
+if [[ "$NETWORK" != "local" ]]; then
+    if [[ -z "$RPC_URL" ]]; then
+        print_warning "No RPC URL configured for network: \"$NETWORK\""
+        if [[ ${#RPC_FALLBACKS[@]} -gt 0 ]]; then
+            print_status "Trying fallback RPC endpoints..."
+            for fallback in "${RPC_FALLBACKS[@]}"; do
+                if test_rpc "$fallback"; then
+                    RPC_URL="$fallback"
+                    print_success "Using fallback RPC: $fallback"
+                    break
+                else
+                    print_warning "Fallback RPC failed: $fallback"
+                fi
+            done
+        fi
+        if [[ -z "$RPC_URL" ]]; then
+            print_error "RPC URL not configured and all fallbacks failed for network: \"$NETWORK\""
+            case "$NETWORK" in
+                ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
+                bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
+                bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+            esac
+            exit 1
+        fi
+    else
+        # Always test the configured RPC URL before deployment
+        print_status "Testing RPC connectivity..."
+        if ! test_rpc "$RPC_URL"; then
+            print_warning "Configured RPC URL is not responding: $RPC_URL"
+            if [[ ${#RPC_FALLBACKS[@]} -gt 0 ]]; then
+                print_status "Trying fallback RPC endpoints..."
+                for fallback in "${RPC_FALLBACKS[@]}"; do
+                    if test_rpc "$fallback"; then
+                        RPC_URL="$fallback"
+                        print_success "Switched to fallback RPC: $fallback"
+                        break
+                    else
+                        print_warning "Fallback RPC failed: $fallback"
+                    fi
+                done
+            fi
+            if ! test_rpc "$RPC_URL"; then
+                print_warning "RPC connectivity test failed, but proceeding with deployment..."
+                print_warning "The script will automatically retry with fallbacks if deployment fails."
+            fi
+        else
+            print_success "RPC connectivity test passed: $RPC_URL"
+        fi
+    fi
 fi
 
 if [[ "$DRY_RUN" = false ]]; then
@@ -304,6 +381,24 @@ case "$NETWORK" in
         ;;
 esac
 
+# Function to attempt deployment with a given RPC URL
+attempt_deployment() {
+    local rpc_url="$1"
+    local script_name="$2"
+    if [[ "$DRY_RUN" = true ]]; then
+        print_status "DRY RUN: forge script \"$script_name\" --rpc-url \"$rpc_url\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"
+        return 0
+    else
+        if forge script "$script_name" \
+            --rpc-url "$rpc_url" \
+            --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]} -vvv; then
+            return 0
+        else
+            return 1
+        fi
+    fi
+}
+
 run_script() {
     local script_name="$1"
     local description="$2"
@@ -312,40 +407,33 @@ run_script() {
     
     print_status "$description"
     
-    if [[ "$DRY_RUN" = true ]]; then
-        print_status "DRY RUN: forge script \"$script_name\" --rpc-url \"$RPC_URL\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"
-        return 0
+    # Try with primary RPC first
+    DEPLOYMENT_SUCCESS=false
+    if attempt_deployment "$RPC_URL" "$script_name"; then
+        DEPLOYMENT_SUCCESS=true
+        print_success "$description completed successfully"
+    elif [[ ${#RPC_FALLBACKS[@]} -gt 0 && "$NETWORK" != "local" ]]; then
+        print_warning "Deployment failed with primary RPC. Trying fallback endpoints..."
+        for fallback in "${RPC_FALLBACKS[@]}"; do
+            print_status "Attempting deployment with fallback RPC: $fallback"
+            if attempt_deployment "$fallback" "$script_name"; then
+                RPC_URL="$fallback"
+                DEPLOYMENT_SUCCESS=true
+                print_success "$description completed successfully with fallback RPC: $fallback"
+                break
+            else
+                print_warning "Deployment failed with fallback RPC: $fallback"
+            fi
+        done
     fi
     
-    while [[ $retry_count -lt $max_retries ]]; do
-        print_status "Attempt $((retry_count + 1))/$max_retries"
-        
-        if forge script "$script_name" \
-            --rpc-url "$RPC_URL" \
-            --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]} -vvv; then
-            print_success "$description completed successfully"
-            return 0
-        else
-            retry_count=$((retry_count + 1))
-            if [[ $retry_count -lt $max_retries ]]; then
-                print_warning "Deployment failed, retrying in 10 seconds... (attempt $retry_count/$max_retries)"
-                sleep 10
-                
-                # Increase gas price for retry if using manual gas
-                if [[ "$NETWORK" == "ethMainnet" && -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then
-                    local current_gas="$ETH_GAS_PRICE_GWEI"
-                    local new_gas=$((current_gas + 5))  # Increase by 5 gwei
-                    print_status "Increasing gas price to ${new_gas} gwei for retry"
-                    ETH_GAS_PRICE_GWEI="$new_gas"
-                    GAS_WEI=$(cast to-wei $new_gas gwei)
-                    GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-                fi
-            else
-                print_error "$description failed after $max_retries attempts"
-                return 1
-            fi
-        fi
-    done
+    if [[ "$DEPLOYMENT_SUCCESS" = false ]]; then
+        print_error "$description failed with all RPC endpoints."
+        print_error "Please check your network connection or try again later."
+        return 1
+    fi
+    
+    return 0
 }
 
 case "$ACTION" in

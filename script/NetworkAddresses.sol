@@ -76,7 +76,7 @@ library NetworkAddresses {
     function presale() internal view returns (address) {
         if (block.chainid == 1) return address(0);
         if (block.chainid == 97) return 0x9b702f2155A8699a136e1D196628213a56a26D57;
-        if (block.chainid == 56) return address(0);
+        if (block.chainid == 56) return 0x20181e8e16b0a51B0d382128B4C04Ffce5BF7d0C;
 
         revert UnsupportedChain(block.chainid);
     }
@@ -84,7 +84,7 @@ library NetworkAddresses {
     function distributor() internal view returns (address) {
         if (block.chainid == 1) return address(0);
         if (block.chainid == 97) return 0x7Ba0476DCb28b22f586AfAbb14f18BE8E9fA75Db;
-        if (block.chainid == 56) return address(0);
+        if (block.chainid == 56) return 0x9D3d1358Acb2B6dC0df5e5f6a4F03FDE4983d021;
 
         revert UnsupportedChain(block.chainid);
     }

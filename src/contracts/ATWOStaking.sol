@@ -9,6 +9,7 @@ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/ut
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
+import {ATWOUpgradeProxyTimelock} from "./ATWOUpgradeProxyTimelock.sol";
 import {IATWOStaking} from "../interfaces/IATWOStaking.sol";
 import {IATWOMemberNFT} from "../interfaces/IATWOMemberNFT.sol";
 
@@ -22,7 +23,7 @@ contract ATWOStaking is
     AccessControlUpgradeable, 
     PausableUpgradeable, 
     ReentrancyGuardUpgradeable,
-    UUPSUpgradeable,
+    ATWOUpgradeProxyTimelock,
     IATWOStaking
 {
     using SafeERC20 for IERC20;
@@ -117,7 +118,7 @@ contract ATWOStaking is
         __AccessControl_init();
         __Pausable_init();
         __ReentrancyGuard_init();
-        __UUPSUpgradeable_init();
+        __ATWOUpgradeProxyTimelock_init(1 days);
         
         stakingToken = IERC20(_stakingToken);
         stableToken = IERC20(_stableToken);
@@ -177,6 +178,10 @@ contract ATWOStaking is
         leagueWindowById[leagueId] = LeagueWindow({ startTime: startTime, endTime: endTime });
 
         emit LeagueWindowUpdated(leagueId, startTime, endTime);
+    }
+
+    function setUpgradeTimelockDelay(uint64 delay) external onlyRole(ADMIN_ROLE) {
+        _setUpgradeTimelockDelay(delay);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -313,5 +318,7 @@ contract ATWOStaking is
      * @param newImplementation The address of the new implementation
      * @notice Only callable by accounts with ADMIN_ROLE
      */
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {
+        _checkTimelock(newImplementation);
+    }
 }

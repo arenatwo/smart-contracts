@@ -236,6 +236,12 @@ interface IATWOStaking {
     function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) external;
 
     /**
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
+
+    /**
      * @dev Purchase membership NFT for a specific league and team
      * @param leagueId League identifier
      * @param teamId Team identifier

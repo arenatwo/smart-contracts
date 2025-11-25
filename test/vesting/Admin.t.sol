@@ -6,6 +6,7 @@ import {ATWOVesting} from "../../src/contracts/ATWOVesting.sol";
 import {IATWOVesting} from "../../src/interfaces/IATWOVesting.sol";
 import {ATWOVestingV2, IUUPSUpgradableCaller} from "./helpers/ATWOVestingBase.t.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ATWOUpgradeProxyTimelock} from "../../src/contracts/ATWOUpgradeProxyTimelock.sol";
 
 contract ATWOVestingAdminTest is ATWOVestingBaseTest {
 
@@ -283,6 +284,148 @@ contract ATWOVestingAdminTest is ATWOVestingBaseTest {
 
         uint256 v = ATWOVestingV2(address(vesting)).version();
         assertEq(v, 2);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                           UPGRADE TIMELOCK
+    //////////////////////////////////////////////////////////////*/
+
+    // First upgrade succeeds immediately (no previous upgrade)
+    function test_Upgrade_Succeeds_FirstUpgradeImmediately() public {
+        ATWOVestingV2 newImpl = new ATWOVestingV2();
+        
+        // Verify lastUpgradeTime is 0 initially
+        assertEq(vesting.lastUpgradeTime(), 0);
+        
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl), "");
+        
+        // Verify upgrade succeeded
+        uint256 v = ATWOVestingV2(address(vesting)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(vesting.lastUpgradeTime(), block.timestamp);
+    }
+
+    // Second upgrade reverts if timelock delay has not passed
+    function test_Upgrade_Reverts_TimelockNotPassed() public {
+        ATWOVestingV2 newImpl1 = new ATWOVestingV2();
+        ATWOVestingV2 newImpl2 = new ATWOVestingV2();
+        
+        uint64 delay = vesting.upgradeTimelockDelay();
+        
+        // First upgrade succeeds
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl1), "");
+        
+        // Get the actual lastUpgradeTime after first upgrade
+        uint64 lastUpgradeTime = vesting.lastUpgradeTime();
+        
+        // Warp to just before delay has passed (should still revert)
+        vm.warp(lastUpgradeTime + delay - 1);
+        
+        // Try second upgrade before delay has passed (should revert)
+        vm.prank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ATWOUpgradeProxyTimelock.UpgradeNotAuthorized.selector,
+                address(newImpl2),
+                lastUpgradeTime + delay,
+                lastUpgradeTime + delay - 1
+            )
+        );
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl2), "");
+    }
+
+    // Second upgrade succeeds after timelock delay has passed
+    function test_Upgrade_Succeeds_AfterTimelockDelay() public {
+        ATWOVestingV2 newImpl1 = new ATWOVestingV2();
+        ATWOVestingV2 newImpl2 = new ATWOVestingV2();
+        
+        uint64 initialTime = uint64(block.timestamp);
+        uint64 delay = vesting.upgradeTimelockDelay();
+        
+        // First upgrade succeeds
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl1), "");
+        
+        // Warp to exactly when delay has passed
+        vm.warp(initialTime + delay);
+        
+        // Second upgrade should succeed
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl2), "");
+        
+        // Verify upgrade succeeded
+        uint256 v = ATWOVestingV2(address(vesting)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(vesting.lastUpgradeTime(), initialTime + delay);
+    }
+
+    // Admin can set upgrade timelock delay
+    function test_SetUpgradeTimelockDelay_Succeeds() public {
+        uint64 newDelay = 14 days;
+        
+        vm.prank(admin);
+        vesting.setUpgradeTimelockDelay(newDelay);
+        
+        assertEq(vesting.upgradeTimelockDelay(), newDelay);
+    }
+
+    // Set upgrade timelock delay reverts when not admin
+    function test_SetUpgradeTimelockDelay_Reverts_NotAdmin() public {
+        bytes32 adminRole = vesting.ADMIN_ROLE();
+        
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, adminRole));
+        vesting.setUpgradeTimelockDelay(14 days);
+    }
+
+    // Upgrade succeeds when timelock delay is reduced to a value that has already passed
+    function test_Upgrade_Succeeds_WhenDelayReducedToPassedValue() public {
+        ATWOVestingV2 newImpl1 = new ATWOVestingV2();
+        ATWOVestingV2 newImpl2 = new ATWOVestingV2();
+        
+        uint64 initialDelay = vesting.upgradeTimelockDelay(); // 1 day
+        
+        // First upgrade succeeds
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl1), "");
+        
+        uint64 lastUpgradeTime = vesting.lastUpgradeTime();
+        
+        // Warp forward by 12 hours (less than the 1 day delay)
+        vm.warp(lastUpgradeTime + 12 hours);
+        
+        // Try upgrade with original delay (should revert - only 12 hours passed, need 1 day)
+        vm.prank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ATWOUpgradeProxyTimelock.UpgradeNotAuthorized.selector,
+                address(newImpl2),
+                lastUpgradeTime + initialDelay,
+                lastUpgradeTime + 12 hours
+            )
+        );
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl2), "");
+        
+        // Reduce delay to 6 hours (which has already passed - 12 hours > 6 hours)
+        uint64 newDelay = 6 hours;
+        vm.prank(admin);
+        vesting.setUpgradeTimelockDelay(newDelay);
+        
+        // Now upgrade should succeed because 12 hours >= 6 hours
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(vesting)).upgradeToAndCall(address(newImpl2), "");
+        
+        uint256 v = ATWOVestingV2(address(vesting)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(vesting.lastUpgradeTime(), lastUpgradeTime + 12 hours);
     }
 
     /*//////////////////////////////////////////////////////////////

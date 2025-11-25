@@ -177,6 +177,12 @@ interface IATWOPublicSale {
     function setTreasury(address treasury) external;
 
     /**
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
+
+    /**
      * @notice Seed the contract with ATWO
      * @param amount Amount of ATWO to seed
      */

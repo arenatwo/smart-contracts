@@ -146,10 +146,10 @@ interface IATWOVesting {
     ) external;
 
     /**
-     * @notice Deposit tokens for future claims
-     * @param amount Amount to deposit
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
      */
-    // Removed: seeding is performed via ERC20 transfer to the contract address
+    function setUpgradeTimelockDelay(uint64 delay) external;
 
     /*//////////////////////////////////////////////////////////////
                               EXTERNAL FUNCTIONS

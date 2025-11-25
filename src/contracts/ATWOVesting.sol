@@ -9,6 +9,7 @@ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/ut
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
+import {ATWOUpgradeProxyTimelock} from "./ATWOUpgradeProxyTimelock.sol";
 import {IATWOVesting} from "../interfaces/IATWOVesting.sol";
 
 /**
@@ -20,7 +21,7 @@ contract ATWOVesting is
     AccessControlUpgradeable,
     PausableUpgradeable,
     ReentrancyGuardUpgradeable,
-    UUPSUpgradeable,
+    ATWOUpgradeProxyTimelock,
     IATWOVesting
 {
 
@@ -66,7 +67,7 @@ contract ATWOVesting is
         __AccessControl_init();
         __Pausable_init();
         __ReentrancyGuard_init();
-        __UUPSUpgradeable_init();
+        __ATWOUpgradeProxyTimelock_init(1 days);
 
         vestedToken = IERC20(token);
 
@@ -222,6 +223,10 @@ contract ATWOVesting is
         }
     }
 
+    function setUpgradeTimelockDelay(uint64 delay) external onlyRole(ADMIN_ROLE) {
+        _setUpgradeTimelockDelay(delay);
+    }
+
     /*//////////////////////////////////////////////////////////////
                             EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
@@ -276,7 +281,9 @@ contract ATWOVesting is
      * @param newImplementation The address of the new implementation
      * @notice Only callable by accounts with ADMIN_ROLE
      */
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {
+        _checkTimelock(newImplementation);
+    }
 }
 
 

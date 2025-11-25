@@ -9,6 +9,7 @@ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/ut
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
+import {ATWOUpgradeProxyTimelock} from "./ATWOUpgradeProxyTimelock.sol";
 import {IATWOPublicSale} from "../interfaces/IATWOPublicSale.sol";
 
 /**
@@ -20,7 +21,7 @@ contract ATWOPublicSale is
     AccessControlUpgradeable,
     PausableUpgradeable,
     ReentrancyGuardUpgradeable,
-    UUPSUpgradeable,
+    ATWOUpgradeProxyTimelock,
     IATWOPublicSale
 {
     using SafeERC20 for IERC20;
@@ -80,7 +81,7 @@ contract ATWOPublicSale is
         __AccessControl_init();
         __Pausable_init();
         __ReentrancyGuard_init();
-        __UUPSUpgradeable_init();
+        __ATWOUpgradeProxyTimelock_init(1 days);
 
         atwo = IERC20(atwoToken);
 
@@ -127,6 +128,10 @@ contract ATWOPublicSale is
         if (_treasury == address(0)) revert ZeroAddress();
         treasury = _treasury;
         emit TreasuryUpdated(_treasury);
+    }
+
+    function setUpgradeTimelockDelay(uint64 delay) external onlyRole(ADMIN_ROLE) {
+        _setUpgradeTimelockDelay(delay);
     }
 
     function seed(uint256 amount) external onlyRole(ADMIN_ROLE) {
@@ -198,7 +203,9 @@ contract ATWOPublicSale is
                                  UUPS
     //////////////////////////////////////////////////////////////*/
 
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {
+        _checkTimelock(newImplementation);
+    }
 }
 
 

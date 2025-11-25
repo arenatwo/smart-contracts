@@ -153,12 +153,12 @@ if [[ "$NETWORK" != "local" ]]; then
         fi
         if [[ -z "$RPC_URL" ]]; then
             print_error "RPC URL not configured and all fallbacks failed for network: \"$NETWORK\""
-            case "$NETWORK" in
-                ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
-                bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
-                bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
-            esac
-            exit 1
+    case "$NETWORK" in
+        ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
+        bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
+        bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+    esac
+    exit 1
         fi
     else
         # Always test the configured RPC URL before deployment
@@ -271,10 +271,10 @@ esac
 # Function to attempt deployment with a given RPC URL
 attempt_deployment() {
     local rpc_url="$1"
-    if [[ "$DRY_RUN" = true ]]; then
+if [[ "$DRY_RUN" = true ]]; then
         print_status "DRY RUN: forge script script/mocks/DeployStableMock.s.sol:DeployStableMock --rpc-url \"$rpc_url\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"
         return 0
-    else
+else
         if forge script script/mocks/DeployStableMock.s.sol:DeployStableMock \
             --rpc-url "$rpc_url" \
             --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]} -vvv; then

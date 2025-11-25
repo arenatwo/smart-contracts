@@ -210,6 +210,12 @@ interface IATWOVoting {
     function setPricePerVote(bytes32 leagueId, bytes32 matchId, bytes32 questionId, uint256 pricePerVote) external;
 
     /**
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
+
+    /**
      * @dev Cast votes for a given question option
      * @param leagueId League identifier
      * @param matchId Match identifier
