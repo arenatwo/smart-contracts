@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 /**
  * @title IATWOPublicSale
@@ -107,6 +107,20 @@ interface IATWOPublicSale {
      */
     event TreasuryUpdated(address treasury);
 
+    /**
+     * @dev Emitted when ATWO is seeded
+     * @param amount Amount of ATWO seeded
+     */
+    event Seed(uint256 amount);
+
+    /**
+     * @dev Emitted when tokens are recovered
+     * @param token Address of the token
+     * @param to Address to recover tokens to
+     * @param amount Amount of tokens recovered
+     */
+    event Recover(address indexed token, address indexed to, uint256 amount);
+
     /*//////////////////////////////////////////////////////////////
                                    INITIALIZE
     //////////////////////////////////////////////////////////////*/
@@ -163,10 +177,24 @@ interface IATWOPublicSale {
     function setTreasury(address treasury) external;
 
     /**
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
+
+    /**
      * @notice Seed the contract with ATWO
      * @param amount Amount of ATWO to seed
      */
     function seed(uint256 amount) external;
+
+    /**
+     * @notice Recover tokens from the contract
+     * @param token Address of the token
+     * @param to Address to recover tokens to
+     * @param amount Amount of tokens to recover
+     */
+    function recover(address token, address to, uint256 amount) external;
 
     /*//////////////////////////////////////////////////////////////
                                USER FUNCTIONS

@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWOPublicSaleBaseTest, ATWOPublicSaleV2, IUUPSUpgradableCaller} from "./helpers/ATWOPublicSaleBase.t.sol";
 import {IATWOPublicSale} from "../../src/interfaces/IATWOPublicSale.sol";
 import {ATWOPublicSale} from "../../src/contracts/ATWOPublicSale.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
+import {ATWOUpgradeProxyTimelock} from "../../src/contracts/ATWOUpgradeProxyTimelock.sol";
 
 contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
+
+    // Mirror OZ AccessControl custom error for precise revert matching (account, role)
+    error AccessControlUnauthorizedAccount(address account, bytes32 role);
 
     /*//////////////////////////////////////////////////////////////
                                INITIALIZE
@@ -114,11 +118,107 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
     //////////////////////////////////////////////////////////////*/
 
     // Admin can seed ATWO inventory
-    function test_Admin_CanSeedAndRecover() public {
+    function test_Admin_CanSeed() public {
         vm.prank(admin);
         atwo.approve(address(sale), type(uint256).max);
         vm.prank(admin);
         sale.seed(1e18);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                              RECOVER
+    //////////////////////////////////////////////////////////////*/
+
+    // Recover transfers ATWO tokens from contract to recipient
+    function test_Recover_Succeeds_TransfersATWO() public {
+        // Seed contract with additional ATWO
+        uint256 seedAmount = 1_000e18;
+        vm.startPrank(admin);
+        atwo.approve(address(sale), type(uint256).max);
+        sale.seed(seedAmount);
+        vm.stopPrank();
+
+        address recipient = makeAddr("recipient");
+        uint256 recoverAmount = 500e18;
+        uint256 before = atwo.balanceOf(recipient);
+
+        vm.prank(admin);
+        sale.recover(address(atwo), recipient, recoverAmount);
+
+        uint256 afterBal = atwo.balanceOf(recipient);
+        assertEq(afterBal - before, recoverAmount);
+    }
+
+    // Recover transfers other tokens (e.g., USDT) from contract to recipient
+    function test_Recover_Succeeds_TransfersOtherToken() public {
+        // Transfer some USDT to the contract
+        uint256 usdtAmount = 1_000e18;
+        vm.prank(user);
+        usdt.transfer(address(sale), usdtAmount);
+
+        address recipient = makeAddr("recipient");
+        uint256 recoverAmount = 500e18;
+        uint256 before = usdt.balanceOf(recipient);
+
+        vm.prank(admin);
+        sale.recover(address(usdt), recipient, recoverAmount);
+
+        uint256 afterBal = usdt.balanceOf(recipient);
+        assertEq(afterBal - before, recoverAmount);
+    }
+
+    // Recover reverts when caller is not admin
+    function test_Recover_Reverts_NotAdmin() public {
+        address recipient = makeAddr("recipient");
+        bytes32 adminRole = sale.ADMIN_ROLE();
+        
+        vm.prank(user);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                AccessControlUnauthorizedAccount.selector,
+                user,
+                adminRole
+            )
+        );
+        sale.recover(address(atwo), recipient, 1e18);
+    }
+
+    // Recover can transfer full balance
+    function test_Recover_Succeeds_FullBalance() public {
+        // Seed contract with ATWO
+        uint256 seedAmount = 1_000e18;
+        vm.startPrank(admin);
+        atwo.approve(address(sale), type(uint256).max);
+        sale.seed(seedAmount);
+        vm.stopPrank();
+
+        address recipient = makeAddr("recipient");
+        uint256 contractBalance = atwo.balanceOf(address(sale));
+        uint256 before = atwo.balanceOf(recipient);
+
+        vm.prank(admin);
+        sale.recover(address(atwo), recipient, contractBalance);
+
+        uint256 afterBal = atwo.balanceOf(recipient);
+        assertEq(afterBal - before, contractBalance);
+        assertEq(atwo.balanceOf(address(sale)), 0);
+    }
+
+    // Recover can recover leftover payment tokens
+    function test_Recover_Succeeds_RecoverPaymentTokens() public {
+        // Simulate some payment tokens stuck in contract (e.g., from failed transfers)
+        uint256 stuckAmount = 100e18;
+        vm.prank(user);
+        usdt.transfer(address(sale), stuckAmount);
+
+        address recipient = makeAddr("recipient");
+        uint256 before = usdt.balanceOf(recipient);
+
+        vm.prank(admin);
+        sale.recover(address(usdt), recipient, stuckAmount);
+
+        uint256 afterBal = usdt.balanceOf(recipient);
+        assertEq(afterBal - before, stuckAmount);
     }
 
     // UUPS upgrade works and exposes new method
@@ -129,6 +229,148 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
         IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl), "");
         // sanity: call new method
         assertEq(ATWOPublicSaleV2(address(sale)).version(), 2);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                           UPGRADE TIMELOCK
+    //////////////////////////////////////////////////////////////*/
+
+    // First upgrade succeeds immediately (no previous upgrade)
+    function test_Upgrade_Succeeds_FirstUpgradeImmediately() public {
+        ATWOPublicSaleV2 newImpl = new ATWOPublicSaleV2();
+        
+        // Verify lastUpgradeTime is 0 initially
+        assertEq(sale.lastUpgradeTime(), 0);
+        
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl), "");
+        
+        // Verify upgrade succeeded
+        uint256 v = ATWOPublicSaleV2(address(sale)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(sale.lastUpgradeTime(), block.timestamp);
+    }
+
+    // Second upgrade reverts if timelock delay has not passed
+    function test_Upgrade_Reverts_TimelockNotPassed() public {
+        ATWOPublicSaleV2 newImpl1 = new ATWOPublicSaleV2();
+        ATWOPublicSaleV2 newImpl2 = new ATWOPublicSaleV2();
+        
+        uint64 delay = sale.upgradeTimelockDelay();
+        
+        // First upgrade succeeds
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl1), "");
+        
+        // Get the actual lastUpgradeTime after first upgrade
+        uint64 lastUpgradeTime = sale.lastUpgradeTime();
+        
+        // Warp to just before delay has passed (should still revert)
+        vm.warp(lastUpgradeTime + delay - 1);
+        
+        // Try second upgrade before delay has passed (should revert)
+        vm.prank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ATWOUpgradeProxyTimelock.UpgradeNotAuthorized.selector,
+                address(newImpl2),
+                lastUpgradeTime + delay,
+                lastUpgradeTime + delay - 1
+            )
+        );
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl2), "");
+    }
+
+    // Second upgrade succeeds after timelock delay has passed
+    function test_Upgrade_Succeeds_AfterTimelockDelay() public {
+        ATWOPublicSaleV2 newImpl1 = new ATWOPublicSaleV2();
+        ATWOPublicSaleV2 newImpl2 = new ATWOPublicSaleV2();
+        
+        uint64 initialTime = uint64(block.timestamp);
+        uint64 delay = sale.upgradeTimelockDelay();
+        
+        // First upgrade succeeds
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl1), "");
+        
+        // Warp to exactly when delay has passed
+        vm.warp(initialTime + delay);
+        
+        // Second upgrade should succeed
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl2), "");
+        
+        // Verify upgrade succeeded
+        uint256 v = ATWOPublicSaleV2(address(sale)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(sale.lastUpgradeTime(), initialTime + delay);
+    }
+
+    // Admin can set upgrade timelock delay
+    function test_SetUpgradeTimelockDelay_Succeeds() public {
+        uint64 newDelay = 14 days;
+        
+        vm.prank(admin);
+        sale.setUpgradeTimelockDelay(newDelay);
+        
+        assertEq(sale.upgradeTimelockDelay(), newDelay);
+    }
+
+    // Set upgrade timelock delay reverts when not admin
+    function test_SetUpgradeTimelockDelay_Reverts_NotAdmin() public {
+        bytes32 adminRole = sale.ADMIN_ROLE();
+        
+        vm.prank(user);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user, adminRole));
+        sale.setUpgradeTimelockDelay(14 days);
+    }
+
+    // Upgrade succeeds when timelock delay is reduced to a value that has already passed
+    function test_Upgrade_Succeeds_WhenDelayReducedToPassedValue() public {
+        ATWOPublicSaleV2 newImpl1 = new ATWOPublicSaleV2();
+        ATWOPublicSaleV2 newImpl2 = new ATWOPublicSaleV2();
+        
+        uint64 initialDelay = sale.upgradeTimelockDelay(); // 1 day
+        
+        // First upgrade succeeds
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl1), "");
+        
+        uint64 lastUpgradeTime = sale.lastUpgradeTime();
+        
+        // Warp forward by 12 hours (less than the 1 day delay)
+        vm.warp(lastUpgradeTime + 12 hours);
+        
+        // Try upgrade with original delay (should revert - only 12 hours passed, need 1 day)
+        vm.prank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ATWOUpgradeProxyTimelock.UpgradeNotAuthorized.selector,
+                address(newImpl2),
+                lastUpgradeTime + initialDelay,
+                lastUpgradeTime + 12 hours
+            )
+        );
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl2), "");
+        
+        // Reduce delay to 6 hours (which has already passed - 12 hours > 6 hours)
+        uint64 newDelay = 6 hours;
+        vm.prank(admin);
+        sale.setUpgradeTimelockDelay(newDelay);
+        
+        // Now upgrade should succeed because 12 hours >= 6 hours
+        vm.prank(admin);
+        IUUPSUpgradableCaller(address(sale)).upgradeToAndCall(address(newImpl2), "");
+        
+        uint256 v = ATWOPublicSaleV2(address(sale)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(sale.lastUpgradeTime(), lastUpgradeTime + 12 hours);
     }
 }
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
@@ -9,6 +9,7 @@ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/ut
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
+import {ATWOUpgradeProxyTimelock} from "./ATWOUpgradeProxyTimelock.sol";
 import {IATWOStaking} from "../interfaces/IATWOStaking.sol";
 import {IATWOMemberNFT} from "../interfaces/IATWOMemberNFT.sol";
 
@@ -22,7 +23,7 @@ contract ATWOStaking is
     AccessControlUpgradeable, 
     PausableUpgradeable, 
     ReentrancyGuardUpgradeable,
-    UUPSUpgradeable,
+    ATWOUpgradeProxyTimelock,
     IATWOStaking
 {
     using SafeERC20 for IERC20;
@@ -117,7 +118,7 @@ contract ATWOStaking is
         __AccessControl_init();
         __Pausable_init();
         __ReentrancyGuard_init();
-        __UUPSUpgradeable_init();
+        __ATWOUpgradeProxyTimelock_init(1 days);
         
         stakingToken = IERC20(_stakingToken);
         stableToken = IERC20(_stableToken);
@@ -154,7 +155,7 @@ contract ATWOStaking is
         emit MembershipPriceStableUpdated(priceStable);
     }
 
-    function setTeamTreasury(bytes32 teamId, address treasury) public onlyRole(ADMIN_ROLE) {
+    function setTeamTreasury(bytes32 teamId, address treasury) external onlyRole(ADMIN_ROLE) {
         if (treasury == address(0)) revert AddressZero();
 
         teamTreasury[teamId] = treasury;
@@ -162,7 +163,7 @@ contract ATWOStaking is
         emit TeamTreasuryUpdated(teamId, treasury);
     }
 
-    function setMemberNft(bytes32 leagueId, bytes32 teamId, address nft) public onlyRole(ADMIN_ROLE) {
+    function setMemberNft(bytes32 leagueId, bytes32 teamId, address nft) external onlyRole(ADMIN_ROLE) {
         if (nft == address(0)) revert AddressZero();
 
         memberNft[leagueId][teamId] = nft;
@@ -170,7 +171,7 @@ contract ATWOStaking is
         emit MemberNftUpdated(leagueId, teamId, nft);
     }
 
-    function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) public onlyRole(ADMIN_ROLE) {
+    function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) external onlyRole(ADMIN_ROLE) {
         if (startTime == 0 || endTime == 0 || startTime >= endTime) 
             revert InvalidLeagueWindow(leagueId, startTime, endTime);
 
@@ -179,11 +180,15 @@ contract ATWOStaking is
         emit LeagueWindowUpdated(leagueId, startTime, endTime);
     }
 
+    function setUpgradeTimelockDelay(uint64 delay) external onlyRole(ADMIN_ROLE) {
+        _setUpgradeTimelockDelay(delay);
+    }
+
     /*//////////////////////////////////////////////////////////////
                           EXTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/
     
-    function purchaseMembership(bytes32 leagueId, bytes32 teamId) public whenNotPaused nonReentrant {
+    function purchaseMembership(bytes32 leagueId, bytes32 teamId) external whenNotPaused nonReentrant {
         address user = msg.sender;
 
         // Ensure membership NFT contract is configured for league/team
@@ -205,13 +210,15 @@ contract ATWOStaking is
         if (treasury == address(0)) revert TreasuryNotSet(teamId);
 
         // Collect payment in stable token and forward to the team treasury
-        stableToken.transferFrom(user, treasury, price);
+        stableToken.safeTransferFrom(user, treasury, price);
 
         // Mint membership NFT via minter role
         IATWOMemberNFT(memNft).mintMembership(user);
+
+        emit MemberNftPurchased(user, leagueId, teamId, price);
     }
 
-    function stake(bytes32 leagueId, bytes32 teamId, uint256 amount) public whenNotPaused nonReentrant {
+    function stake(bytes32 leagueId, bytes32 teamId, uint256 amount) external whenNotPaused nonReentrant {
         address user = msg.sender;
 
         // Ensure the amount is greater than 0
@@ -311,5 +318,7 @@ contract ATWOStaking is
      * @param newImplementation The address of the new implementation
      * @notice Only callable by accounts with ADMIN_ROLE
      */
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {
+        _checkTimelock(newImplementation);
+    }
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWOPassSimpleBase} from "./helpers/ATWOPassSimpleBase.t.sol";
 import {IATWOOGPassSimple} from "src/interfaces/IATWOOGPassSimple.sol";

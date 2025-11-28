@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 /**
  * @title IATWOVoting
@@ -208,6 +208,12 @@ interface IATWOVoting {
      * @param pricePerVote Price per vote (ATWO smallest units)
      */
     function setPricePerVote(bytes32 leagueId, bytes32 matchId, bytes32 questionId, uint256 pricePerVote) external;
+
+    /**
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
 
     /**
      * @dev Cast votes for a given question option

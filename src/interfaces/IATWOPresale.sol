@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 /**
  * @title IATWOPresale
@@ -33,6 +33,11 @@ interface IATWOPresale {
     error SaleLive();
 
     /**
+     * @dev Thrown when attempting to modify sale times after sale has started
+     */
+    error SaleAlreadyStarted();
+
+    /**
      * @dev Thrown when sale is not currently live
      */
     error SaleNotLive();
@@ -47,6 +52,11 @@ interface IATWOPresale {
      * @dev Thrown when a zero amount is provided
      */
     error AmountZero();
+
+    /**
+     * @dev Thrown when a zero address is provided
+     */
+    error ZeroAddress();
 
     /**
      * @dev Thrown when price for a token is zero/not set
@@ -140,7 +150,7 @@ interface IATWOPresale {
      * @notice Set the sale window
      * @param _startTime Start timestamp (unix seconds)
      * @param _endTime End timestamp (unix seconds)
-     * @dev Reverts with InvalidTimes if start >= end; reverts with SaleLive if called while sale is Live
+     * @dev Reverts with InvalidTimes if start >= end; reverts with SaleLive if called while sale is Live; reverts with SaleAlreadyStarted if sale has started
      */
     function setTimes(uint64 _startTime, uint64 _endTime) external;
 
@@ -191,6 +201,13 @@ interface IATWOPresale {
      * @return total ATWO purchased by user across contributions
      */
     function purchasedAtwo(address user) external view returns (uint256);
+
+    /**
+     * @notice Set the timelock delay for upgrades
+     * @param delay Delay in seconds
+     * @dev Upgrades can only be performed if enough time has passed since the last upgrade
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
 }
 
 

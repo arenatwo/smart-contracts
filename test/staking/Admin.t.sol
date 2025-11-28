@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {ATWOStakingBaseTest, StableMock} from "./helpers/ATWOStakingBase.t.sol";
 import {IATWOStaking} from "../../src/interfaces/IATWOStaking.sol";
 import {ATWOStakingV2, IUUPSUpgradableCaller} from "./helpers/ATWOStakingBase.t.sol";
+import {ATWOUpgradeProxyTimelock} from "../../src/contracts/ATWOUpgradeProxyTimelock.sol";
 
 contract ATWOStakingAdminTest is ATWOStakingBaseTest {
     
@@ -199,6 +200,148 @@ contract ATWOStakingAdminTest is ATWOStakingBaseTest {
         // verify new implementation method reachable via proxy
         uint256 v = ATWOStakingV2(address(stakingContract)).version();
         assertEq(v, 2);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                           UPGRADE TIMELOCK
+    //////////////////////////////////////////////////////////////*/
+
+    // First upgrade succeeds immediately (no previous upgrade)
+    function test_Upgrade_Succeeds_FirstUpgradeImmediately() public {
+        ATWOStakingV2 newImpl = new ATWOStakingV2();
+        
+        // Verify lastUpgradeTime is 0 initially
+        assertEq(stakingContract.lastUpgradeTime(), 0);
+        
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl), "");
+        
+        // Verify upgrade succeeded
+        uint256 v = ATWOStakingV2(address(stakingContract)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(stakingContract.lastUpgradeTime(), block.timestamp);
+    }
+
+    // Second upgrade reverts if timelock delay has not passed
+    function test_Upgrade_Reverts_TimelockNotPassed() public {
+        ATWOStakingV2 newImpl1 = new ATWOStakingV2();
+        ATWOStakingV2 newImpl2 = new ATWOStakingV2();
+        
+        uint64 delay = stakingContract.upgradeTimelockDelay();
+        
+        // First upgrade succeeds
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl1), "");
+        
+        // Get the actual lastUpgradeTime after first upgrade
+        uint64 lastUpgradeTime = stakingContract.lastUpgradeTime();
+        
+        // Warp to just before delay has passed (should still revert)
+        vm.warp(lastUpgradeTime + delay - 1);
+        
+        // Try second upgrade before delay has passed (should revert)
+        vm.prank(owner);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ATWOUpgradeProxyTimelock.UpgradeNotAuthorized.selector,
+                address(newImpl2),
+                lastUpgradeTime + delay,
+                lastUpgradeTime + delay - 1
+            )
+        );
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl2), "");
+    }
+
+    // Second upgrade succeeds after timelock delay has passed
+    function test_Upgrade_Succeeds_AfterTimelockDelay() public {
+        ATWOStakingV2 newImpl1 = new ATWOStakingV2();
+        ATWOStakingV2 newImpl2 = new ATWOStakingV2();
+        
+        uint64 initialTime = uint64(block.timestamp);
+        uint64 delay = stakingContract.upgradeTimelockDelay();
+        
+        // First upgrade succeeds
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl1), "");
+        
+        // Warp to exactly when delay has passed
+        vm.warp(initialTime + delay);
+        
+        // Second upgrade should succeed
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl2), "");
+        
+        // Verify upgrade succeeded
+        uint256 v = ATWOStakingV2(address(stakingContract)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(stakingContract.lastUpgradeTime(), initialTime + delay);
+    }
+
+    // Admin can set upgrade timelock delay
+    function test_SetUpgradeTimelockDelay_Succeeds() public {
+        uint64 newDelay = 14 days;
+        
+        vm.prank(owner);
+        stakingContract.setUpgradeTimelockDelay(newDelay);
+        
+        assertEq(stakingContract.upgradeTimelockDelay(), newDelay);
+    }
+
+    // Set upgrade timelock delay reverts when not admin
+    function test_SetUpgradeTimelockDelay_Reverts_NotAdmin() public {
+        bytes32 adminRole = stakingContract.ADMIN_ROLE();
+        
+        vm.prank(user1);
+        vm.expectRevert(abi.encodeWithSelector(AccessControlUnauthorizedAccount.selector, user1, adminRole));
+        stakingContract.setUpgradeTimelockDelay(14 days);
+    }
+
+    // Upgrade succeeds when timelock delay is reduced to a value that has already passed
+    function test_Upgrade_Succeeds_WhenDelayReducedToPassedValue() public {
+        ATWOStakingV2 newImpl1 = new ATWOStakingV2();
+        ATWOStakingV2 newImpl2 = new ATWOStakingV2();
+        
+        uint64 initialDelay = stakingContract.upgradeTimelockDelay(); // 1 day
+        
+        // First upgrade succeeds
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl1), "");
+        
+        uint64 lastUpgradeTime = stakingContract.lastUpgradeTime();
+        
+        // Warp forward by 12 hours (less than the 1 day delay)
+        vm.warp(lastUpgradeTime + 12 hours);
+        
+        // Try upgrade with original delay (should revert - only 12 hours passed, need 1 day)
+        vm.prank(owner);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ATWOUpgradeProxyTimelock.UpgradeNotAuthorized.selector,
+                address(newImpl2),
+                lastUpgradeTime + initialDelay,
+                lastUpgradeTime + 12 hours
+            )
+        );
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl2), "");
+        
+        // Reduce delay to 6 hours (which has already passed - 12 hours > 6 hours)
+        uint64 newDelay = 6 hours;
+        vm.prank(owner);
+        stakingContract.setUpgradeTimelockDelay(newDelay);
+        
+        // Now upgrade should succeed because 12 hours >= 6 hours
+        vm.prank(owner);
+        IUUPSUpgradableCaller(address(stakingContract)).upgradeToAndCall(address(newImpl2), "");
+        
+        uint256 v = ATWOStakingV2(address(stakingContract)).version();
+        assertEq(v, 2);
+        
+        // Verify lastUpgradeTime was updated
+        assertEq(stakingContract.lastUpgradeTime(), lastUpgradeTime + 12 hours);
     }
 }
 

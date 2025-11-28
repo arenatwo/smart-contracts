@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 /**
  * @title IATWOStaking
@@ -160,6 +160,15 @@ interface IATWOStaking {
      */
     event Unstaked(address indexed user, bytes32 leagueId, uint256 amount);
 
+    /**
+     * @dev Emitted when a user purchases a membership NFT
+     * @param user The purchaser address
+     * @param leagueId League identifier
+     * @param teamId Team identifier
+     * @param price Price paid in stable token
+     */
+    event MemberNftPurchased(address indexed user, bytes32 leagueId, bytes32 teamId, uint256 price);
+    
     /*//////////////////////////////////////////////////////////////
                                INITIALIZE
     //////////////////////////////////////////////////////////////*/
@@ -225,6 +234,12 @@ interface IATWOStaking {
     * @notice Emits {LeagueWindowUpdated}
     */
     function setLeagueWindow(bytes32 leagueId, uint64 startTime, uint64 endTime) external;
+
+    /**
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
 
     /**
      * @dev Purchase membership NFT for a specific league and team

@@ -85,17 +85,98 @@ fi
 
 RPC_ARG=(--rpc-url "$NETWORK")
 RPC_URL=""
+RPC_FALLBACKS=()
 case "$NETWORK" in
-    testnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-    mainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+    testnet|bscTestnet) 
+        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+        # Fallback RPC endpoints for BSC testnet
+        RPC_FALLBACKS=(
+            "https://rpc.ankr.com/bsc_testnet_chapel"
+            "https://data-seed-prebsc-1-s1.binance.org:8545"
+            "https://data-seed-prebsc-2-s1.binance.org:8545"
+        )
+        ;;
+    mainnet|bscMainnet) 
+        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+        # Fallback RPC endpoints for BSC mainnet
+        RPC_FALLBACKS=(
+            "https://bsc-dataseed1.binance.org"
+            "https://bsc-dataseed2.binance.org"
+            "https://rpc.ankr.com/bsc"
+        )
+        ;;
     local)   RPC_URL="http://localhost:8545" ;;
     *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
 esac
 
-if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
-    print_error "RPC URL not configured for network: \"$NETWORK\""
-    print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
-    exit 1
+# Function to test RPC connectivity with a more robust check
+test_rpc() {
+    local url="$1"
+    # Test with timeout if available, otherwise just test
+    if command -v timeout >/dev/null 2>&1; then
+        if timeout 5 cast block-number --rpc-url "$url" >/dev/null 2>&1 && \
+           timeout 5 cast chain-id --rpc-url "$url" >/dev/null 2>&1; then
+            return 0
+        else
+            return 1
+        fi
+    else
+        # Fallback without timeout
+        if cast block-number --rpc-url "$url" >/dev/null 2>&1 && \
+           cast chain-id --rpc-url "$url" >/dev/null 2>&1; then
+            return 0
+        else
+            return 1
+        fi
+    fi
+}
+
+# Try to find a working RPC endpoint
+if [[ "$NETWORK" != "local" ]]; then
+    if [[ -z "$RPC_URL" ]]; then
+        print_warning "No RPC URL configured for network: \"$NETWORK\""
+        if [[ ${#RPC_FALLBACKS[@]} -gt 0 ]]; then
+            print_status "Trying fallback RPC endpoints..."
+            for fallback in "${RPC_FALLBACKS[@]}"; do
+                if test_rpc "$fallback"; then
+                    RPC_URL="$fallback"
+                    print_success "Using fallback RPC: $fallback"
+                    break
+                else
+                    print_warning "Fallback RPC failed: $fallback"
+                fi
+            done
+        fi
+        if [[ -z "$RPC_URL" ]]; then
+            print_error "RPC URL not configured and all fallbacks failed for network: \"$NETWORK\""
+            print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
+            exit 1
+        fi
+    else
+        # Always test the configured RPC URL before upgrade
+        print_status "Testing RPC connectivity..."
+        if ! test_rpc "$RPC_URL"; then
+            print_warning "Configured RPC URL is not responding: $RPC_URL"
+            if [[ ${#RPC_FALLBACKS[@]} -gt 0 ]]; then
+                print_status "Trying fallback RPC endpoints..."
+                for fallback in "${RPC_FALLBACKS[@]}"; do
+                    if test_rpc "$fallback"; then
+                        RPC_URL="$fallback"
+                        print_success "Switched to fallback RPC: $fallback"
+                        break
+                    else
+                        print_warning "Fallback RPC failed: $fallback"
+                    fi
+                done
+            fi
+            if ! test_rpc "$RPC_URL"; then
+                print_warning "RPC connectivity test failed, but proceeding with upgrade..."
+                print_warning "The script will automatically retry with fallbacks if upgrade fails."
+            fi
+        else
+            print_success "RPC connectivity test passed: $RPC_URL"
+        fi
+    fi
 fi
 
 if [[ "$DRY_RUN" = false ]]; then
@@ -239,12 +320,46 @@ case "$NETWORK" in
         ;;
 esac
 
-if [[ "$DRY_RUN" = true ]]; then
-    print_status "DRY RUN: forge script script/voting/UpgradeVoting.s.sol:UpgradeVoting --rpc-url \"$RPC_URL\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"
-else
-    forge script script/voting/UpgradeVoting.s.sol:UpgradeVoting \
-        --rpc-url "$RPC_URL" \
-        --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]} -vvv
+# Function to attempt upgrade with a given RPC URL
+attempt_upgrade() {
+    local rpc_url="$1"
+    if [[ "$DRY_RUN" = true ]]; then
+        print_status "DRY RUN: forge script script/voting/UpgradeVoting.s.sol:UpgradeVoting --rpc-url \"$rpc_url\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"
+        return 0
+    else
+        if forge script script/voting/UpgradeVoting.s.sol:UpgradeVoting \
+            --rpc-url "$rpc_url" \
+            --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]} -vvv; then
+            return 0
+        else
+            return 1
+        fi
+    fi
+}
+
+# Attempt upgrade with current RPC, retry with fallbacks if it fails
+UPGRADE_SUCCESS=false
+if attempt_upgrade "$RPC_URL"; then
+    UPGRADE_SUCCESS=true
+elif [[ ${#RPC_FALLBACKS[@]} -gt 0 && "$NETWORK" != "local" ]]; then
+    print_warning "Upgrade failed with primary RPC. Trying fallback endpoints..."
+    for fallback in "${RPC_FALLBACKS[@]}"; do
+        print_status "Attempting upgrade with fallback RPC: $fallback"
+        if attempt_upgrade "$fallback"; then
+            RPC_URL="$fallback"
+            UPGRADE_SUCCESS=true
+            print_success "Upgrade succeeded with fallback RPC: $fallback"
+            break
+        else
+            print_warning "Upgrade failed with fallback RPC: $fallback"
+        fi
+    done
+fi
+
+if [[ "$UPGRADE_SUCCESS" = false ]]; then
+    print_error "Upgrade failed with all RPC endpoints."
+    print_error "Please check your network connection or try again later."
+    exit 1
 fi
 
 print_success "Voting upgrade finished."

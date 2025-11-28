@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 /**
  * @title IATWODistributor
@@ -28,6 +28,14 @@ interface IATWODistributor {
      */
     error ZeroAddress();
 
+    /**
+     * @dev Thrown when recover is attempted before the grace period has passed
+     * @param nowTs Current timestamp (unix seconds)
+     * @param deploymentTs Deployment timestamp (unix seconds) - actual deployment time
+     * @param gracePeriodEnd Grace period end timestamp (unix seconds) - when recover becomes available (deploymentTs + 365 days)
+     */
+    error GracePeriodNotPassed(uint64 nowTs, uint64 deploymentTs, uint64 gracePeriodEnd);
+
     /*//////////////////////////////////////////////////////////////
                                   EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -44,6 +52,19 @@ interface IATWODistributor {
      * @param tgeTimestamp New TGE timestamp (unix seconds)
      */
     event TgeUpdated(uint64 tgeTimestamp);
+
+    /**
+     * @dev Emitted when ATWO is seeded
+     * @param amount Amount of ATWO seeded
+     */
+    event Seed(uint256 amount);
+
+    /**
+     * @dev Emitted when tokens are recovered
+     * @param to Address to recover tokens to
+     * @param amount Amount of tokens recovered
+     */
+    event Recover(address indexed to, uint256 amount);
 
     /*//////////////////////////////////////////////////////////////
                                 INITIALIZE
@@ -102,6 +123,13 @@ interface IATWODistributor {
      * @return amount of ATWO currently claimable by user
      */
     function claimable(address user) external view returns (uint256);
+
+    /**
+     * @notice Set the timelock delay for upgrades
+     * @param delay Delay in seconds
+     * @dev Upgrades can only be performed if enough time has passed since the last upgrade
+     */
+    function setUpgradeTimelockDelay(uint64 delay) external;
 }
 
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 /**
  * @title IATWOVesting
@@ -59,6 +59,13 @@ interface IATWOVesting {
      */
     error LengthMismatch();
 
+    /**
+     * @dev Thrown when contract balance is insufficient to cover all vesting obligations
+     * @param requiredBalance Required balance to cover all vesting obligations
+     * @param availableBalance Current contract balance
+     */
+    error InsufficientBalance(uint256 requiredBalance, uint256 availableBalance);
+
     /*//////////////////////////////////////////////////////////////
                                     EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -85,13 +92,6 @@ interface IATWOVesting {
      * @param amount Amount deposited
      */
     // Removed: seeding is performed by transferring tokens directly to the vesting contract address
-
-    /**
-     * @dev Emitted when tokens are recovered from the contract
-     * @param to Recipient address
-     * @param amount Amount recovered
-     */
-    event EmergencyWithdraw(address indexed to, uint256 amount);
 
     /*//////////////////////////////////////////////////////////////
                                   INITIALIZE
@@ -146,17 +146,10 @@ interface IATWOVesting {
     ) external;
 
     /**
-     * @notice Deposit tokens for future claims
-     * @param amount Amount to deposit
+     * @dev Set the upgrade timelock delay
+     * @param delay Delay in seconds
      */
-    // Removed: seeding is performed via ERC20 transfer to the contract address
-
-    /**
-     * @notice Recover tokens from the contract
-     * @param to Recipient address
-     * @param amount Amount to recover
-     */
-    function emergencyWithdraw(address to, uint256 amount) external;
+    function setUpgradeTimelockDelay(uint64 delay) external;
 
     /*//////////////////////////////////////////////////////////////
                               EXTERNAL FUNCTIONS

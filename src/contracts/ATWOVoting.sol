@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.22;
+pragma solidity 0.8.22;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
@@ -9,6 +9,7 @@ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/ut
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
+import {ATWOUpgradeProxyTimelock} from "./ATWOUpgradeProxyTimelock.sol";
 import {IATWOVoting} from "../interfaces/IATWOVoting.sol";
 
 /**
@@ -21,7 +22,7 @@ contract ATWOVoting is
     AccessControlUpgradeable,
     PausableUpgradeable,
     ReentrancyGuardUpgradeable,
-    UUPSUpgradeable,
+    ATWOUpgradeProxyTimelock,
     IATWOVoting
 {
     using SafeERC20 for IERC20;
@@ -70,7 +71,7 @@ contract ATWOVoting is
         __AccessControl_init();
         __Pausable_init();
         __ReentrancyGuard_init();
-        __UUPSUpgradeable_init();
+        __ATWOUpgradeProxyTimelock_init(1 days);
 
         votingToken = IERC20(_votingToken);
 
@@ -101,13 +102,13 @@ contract ATWOVoting is
     }
 
     // bytes32 implementations (declared before wrappers)
-    function openQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) public onlyRole(ADMIN_ROLE) {
+    function openQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external onlyRole(ADMIN_ROLE) {
         questionOpen[leagueId][matchId][questionId] = true;
 
         emit QuestionOpened(leagueId, matchId, questionId);
     }
 
-    function closeQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) public onlyRole(ADMIN_ROLE) {
+    function closeQuestion(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external onlyRole(ADMIN_ROLE) {
         questionOpen[leagueId][matchId][questionId] = false;
 
         emit QuestionClosed(leagueId, matchId, questionId);
@@ -119,7 +120,7 @@ contract ATWOVoting is
         bytes32 questionId,
         bytes32 optionId,
         bool enabled
-    ) public onlyRole(ADMIN_ROLE) {
+    ) external onlyRole(ADMIN_ROLE) {
         optionEnabled[leagueId][matchId][questionId][optionId] = enabled;
 
         emit QuestionOptionUpdated(leagueId, matchId, questionId, optionId, enabled);
@@ -131,24 +132,8 @@ contract ATWOVoting is
         bytes32 questionId,
         bytes32[] calldata optionIds,
         bool enabled
-    ) public onlyRole(ADMIN_ROLE) {
+    ) external onlyRole(ADMIN_ROLE) {
         _setQuestionOptions(leagueId, matchId, questionId, optionIds, enabled);
-    }
-
-    function _setQuestionOptions(
-        bytes32 leagueId,
-        bytes32 matchId,
-        bytes32 questionId,
-        bytes32[] memory optionIds,
-        bool enabled
-    ) internal {
-        uint256 length = optionIds.length;
-        for (uint256 i = 0; i < length; i++) {
-            bytes32 optionId = optionIds[i];
-            optionEnabled[leagueId][matchId][questionId][optionId] = enabled;
-
-            emit QuestionOptionUpdated(leagueId, matchId, questionId, optionId, enabled);
-        }
     }
 
     function setPricePerVote(
@@ -156,10 +141,14 @@ contract ATWOVoting is
         bytes32 matchId,
         bytes32 questionId,
         uint256 _pricePerVote
-    ) public onlyRole(ADMIN_ROLE) {
+    ) external onlyRole(ADMIN_ROLE) {
         pricePerVote[leagueId][matchId][questionId] = _pricePerVote;
 
         emit PricePerVoteUpdated(leagueId, matchId, questionId, _pricePerVote);
+    }
+
+    function setUpgradeTimelockDelay(uint64 delay) external onlyRole(ADMIN_ROLE) {
+        _setUpgradeTimelockDelay(delay);
     }
 
     function vote(
@@ -168,7 +157,7 @@ contract ATWOVoting is
         bytes32 questionId,
         bytes32 optionId,
         uint256 votes
-    ) public whenNotPaused nonReentrant {
+    ) external whenNotPaused nonReentrant {
         // Enforce question is open
         if (!questionOpen[leagueId][matchId][questionId]) {
             revert QuestionNotOpen(leagueId, matchId, questionId);
@@ -198,11 +187,11 @@ contract ATWOVoting is
                                       VIEWS
     //////////////////////////////////////////////////////////////*/
 
-    function isQuestionOpen(bytes32 leagueId, bytes32 matchId, bytes32 questionId) public view returns (bool) {
+    function isQuestionOpen(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external view returns (bool) {
         return questionOpen[leagueId][matchId][questionId];
     }
 
-    function getPricePerVote(bytes32 leagueId, bytes32 matchId, bytes32 questionId) public view returns (uint256) {
+    function getPricePerVote(bytes32 leagueId, bytes32 matchId, bytes32 questionId) external view returns (uint256) {
         return pricePerVote[leagueId][matchId][questionId];
     }
 
@@ -211,15 +200,37 @@ contract ATWOVoting is
         bytes32 matchId,
         bytes32 questionId,
         bytes32 optionId
-    ) public view returns (bool) {
+    ) external view returns (bool) {
         return optionEnabled[leagueId][matchId][questionId][optionId];
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                          INTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    function _setQuestionOptions(
+        bytes32 leagueId,
+        bytes32 matchId,
+        bytes32 questionId,
+        bytes32[] memory optionIds,
+        bool enabled
+    ) internal {
+        uint256 length = optionIds.length;
+        for (uint256 i = 0; i < length; i++) {
+            bytes32 optionId = optionIds[i];
+            optionEnabled[leagueId][matchId][questionId][optionId] = enabled;
+
+            emit QuestionOptionUpdated(leagueId, matchId, questionId, optionId, enabled);
+        }
     }
 
     /*//////////////////////////////////////////////////////////////
                              UUPS UPGRADE FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {}
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(ADMIN_ROLE) {
+        _checkTimelock(newImplementation);
+    }
 }
 
 
