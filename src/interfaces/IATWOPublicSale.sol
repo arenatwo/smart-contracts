@@ -14,16 +14,33 @@ interface IATWOPublicSale {
     /**
      * @dev Sale lifecycle states
      */
-    enum ATWOSaleStatus { NotStarted, Live }
+    enum ATWOSaleStatus { NotStarted, Live, Ended }
 
     /*//////////////////////////////////////////////////////////////
                                    ERRORS
     //////////////////////////////////////////////////////////////*/
 
     /**
-     * @dev Thrown when sale is not started
+     * @dev Thrown when sale is not live (either not started or ended)
      */
-    error SaleNotStarted();
+    error SaleNotLive();
+
+    /**
+     * @dev Thrown when sale is currently live
+     */
+    error SaleLive();
+
+    /**
+     * @dev Thrown when sale has already started
+     */
+    error SaleAlreadyStarted();
+
+    /**
+     * @dev Thrown when times are invalid
+     * @param startTime Start timestamp
+     * @param endTime End timestamp
+     */
+    error InvalidTimes(uint64 startTime, uint64 endTime);
 
     /**
      * @dev Thrown when token is not allowed
@@ -66,6 +83,19 @@ interface IATWOPublicSale {
      */
     error InsufficientAtwoBalance(uint256 requestedAtwo, uint256 availableAtwo);
 
+    /**
+     * @dev Thrown when grace period has not passed
+     * @param currentTime Current timestamp
+     * @param deploymentTime Deployment timestamp
+     * @param gracePeriodEnd Grace period end timestamp
+     */
+    error GracePeriodNotPassed(uint64 currentTime, uint64 deploymentTime, uint64 gracePeriodEnd);
+
+    /**
+     * @dev Thrown when treasury is not set
+     */
+    error TreasuryNotSet();
+
     /*//////////////////////////////////////////////////////////////
                                     EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -76,10 +106,11 @@ interface IATWOPublicSale {
     event Purchased(address indexed user, address indexed paymentToken, uint256 amountPayment, uint256 purchasedAtwo);
 
     /**
-     * @dev Emitted when start time is updated
+     * @dev Emitted when times are updated
      * @param startTime Start timestamp (unix seconds)
+     * @param endTime End timestamp (unix seconds)
      */
-    event StartTimeUpdated(uint64 startTime);
+    event TimesUpdated(uint64 startTime, uint64 endTime);
 
     /**
      * @dev Emitted when hard cap is updated
@@ -145,10 +176,11 @@ interface IATWOPublicSale {
     function unpause() external;
 
     /**
-     * @notice Set the start time
+     * @notice Set the sale time window
      * @param _startTime Start timestamp (unix seconds)
+     * @param _endTime End timestamp (unix seconds)
      */
-    function setStartTime(uint64 _startTime) external;
+    function setTimes(uint64 _startTime, uint64 _endTime) external;
 
     /**
      * @notice Set the hard cap in ATWO units

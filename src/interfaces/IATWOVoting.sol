@@ -47,6 +47,11 @@ interface IATWOVoting {
      */
     error OptionNotEnabled(bytes32 leagueId, bytes32 matchId, bytes32 questionId, bytes32 optionId);
 
+    /**
+     * @dev Thrown when treasury is not set
+     */
+    error TreasuryNotSet();
+
     /*//////////////////////////////////////////////////////////////
                                   EVENTS
     //////////////////////////////////////////////////////////////*/
