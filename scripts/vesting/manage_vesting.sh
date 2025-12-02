@@ -8,7 +8,7 @@ set -euo pipefail
 ##   scripts/vesting/manage_vesting.sh <network> <action>
 ##
 ## Networks:
-##   bscTestnet | bscMainnet | ethMainnet | local
+##   testnet | mainnet | | local
 ##
 ## Actions:
 ##   set-schedule-batch
@@ -27,9 +27,8 @@ ACTION=${2:-}
 [[ -n "$NETWORK" && -n "$ACTION" ]] || { echo "Usage: $0 <network> <action>" >&2; exit 1; }
 
 case "$NETWORK" in
-  bscTestnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-  bscMainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
-  ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}" ;;
+  testnet) RPC_URL="${TESTNET_RPC_URL:-}" ;;
+  mainnet) RPC_URL="${MAINNET_RPC_URL:-}" ;;
   local)      RPC_URL="http://localhost:8545" ;;
   *) echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
@@ -42,9 +41,10 @@ get_recommended_gas_price() { local cur="$1"; local buf="${2:-20}"; local rec=$(
 
 TX_ARGS=()
 case "$NETWORK" in
-  bscTestnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 30); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
-  bscMainnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 20); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
-  ethMainnet) if [[ -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then TX_ARGS+=(--legacy --gas-price $(cast to-wei "$ETH_GAS_PRICE_GWEI" gwei)); fi ;;
+  testnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 30); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
+        ;;
+  mainnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 20); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
+        ;;
   local) : ;;
 esac
 

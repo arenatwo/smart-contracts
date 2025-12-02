@@ -5,9 +5,6 @@
     "ATWO",
     "ATWODistributor",
     "ATWOMemberNFT",
-    "ATWOOGPassRarity",
-    "ATWOOGPassSale",
-    "ATWOOGPassSimple",
     "ATWOPresale",
     "ATWOPublicSale",
     "ATWOStaking",
@@ -15,9 +12,5 @@
     "ATWOVesting",
     "ATWOVoting"
   ],
-  "addressesFiles": [
-    "addresses/ethMainnet.json",
-    "addresses/bscTestnet.json",
-    "addresses/bscMainnet.json"
-  ]
+  "addressesFiles": ["addresses/testnet.json", "addresses/mainnet.json"]
 }
