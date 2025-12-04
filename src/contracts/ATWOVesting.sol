@@ -122,9 +122,11 @@ contract ATWOVesting is
             revert InvalidSchedule(startTime, cliffDuration, vestingDuration);
         }
 
-        // Calculate new total obligations: subtract old total, add new total
-        uint256 oldTotal = schedule.total;
-        uint256 newTotalObligations = totalVestingObligations - oldTotal + total;
+        // Calculate new total obligations: only count unclaimed portions
+        // oldTotal represents the unclaimed part of the previous schedule
+        uint256 oldTotal = schedule.total - alreadyClaimed;
+        // newTotalObligations adjusts by removing old unclaimed and adding new unclaimed
+        uint256 newTotalObligations = totalVestingObligations - oldTotal + (total - alreadyClaimed);
 
         // Ensure contract balance can cover all vesting obligations
         uint256 contractBalance = vestedToken.balanceOf(address(this));
@@ -190,9 +192,11 @@ contract ATWOVesting is
                 revert InvalidSchedule(startTime, cliffDuration, vestingDuration);
             }
 
-            // Update total obligations: subtract old total, add new total
-            uint256 oldTotal = schedule.total;
-            newTotalObligations = newTotalObligations - oldTotal + total;
+            // Update total obligations: only count unclaimed portions
+            // oldTotal represents the unclaimed part of the previous schedule
+            uint256 oldTotal = schedule.total - alreadyClaimed;
+            // Adjust obligations: remove old unclaimed and add new unclaimed
+            newTotalObligations = newTotalObligations - oldTotal + (total - alreadyClaimed);
         }
 
         // Ensure contract balance can cover all vesting obligations after batch update
@@ -225,7 +229,7 @@ contract ATWOVesting is
 
     function setUpgradeTimelockDelay(uint64 delay) external onlyRole(ADMIN_ROLE) {
         _setUpgradeTimelockDelay(delay);
-    }
+    } 
 
     /*//////////////////////////////////////////////////////////////
                             EXTERNAL FUNCTIONS
@@ -236,6 +240,10 @@ contract ATWOVesting is
         if (amount == 0) revert NothingToClaim();
 
         scheduleByUser[msg.sender].claimed += amount;
+        
+        // Decrease total obligations by the claimed amount
+        totalVestingObligations -= amount;
+        
         vestedToken.safeTransfer(msg.sender, amount);
 
         emit Claimed(msg.sender, amount);
