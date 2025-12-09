@@ -34,6 +34,9 @@ contract ATWOPublicSale is
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     bytes32 public constant UNPAUSER_ROLE = keccak256("UNPAUSER_ROLE");
 
+    /// @dev Grace period duration (365 days)
+    uint64 public constant GRACE_PERIOD_DURATION = 365 days;
+
     /*//////////////////////////////////////////////////////////////
                                 VARIABLES
     //////////////////////////////////////////////////////////////*/
@@ -46,6 +49,11 @@ contract ATWOPublicSale is
 
     /// @dev Sale window
     uint64 public startTime;
+    /// @dev Sale window
+    uint64 public endTime;
+
+    /// @dev Deployment timestamp (unix seconds) - set during initialization
+    uint64 public deploymentTime;
 
     /// @dev Hard cap on total purchased ATWO
     uint256 public hardCapAtwo;
@@ -84,6 +92,7 @@ contract ATWOPublicSale is
         __ATWOUpgradeProxyTimelock_init(1 days);
 
         atwo = IERC20(atwoToken);
+        deploymentTime = uint64(block.timestamp);
 
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ADMIN_ROLE, admin);
@@ -103,9 +112,17 @@ contract ATWOPublicSale is
         _unpause(); 
     }
 
-    function setStartTime(uint64 _startTime) external onlyRole(ADMIN_ROLE) {
+    function setTimes(uint64 _startTime, uint64 _endTime) external onlyRole(ADMIN_ROLE) {
+        if (!(_startTime < _endTime)) revert InvalidTimes(_startTime, _endTime);
+        if (status() == IATWOPublicSale.ATWOSaleStatus.Live) revert SaleLive();
+        // Block changes after sale has started (prevents historical manipulation)
+        // Allow setting times if they haven't been set yet (startTime == 0) or if sale hasn't started
+        if (startTime != 0 && status() != IATWOPublicSale.ATWOSaleStatus.NotStarted) revert SaleAlreadyStarted();
+
         startTime = _startTime;
-        emit StartTimeUpdated(_startTime);
+        endTime = _endTime;
+
+        emit TimesUpdated(_startTime, _endTime);
     }
 
     function setHardCapAtwo(uint256 _hardCapAtwo) external onlyRole(ADMIN_ROLE) {
@@ -141,6 +158,16 @@ contract ATWOPublicSale is
     }
 
     function recover(address token, address to, uint256 amount) external onlyRole(ADMIN_ROLE) {
+        if (to == address(0)) revert ZeroAddress();
+        
+        // Calculate grace period end from actual deployment time
+        uint64 gracePeriodEnd = deploymentTime + GRACE_PERIOD_DURATION;
+        
+        // Ensure sufficient grace period has passed (365 days from deployment)
+        if (block.timestamp < gracePeriodEnd) {
+            revert GracePeriodNotPassed(uint64(block.timestamp), deploymentTime, gracePeriodEnd);
+        }
+        
         IERC20(token).safeTransfer(to, amount);
 
         emit Recover(token, to, amount);
@@ -151,7 +178,8 @@ contract ATWOPublicSale is
     //////////////////////////////////////////////////////////////*/
 
     function buyToken(address paymentToken, uint256 amountPayment) external nonReentrant whenNotPaused {
-        if (block.timestamp < startTime || startTime == 0) revert SaleNotStarted();
+        if (treasury == address(0)) revert TreasuryNotSet();
+        if (status() != IATWOPublicSale.ATWOSaleStatus.Live) revert SaleNotLive();
         if (!allowedToken[paymentToken]) revert TokenNotAllowed(paymentToken);
         if (amountPayment == 0) revert AmountZero();
 
@@ -190,9 +218,11 @@ contract ATWOPublicSale is
                                  VIEW FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
-    function status() external view returns (ATWOSaleStatus) {
+    function status() public view returns (ATWOSaleStatus) {
         if (block.timestamp < startTime) return ATWOSaleStatus.NotStarted;
-        return ATWOSaleStatus.Live;
+        if (block.timestamp <= endTime) return ATWOSaleStatus.Live;
+
+        return ATWOSaleStatus.Ended;
     }
 
     function purchasedAtwo(address user) external view returns (uint256) {

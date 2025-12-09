@@ -7,20 +7,14 @@ set -euo pipefail
 ## Usage:
 
 ## Networks:
-##   ethMainnet - Ethereum Mainnet
-##   bscTestnet - BSC Testnet
-##   bscMainnet - BSC Mainnet
+##   testnet - BSC Testnet
+##   mainnet - BSC Mainnet
 ##
 ##   scripts/public/deploy_public_sale.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
-## - Gas settings: EIP-1559 for Ethereum, legacy for BSC (required)
 ## - BSC gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
-## - Ethereum gas: Auto EIP-1559 or manual with ETH_GAS_PRICE_GWEI
-## - Optional: Set ETH_GAS_LIMIT for custom gas limit on Ethereum
-## - Optional: Set ETH_GAS_PRICE_GWEI for fixed gas price on Ethereum (overrides EIP-1559)
 
 # Colors
 RED='\033[0;31m'
@@ -43,16 +37,11 @@ show_help() {
     echo "  -f, --force     Skip confirmation"
     echo
     echo "Environment Variables:"
-    echo "  ETH_GAS_PRICE_GWEI    - Fixed gas price for Ethereum (overrides EIP-1559)"
-    echo "  BSC_GAS_PRICE_GWEI    - Fixed gas price for BSC networks"
-    echo "  ETH_GAS_LIMIT         - Custom gas limit for Ethereum"
-    echo "  GAS_PRICE_GWEI        - Legacy gas price for BSC (fallback)"
+    echo "  GAS_PRICE_GWEI    - Fixed gas price for BSC networks"
     echo
     echo "Examples:"
-    echo "  $0 bscTestnet"
-    echo "  $0 --dry-run ethMainnet"
-    echo "  ETH_GAS_PRICE_GWEI=25 $0 ethMainnet  # Use 25 gwei for Ethereum"
-    echo "  BSC_GAS_PRICE_GWEI=5 $0 bscMainnet  # Use 5 gwei for BSC"
+    echo "  $0 testnet"
+    echo "  GAS_PRICE_GWEI=5 $0 mainnet  # Use 5 gwei for BSC"
 }
 
 command -v forge >/dev/null 2>&1 || { print_error "forge not found. Install Foundry (foundryup)."; exit 1; }
@@ -83,24 +72,22 @@ fi
 RPC_URL=""
 RPC_FALLBACKS=()
 case "$NETWORK" in
-    testnet|bscTestnet) 
-        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+    testnet|testnet) 
+        RPC_URL="${TESTNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC testnet
         RPC_FALLBACKS=(
             "https://rpc.ankr.com/bsc_testnet_chapel"
             "https://data-seed-prebsc-1-s1.binance.org:8545"
             "https://data-seed-prebsc-2-s1.binance.org:8545"
         )
-        ;;
-    mainnet|bscMainnet) 
-        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+    mainnet|mainnet) 
+        RPC_URL="${MAINNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC mainnet
         RPC_FALLBACKS=(
             "https://bsc-dataseed1.binance.org"
             "https://bsc-dataseed2.binance.org"
             "https://rpc.ankr.com/bsc"
         )
-        ;;
     local)   RPC_URL="http://localhost:8545" ;;
     *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
 esac
@@ -145,7 +132,7 @@ if [[ "$NETWORK" != "local" ]]; then
         fi
         if [[ -z "$RPC_URL" ]]; then
             print_error "RPC URL not configured and all fallbacks failed for network: \"$NETWORK\""
-            print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
+            print_error "Set TESTNET_RPC_URL or MAINNET_RPC_URL in your .env"
             exit 1
         fi
     else
@@ -247,10 +234,10 @@ get_recommended_gas_price() {
 
 GAS_ARGS=()
 case "$NETWORK" in
-    bscTestnet)
+    testnet)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
+            GAS_PRICE_GWEI="$GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
@@ -265,11 +252,10 @@ case "$NETWORK" in
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-        ;;
-    bscMainnet)
+    mainnet)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
+            GAS_PRICE_GWEI="$GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
@@ -285,38 +271,8 @@ case "$NETWORK" in
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
         print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-        ;;
-    ethMainnet)
-        # Check if manual gas price is set
-        if [[ -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_PRICE_GWEI="$ETH_GAS_PRICE_GWEI"
-            GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-            print_status "Using manual gas price: ${GAS_PRICE_GWEI} gwei for Ethereum mainnet"
-            GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-        else
-            # Use EIP-1559 with current gas price monitoring
-            current_gas=$(get_current_gas_price "$RPC_URL")
-            if [[ -n "$current_gas" && "$current_gas" != "0" ]]; then
-                print_status "Current network gas price: ${current_gas} gwei"
-                recommended_gas=$(get_recommended_gas_price "$current_gas" 25)
-                print_status "Recommended gas price: ${recommended_gas} gwei (25% buffer)"
-                print_warning "If transactions get stuck, set ETH_GAS_PRICE_GWEI=${recommended_gas} for faster confirmation"
-            else
-                print_warning "Could not fetch current gas price. Using EIP-1559 with default settings."
-                print_warning "If transactions get stuck, set ETH_GAS_PRICE_GWEI=20 for faster confirmation"
-            fi
-            print_status "Using EIP-1559 transactions for Ethereum mainnet"
-            
-            # Optional: Add custom gas settings if needed
-            if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
-                GAS_ARGS=(--gas-limit "$ETH_GAS_LIMIT")
-                print_status "Using custom gas limit: $ETH_GAS_LIMIT"
-            fi
-        fi
-        ;;
     local)
         print_status "Using default gas settings for local network"
-        ;;
 esac
 
 # Function to attempt deployment with a given RPC URL

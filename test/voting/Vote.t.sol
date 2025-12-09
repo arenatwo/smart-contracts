@@ -4,12 +4,37 @@ pragma solidity 0.8.22;
 import {ATWOVotingBaseTest} from "./helpers/ATWOVotingBase.t.sol";
 import {IATWOVoting} from "../../src/interfaces/IATWOVoting.sol";
 import {ATWO} from "../../src/contracts/ATWO.sol";
+import {ATWOVoting} from "../../src/contracts/ATWOVoting.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract ATWOVotingVoteTest is ATWOVotingBaseTest {
     
     /*//////////////////////////////////////////////////////////////
                            NEGATIVE TESTS
     //////////////////////////////////////////////////////////////*/
+
+    // Vote reverts when treasury is not set
+    function test_Vote_Reverts_TreasuryNotSet() public {
+        // Create a fresh voting contract without treasury
+        ATWOVoting impl = new ATWOVoting();
+        bytes memory initData = abi.encodeCall(ATWOVoting.initialize, (address(atwo), admin));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        ATWOVoting freshVoting = ATWOVoting(address(proxy));
+        
+        // Configure voting question but don't set treasury
+        vm.startPrank(admin);
+        freshVoting.openQuestion(LEAGUE_ID, MATCH_ID, QUESTION_ID);
+        freshVoting.setPricePerVote(LEAGUE_ID, MATCH_ID, QUESTION_ID, 1 ether);
+        freshVoting.setQuestionOption(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), true);
+        vm.stopPrank();
+        
+        // Try to vote without treasury set
+        vm.startPrank(user);
+        ATWO(address(atwo)).approve(address(freshVoting), type(uint256).max);
+        vm.expectRevert(IATWOVoting.TreasuryNotSet.selector);
+        freshVoting.vote(LEAGUE_ID, MATCH_ID, QUESTION_ID, bytes32(uint256(1)), 1);
+        vm.stopPrank();
+    }
 
     // Vote reverts when question not open
     function test_Vote_Reverts_QuestionNotOpen() public {

@@ -8,7 +8,7 @@ set -euo pipefail
 ##   scripts/vesting/upgrade_vesting.sh <network>
 ##
 ## Networks:
-##   bscTestnet | bscMainnet | ethMainnet | local
+##   testnet | mainnet | | local
 ##
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -22,29 +22,25 @@ command -v forge >/dev/null 2>&1 || { print_error "forge not found. Install Foun
 if [[ -f .env ]]; then set -a; source .env; set +a; else print_warning ".env not found. Proceeding"; fi
 
 NETWORK=${1:-}
-[[ -n "$NETWORK" ]] || { print_error "Network must be specified (bscTestnet|bscMainnet|ethMainnet|local)"; exit 1; }
 
 RPC_FALLBACKS=()
 case "$NETWORK" in
-  bscTestnet) 
-    RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+  testnet) 
+    RPC_URL="${TESTNET_RPC_URL:-}"
     # Fallback RPC endpoints for BSC testnet
     RPC_FALLBACKS=(
       "https://rpc.ankr.com/bsc_testnet_chapel"
       "https://data-seed-prebsc-1-s1.binance.org:8545"
       "https://data-seed-prebsc-2-s1.binance.org:8545"
     )
-    ;;
-  bscMainnet) 
-    RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+  mainnet) 
+    RPC_URL="${MAINNET_RPC_URL:-}"
     # Fallback RPC endpoints for BSC mainnet
     RPC_FALLBACKS=(
       "https://bsc-dataseed1.binance.org"
       "https://bsc-dataseed2.binance.org"
       "https://rpc.ankr.com/bsc"
     )
-    ;;
-  ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}" ;;
   local)      RPC_URL="http://localhost:8545" ;;
   *) print_error "Unknown network: $NETWORK"; exit 1 ;;
 esac
@@ -131,12 +127,10 @@ get_recommended_gas_price() { local cur="$1"; local buf="${2:-20}"; local rec=$(
 
 GAS_ARGS=()
 case "$NETWORK" in
-  bscTestnet)
+  testnet)
     cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 30); GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI");;
-  bscMainnet)
+  mainnet)
     cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 20); GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI");;
-  ethMainnet)
-    if [[ -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then GAS_WEI=$(cast to-wei $ETH_GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI"); fi ;;
   local) : ;;
 esac
 

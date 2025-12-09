@@ -52,7 +52,8 @@ contract ATWOStaking is
      *
      * Notes:
      * - A window is considered scheduled when both values are non-zero and startTime < endTime.
-     * - Staking is allowed only within [startTime, endTime]. Unstaking is blocked during this interval.
+     * - Staking is allowed only within [startTime, endTime) (inclusive start, exclusive end).
+     * - Unstaking is blocked during [startTime, endTime) interval.
      */
     struct LeagueWindow {
         uint64 startTime; 
@@ -227,7 +228,7 @@ contract ATWOStaking is
         // Ensure the league is scheduled and currently active
         LeagueWindow memory leagueWindow = leagueWindowById[leagueId];
         if (leagueWindow.startTime == 0 || leagueWindow.endTime == 0) revert LeagueNotScheduled(leagueId);
-        if (block.timestamp < leagueWindow.startTime || block.timestamp > leagueWindow.endTime) {
+        if (block.timestamp < leagueWindow.startTime || block.timestamp >= leagueWindow.endTime) {
             revert LeagueNotActive(leagueId, leagueWindow.startTime, leagueWindow.endTime, uint64(block.timestamp));
         }
 
@@ -280,7 +281,7 @@ contract ATWOStaking is
         // Unstaking is only allowed when the league is not in progress
         LeagueWindow memory leagueWindow = leagueWindowById[leagueId];
         if (leagueWindow.startTime != 0 && leagueWindow.endTime != 0) {
-            if (block.timestamp >= leagueWindow.startTime && block.timestamp <= leagueWindow.endTime) {
+            if (block.timestamp >= leagueWindow.startTime && block.timestamp < leagueWindow.endTime) {
                 revert LeagueInProgress(leagueId, leagueWindow.startTime, leagueWindow.endTime, uint64(block.timestamp));
             }
         }

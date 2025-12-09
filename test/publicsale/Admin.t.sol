@@ -40,10 +40,84 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                                 SETTERS
     //////////////////////////////////////////////////////////////*/
 
-    // Admin sets sale start time
-    function test_Admin_SetStartTime() public {
+    // Admin sets sale times
+    function test_Admin_SetTimes() public {
+        // Create fresh sale to be able to set times
+        ATWOPublicSale impl = new ATWOPublicSale();
+        bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(atwo), admin));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        ATWOPublicSale s = ATWOPublicSale(address(proxy));
+
         vm.prank(admin);
-        sale.setStartTime(uint64(block.timestamp + 10));
+        s.setTimes(uint64(block.timestamp + 10), uint64(block.timestamp + 100));
+        
+        assertEq(s.startTime(), uint64(block.timestamp + 10));
+        assertEq(s.endTime(), uint64(block.timestamp + 100));
+    }
+
+    // SetTimes reverts when start time >= end time
+    function test_SetTimes_Reverts_InvalidTimes() public {
+        uint64 startTime = uint64(block.timestamp + 100);
+        uint64 endTime = uint64(block.timestamp + 50); // end before start
+        
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(IATWOPublicSale.InvalidTimes.selector, startTime, endTime));
+        sale.setTimes(startTime, endTime);
+    }
+
+    // SetTimes reverts when sale is live
+    function test_SetTimes_Reverts_SaleLive() public {
+        // Sale is already live in base test setup
+        assertTrue(sale.status() == IATWOPublicSale.ATWOSaleStatus.Live);
+        
+        vm.prank(admin);
+        vm.expectRevert(IATWOPublicSale.SaleLive.selector);
+        sale.setTimes(uint64(block.timestamp + 100), uint64(block.timestamp + 200));
+    }
+
+    // SetTimes reverts when sale has already started
+    function test_SetTimes_Reverts_SaleAlreadyStarted() public {
+        // Create fresh sale
+        ATWOPublicSale impl = new ATWOPublicSale();
+        bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(atwo), admin));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        ATWOPublicSale s = ATWOPublicSale(address(proxy));
+
+        // Set initial times
+        vm.prank(admin);
+        s.setTimes(uint64(block.timestamp + 10), uint64(block.timestamp + 100));
+
+        // Warp to after end (sale ended)
+        vm.warp(block.timestamp + 150);
+        assertTrue(s.status() == IATWOPublicSale.ATWOSaleStatus.Ended);
+
+        // Try to set times again - should fail because sale already started
+        vm.prank(admin);
+        vm.expectRevert(IATWOPublicSale.SaleAlreadyStarted.selector);
+        s.setTimes(uint64(block.timestamp + 200), uint64(block.timestamp + 300));
+    }
+
+    // SetTimes succeeds when sale not started yet
+    function test_SetTimes_Succeeds_BeforeStart() public {
+        // Create fresh sale
+        ATWOPublicSale impl = new ATWOPublicSale();
+        bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(atwo), admin));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        ATWOPublicSale s = ATWOPublicSale(address(proxy));
+
+        // Set initial times
+        vm.prank(admin);
+        s.setTimes(uint64(block.timestamp + 10), uint64(block.timestamp + 100));
+
+        // Should still be NotStarted
+        assertTrue(s.status() == IATWOPublicSale.ATWOSaleStatus.NotStarted);
+
+        // Update times before sale starts - should succeed
+        vm.prank(admin);
+        s.setTimes(uint64(block.timestamp + 20), uint64(block.timestamp + 200));
+
+        assertEq(s.startTime(), uint64(block.timestamp + 20));
+        assertEq(s.endTime(), uint64(block.timestamp + 200));
     }
 
     // Admin sets hard cap in ATWO
@@ -96,8 +170,8 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                                   VIEWS
     //////////////////////////////////////////////////////////////*/
 
-    // Status returns NotStarted then Live over time
-    function test_Status_Returns_NotStarted_Live() public {
+    // Status returns NotStarted, Live, then Ended over time
+    function test_Status_Returns_NotStarted_Live_Ended() public {
         // fresh proxy to control start time
         ATWOPublicSale impl = new ATWOPublicSale();
         bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(atwo), admin));
@@ -105,12 +179,15 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
         ATWOPublicSale s = ATWOPublicSale(address(proxy));
 
         vm.prank(admin);
-        s.setStartTime(uint64(block.timestamp + 100));
+        s.setTimes(uint64(block.timestamp + 100), uint64(block.timestamp + 200));
 
         assertEq(uint8(s.status()), uint8(IATWOPublicSale.ATWOSaleStatus.NotStarted));
 
         vm.warp(block.timestamp + 150);
         assertEq(uint8(s.status()), uint8(IATWOPublicSale.ATWOSaleStatus.Live));
+
+        vm.warp(block.timestamp + 250);
+        assertEq(uint8(s.status()), uint8(IATWOPublicSale.ATWOSaleStatus.Ended));
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -129,6 +206,70 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
                               RECOVER
     //////////////////////////////////////////////////////////////*/
 
+    // Recover reverts when grace period has not passed
+    function test_Recover_Reverts_GracePeriodNotPassed() public {
+        // Seed contract with additional ATWO
+        uint256 seedAmount = 1_000e18;
+        vm.startPrank(admin);
+        atwo.approve(address(sale), type(uint256).max);
+        sale.seed(seedAmount);
+        vm.stopPrank();
+
+        address recipient = makeAddr("recipient");
+        uint256 recoverAmount = 500e18;
+        
+        uint64 deploymentTime = sale.deploymentTime();
+        uint64 gracePeriodEnd = deploymentTime + sale.GRACE_PERIOD_DURATION();
+        uint64 currentTime = uint64(block.timestamp);
+        
+        // Try to recover before grace period ends
+        vm.prank(admin);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IATWOPublicSale.GracePeriodNotPassed.selector,
+                currentTime,
+                deploymentTime,
+                gracePeriodEnd
+            )
+        );
+        sale.recover(address(atwo), recipient, recoverAmount);
+    }
+
+    // Recover succeeds after grace period has passed (365 days)
+    function test_Recover_Succeeds_AfterGracePeriod() public {
+        // Seed contract with additional ATWO
+        uint256 seedAmount = 1_000e18;
+        vm.startPrank(admin);
+        atwo.approve(address(sale), type(uint256).max);
+        sale.seed(seedAmount);
+        vm.stopPrank();
+
+        address recipient = makeAddr("recipient");
+        uint256 recoverAmount = 500e18;
+        uint256 before = atwo.balanceOf(recipient);
+
+        // Warp past grace period (365 days)
+        uint64 deploymentTime = sale.deploymentTime();
+        vm.warp(deploymentTime + sale.GRACE_PERIOD_DURATION());
+
+        vm.prank(admin);
+        sale.recover(address(atwo), recipient, recoverAmount);
+
+        uint256 afterBal = atwo.balanceOf(recipient);
+        assertEq(afterBal - before, recoverAmount);
+    }
+
+    // Recover reverts when recipient is zero address
+    function test_Recover_Reverts_ZeroAddress() public {
+        // Warp past grace period first
+        uint64 deploymentTime = sale.deploymentTime();
+        vm.warp(deploymentTime + sale.GRACE_PERIOD_DURATION());
+
+        vm.prank(admin);
+        vm.expectRevert(IATWOPublicSale.ZeroAddress.selector);
+        sale.recover(address(atwo), address(0), 100e18);
+    }
+
     // Recover transfers ATWO tokens from contract to recipient
     function test_Recover_Succeeds_TransfersATWO() public {
         // Seed contract with additional ATWO
@@ -141,6 +282,10 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
         address recipient = makeAddr("recipient");
         uint256 recoverAmount = 500e18;
         uint256 before = atwo.balanceOf(recipient);
+
+        // Warp past grace period
+        uint64 deploymentTime = sale.deploymentTime();
+        vm.warp(deploymentTime + sale.GRACE_PERIOD_DURATION());
 
         vm.prank(admin);
         sale.recover(address(atwo), recipient, recoverAmount);
@@ -160,6 +305,10 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
         uint256 recoverAmount = 500e18;
         uint256 before = usdt.balanceOf(recipient);
 
+        // Warp past grace period
+        uint64 deploymentTime = sale.deploymentTime();
+        vm.warp(deploymentTime + sale.GRACE_PERIOD_DURATION());
+
         vm.prank(admin);
         sale.recover(address(usdt), recipient, recoverAmount);
 
@@ -171,6 +320,10 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
     function test_Recover_Reverts_NotAdmin() public {
         address recipient = makeAddr("recipient");
         bytes32 adminRole = sale.ADMIN_ROLE();
+        
+        // Warp past grace period
+        uint64 deploymentTime = sale.deploymentTime();
+        vm.warp(deploymentTime + sale.GRACE_PERIOD_DURATION());
         
         vm.prank(user);
         vm.expectRevert(
@@ -196,6 +349,10 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
         uint256 contractBalance = atwo.balanceOf(address(sale));
         uint256 before = atwo.balanceOf(recipient);
 
+        // Warp past grace period
+        uint64 deploymentTime = sale.deploymentTime();
+        vm.warp(deploymentTime + sale.GRACE_PERIOD_DURATION());
+
         vm.prank(admin);
         sale.recover(address(atwo), recipient, contractBalance);
 
@@ -213,6 +370,10 @@ contract ATWOPublicSaleAdminTest is ATWOPublicSaleBaseTest {
 
         address recipient = makeAddr("recipient");
         uint256 before = usdt.balanceOf(recipient);
+
+        // Warp past grace period
+        uint64 deploymentTime = sale.deploymentTime();
+        vm.warp(deploymentTime + sale.GRACE_PERIOD_DURATION());
 
         vm.prank(admin);
         sale.recover(address(usdt), recipient, stuckAmount);

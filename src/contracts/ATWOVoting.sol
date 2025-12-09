@@ -158,6 +158,9 @@ contract ATWOVoting is
         bytes32 optionId,
         uint256 votes
     ) external whenNotPaused nonReentrant {
+        // Enforce treasury is set
+        if (treasury == address(0)) revert TreasuryNotSet();
+        
         // Enforce question is open
         if (!questionOpen[leagueId][matchId][questionId]) {
             revert QuestionNotOpen(leagueId, matchId, questionId);

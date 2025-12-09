@@ -3,6 +3,8 @@ pragma solidity 0.8.22;
 
 import {ATWOPublicSaleBaseTest} from "./helpers/ATWOPublicSaleBase.t.sol";
 import {IATWOPublicSale} from "../../src/interfaces/IATWOPublicSale.sol";
+import {ATWOPublicSale} from "../../src/contracts/ATWOPublicSale.sol";
+import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
 
@@ -10,12 +12,46 @@ contract ATWOPublicSaleBuyTest is ATWOPublicSaleBaseTest {
                                  NEGATIVE
     //////////////////////////////////////////////////////////////*/
 
+    // Buy reverts if treasury is not set
+    function test_Revert_TreasuryNotSet() public {
+        // Create a fresh sale contract without treasury
+        ATWOPublicSale impl = new ATWOPublicSale();
+        bytes memory initData = abi.encodeCall(ATWOPublicSale.initialize, (address(atwo), admin));
+        ERC1967Proxy proxy = new ERC1967Proxy(address(impl), initData);
+        ATWOPublicSale freshSale = ATWOPublicSale(address(proxy));
+        
+        // Configure sale but don't set treasury
+        vm.startPrank(admin);
+        freshSale.setTimes(uint64(block.timestamp), uint64(block.timestamp + 1000));
+        freshSale.setTokenAllowed(address(usdt), true);
+        freshSale.setTokenPrice(address(usdt), 1e18);
+        atwo.approve(address(freshSale), type(uint256).max);
+        freshSale.seed(1000e18);
+        vm.stopPrank();
+        
+        // Try to buy without treasury set
+        vm.startPrank(user);
+        usdt.approve(address(freshSale), type(uint256).max);
+        vm.expectRevert(IATWOPublicSale.TreasuryNotSet.selector);
+        freshSale.buyToken(address(usdt), 100e18);
+        vm.stopPrank();
+    }
+
     // Buy reverts if sale not started
     function test_Revert_BeforeStart() public {
         // Warp to just before configured start time
         uint64 st = sale.startTime();
         vm.warp(uint256(st) - 1);
-        vm.expectRevert(IATWOPublicSale.SaleNotStarted.selector);
+        vm.expectRevert(IATWOPublicSale.SaleNotLive.selector);
+        sale.buyToken(address(usdt), 1);
+    }
+
+    // Buy reverts if sale has ended
+    function test_Revert_AfterEnd() public {
+        // Warp to after configured end time
+        uint64 et = sale.endTime();
+        vm.warp(uint256(et) + 1);
+        vm.expectRevert(IATWOPublicSale.SaleNotLive.selector);
         sale.buyToken(address(usdt), 1);
     }
 

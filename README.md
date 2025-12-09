@@ -1,11 +1,11 @@
 # Arena Two Smart Contracts
 
-Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Membership NFT, Staking, Voting, OGPass NFT and Sale, Presale, Public Sale, and Distributor.
+Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Membership NFT, Staking, Voting, Presale, Public Sale, and Distributor.
 
 ## Requirements
 
 - Foundry (forge, cast, anvil). Install: https://book.getfoundry.sh/getting-started/installation
-- A .env file with at least `DEPLOYER_PRIVATE_KEY` and network RPCs (e.g. `BSC_TESTNET_RPC_URL`, `BSC_MAINNET_RPC_URL`). Foundry auto-loads `.env` [[memory:8749822]].
+- A .env file with at least `DEPLOYER_PRIVATE_KEY` and network RPCs (e.g. `TESTNET_RPC_URL`, `MAINNET_RPC_URL`). Foundry auto-loads `.env` [[memory:8749822]].
 
 ## Project structure
 
@@ -14,15 +14,13 @@ Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Me
   - `ATWOMemberNFT.sol`: ERC721 membership token (UUPS)
   - `ATWOStaking.sol`: staking contract (UUPS); requires member NFT and league window
   - `ATWOVoting.sol`: voting contract (UUPS); ATWO per-vote pricing, event-only tally
-  - `ATWOOGPass.sol`: OGPass ERC721 NFT (UUPS)
-  - `ATWOOGPassSale.sol`: OGPass sale contract (UUPS)
   - `ATWOPresale.sol`: Token presale (UUPS)
   - `ATWOPublicSale.sol`: Token public sale (UUPS)
   - `ATWODistributor.sol`: Token distributor/claimer (UUPS)
 - `src/interfaces/`: shared interfaces, custom errors, and events
 - `test/`: tests grouped by contract (`staking/`, `token/`, `membership/`, `voting/`)
 - `script/`: per-contract Forge scripts in Solidity (`token/`, `membership/`, `staking/`, `voting/`)
-- `scripts/`: shell wrappers to deploy/upgrade/manage each contract (token, membership, staking, voting, ogpass, presale, public, distributor)
+- `scripts/`: shell wrappers to deploy/upgrade/manage each contract (token, membership, staking, voting, presale, public, distributor)
 
 ## Quickstart
 
@@ -41,7 +39,7 @@ forge build
 3. Create `.env`
 
 ```bash
-cp .env.example .env  # if available, otherwise create one with DEPLOYER_PRIVATE_KEY and ETH_RPC_URL
+cp .env.example .env  # if available, otherwise create one with DEPLOYER_PRIVATE_KEY and RPC URLs
 ```
 
 4. (Optional) Add RPC aliases to `foundry.toml`
@@ -49,8 +47,8 @@ cp .env.example .env  # if available, otherwise create one with DEPLOYER_PRIVATE
 ```toml
 [rpc_endpoints]
 # Example aliases (adjust for BNB Chain)
-testnet = "${BSC_TESTNET_RPC_URL}"
-mainnet = "${BSC_MAINNET_RPC_URL}"
+testnet = "${TESTNET_RPC_URL}"
+mainnet = "${MAINNET_RPC_URL}"
 ```
 
 5. Run tests
@@ -126,13 +124,6 @@ bash scripts/voting/manage_voting.sh testnet     # configuration
 bash scripts/voting/upgrade_voting.sh testnet
 ```
 
-### OGPass
-
-```bash
-bash scripts/ogpass/deploy_ogpass.sh testnet
-bash scripts/ogpass/deploy_ogpass_sale.sh testnet
-```
-
 ### Sales
 
 ```bash
@@ -160,9 +151,9 @@ Environment variables in `.env`:
 
 ```bash
 DEPLOYER_PRIVATE_KEY=0x...
-BSC_TESTNET_RPC_URL=https://...
-BSC_MAINNET_RPC_URL=https://...
-ETHERSCAN_API_KEY=...
+TESTNET_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545
+MAINNET_RPC_URL=https://bsc-dataseed.binance.org
+BSCSCAN_API_KEY=...
 ```
 
 Wallet prep:
@@ -175,11 +166,9 @@ Wallet prep:
 2. Membership NFT (ATWOMemberNFT)
 3. Staking (ATWOStaking)
 4. Voting (ATWOVoting)
-5. OGPass (ATWOOGPass)
-6. OGPass Sale (ATWOOGPassSale)
-7. Presale (ATWOPresale)
-8. Public Sale (ATWOPublicSale)
-9. Distributor (ATWODistributor)
+5. Presale (ATWOPresale)
+6. Public Sale (ATWOPublicSale)
+7. Distributor (ATWODistributor)
 
 ### Deployment Scripts (wrappers)
 
@@ -197,10 +186,6 @@ bash scripts/staking/deploy_staking.sh testnet
 
 # Voting
 bash scripts/voting/deploy_voting.sh testnet
-
-# OGPass
-bash scripts/ogpass/deploy_ogpass.sh testnet
-bash scripts/ogpass/deploy_ogpass_sale.sh testnet
 
 # Sales
 bash scripts/presale/deploy_presale.sh testnet
@@ -232,17 +217,6 @@ Configure each contract as needed via admin functions:
   - `setPricePerVote(uint256)`
   - `openQuestion(...)` / `closeQuestion(...)`
 
-- ATWOOGPass
-
-  - `setBaseURI(string)` (optional)
-
-- ATWOOGPassSale
-
-  - `setTokenAllowed(address token, bool allowed)`
-  - `setPrice(address paymentToken, PassType passType, uint256 price)`
-  - `setSupply(PassType passType, uint256 supply)`
-  - `setStartTime(PassType passType, uint64 startTime)`
-
 - ATWOPresale / ATWOPublicSale
 
   - Presale (ATWOPresale)
@@ -272,12 +246,11 @@ Roles and Pausables:
 
 ### Verification and Validation
 
-- Verify contracts on the appropriate explorer (Etherscan/BscScan) using Foundry’s verification or external tools.
+- Verify contracts on the appropriate explorer (Etherscan/BscScan) using Foundry's verification or external tools.
 - Smoke tests post-deploy:
   - Membership mint and token URI reads
   - Staking stake/unstake within/outside windows
   - Voting price read and basic open/close question flow
-  - OGPass sale: allow token, set price/supply/start, buy flow
 
 ### Parameters by Contract (Quick Reference)
 
@@ -291,16 +264,10 @@ Roles and Pausables:
   - Requires: treasury (if used), price per vote
   - Key Ops: open/close questions
 
-- ATWOOGPassSale
-
-  - Requires: `ATWOOGPass` address in `initialize`
-  - Must set: allowed payment tokens, price per `PassType`, supply per `PassType`, start time per `PassType`
-
 - Sales (Presale/Public)
 
   - Presale (ATWOPresale)
     - Requires: treasury address, time window (start/end), allowed tokens, price per token, hard cap (optional)
-    
   - Public Sale (ATWOPublicSale)
     - Requires: ATWO token address in `initialize`, start time, allowed tokens, price per token, hard cap (optional), seeded ATWO balance
 
@@ -340,9 +307,9 @@ Foundry loads `.env` automatically [[memory:8749822]]. Recommended keys:
 | Key                    | Required | Example                                          |
 | ---------------------- | -------- | ------------------------------------------------ |
 | `DEPLOYER_PRIVATE_KEY` | Yes      | `0xabc...`                                       |
-| `BSC_TESTNET_RPC_URL`  | Yes      | `https://data-seed-prebsc-1-s1.binance.org:8545` |
-| `BSC_MAINNET_RPC_URL`  | Yes      | `https://bsc-dataseed.binance.org`               |
-| `ETHERSCAN_API_KEY`    | Optional | `ABCDEFG...`                                     |
+| `TESTNET_RPC_URL`      | Yes      | `https://data-seed-prebsc-1-s1.binance.org:8545` |
+| `MAINNET_RPC_URL`      | Yes      | `https://bsc-dataseed.binance.org`               |
+| `BSCSCAN_API_KEY`      | Optional | `ABCDEFG...`                                     |
 
 ## Roles and permissions
 

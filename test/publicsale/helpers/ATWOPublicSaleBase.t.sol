@@ -44,7 +44,7 @@ abstract contract ATWOPublicSaleBaseTest is Test {
 
         // Configure sale
         vm.startPrank(admin);
-        sale.setStartTime(uint64(block.timestamp + 1));
+        sale.setTimes(uint64(block.timestamp + 1), uint64(block.timestamp + 1000));
         sale.setHardCapAtwo(10_000_000e18);
         sale.setTokenAllowed(address(usdt), true);
         sale.setTokenPrice(address(usdt), 1e18); // 1 USDT per 1 ATWO

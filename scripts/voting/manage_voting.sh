@@ -7,9 +7,8 @@ set -euo pipefail
 ## Usage:
 
 ## Networks:
-##   ethMainnet - Ethereum Mainnet
-##   bscTestnet - BSC Testnet
-##   bscMainnet - BSC Mainnet
+##   testnet - BSC Testnet
+##   mainnet - BSC Mainnet
 ##
 ##   scripts/voting/manage_voting.sh <network> <action>
 ##
@@ -21,12 +20,7 @@ set -euo pipefail
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
-## - Gas settings: EIP-1559 for Ethereum, legacy for BSC (required)
 ## - BSC gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
-## - Ethereum gas: Auto EIP-1559 or manual with ETH_GAS_PRICE_GWEI
-## - Optional: Set ETH_GAS_LIMIT for custom gas limit on Ethereum
-## - Optional: Set ETH_GAS_PRICE_GWEI for fixed gas price on Ethereum (overrides EIP-1559)
 
 # Colors (match deploy/upgrade style)
 RED='\033[0;31m'
@@ -56,9 +50,9 @@ fi
 # Resolve RPC and tx type
 case "$NETWORK" in
   testnet)
-    RPC_URL="${BSC_TESTNET_RPC_URL:-}" ; ;;
+    RPC_URL="${TESTNET_RPC_URL:-}" ; ;;
   mainnet)
-    RPC_URL="${BSC_MAINNET_RPC_URL:-}" ; ;;
+    RPC_URL="${MAINNET_RPC_URL:-}" ; ;;
   *)
     echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
@@ -89,10 +83,10 @@ get_recommended_gas_price() {
 
 TX_ARGS=()
 case "$NETWORK" in
-    bscTestnet)
+    testnet)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
+            GAS_GWEI="$GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
@@ -106,10 +100,10 @@ case "$NETWORK" in
         fi
         TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
         ;;
-    bscMainnet)
+    mainnet)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
+            GAS_GWEI="$GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
@@ -123,33 +117,8 @@ case "$NETWORK" in
         fi
         TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
         ;;
-    ethMainnet)
-        # Check if manual gas price is set
-        if [[ -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_GWEI="$ETH_GAS_PRICE_GWEI"
-            TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
-            print_status "Using manual gas price: ${GAS_GWEI} gwei for Ethereum mainnet"
-        else
-            # Use EIP-1559 with current gas price monitoring
-            current_gas=$(get_current_gas_price "$RPC_URL")
-            if [[ "$current_gas" != "0" ]]; then
-                print_status "Current network gas price: ${current_gas} gwei"
-                recommended_gas=$(get_recommended_gas_price "$current_gas" 25)
-                print_status "Recommended gas price: ${recommended_gas} gwei (25% buffer)"
-                print_warning "If transactions get stuck, set ETH_GAS_PRICE_GWEI=${recommended_gas} for faster confirmation"
-            fi
-            print_status "Using EIP-1559 transactions for Ethereum mainnet"
-            
-            # Optional: Add custom gas settings if needed
-            if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
-                TX_ARGS+=(--gas-limit "$ETH_GAS_LIMIT")
-                print_status "Using custom gas limit: $ETH_GAS_LIMIT"
-            fi
-        fi
-        ;;
     local)
         print_status "Using default gas settings for local network"
-        ;;
 esac
 
 DEPLOYER_ADDR=$(cast wallet address --private-key "$DEPLOYER_PRIVATE_KEY")
@@ -162,19 +131,11 @@ print_header() {
   print_status "Deployer: ${DEPLOYER_ADDR}"
   print_status "Contract: <resolved in script>"
   case "$NETWORK" in
-    bscTestnet|bscMainnet)
+    testnet|mainnet)
       print_status "Tx Type: legacy (BSC requirement)"
       print_status "Gas (gwei): ${GAS_GWEI}"
-      ;;
-    ethMainnet)
-      print_status "Tx Type: EIP-1559"
-      if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then
-        print_status "Gas Limit: ${ETH_GAS_LIMIT}"
-      fi
-      ;;
     local)
       print_status "Tx Type: default"
-      ;;
   esac
   print_status "Action: ${ACTION}"
   echo
