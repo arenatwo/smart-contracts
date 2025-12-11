@@ -76,7 +76,7 @@ RPC_ARG=(--rpc-url "$NETWORK")
 RPC_URL=""
 RPC_FALLBACKS=()
 case "$NETWORK" in
-    testnet|testnet) 
+    testnet)
         RPC_URL="${TESTNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC testnet
         RPC_FALLBACKS=(
@@ -84,7 +84,8 @@ case "$NETWORK" in
             "https://data-seed-prebsc-1-s1.binance.org:8545"
             "https://data-seed-prebsc-2-s1.binance.org:8545"
         )
-    mainnet|mainnet) 
+        ;;
+    mainnet)
         RPC_URL="${MAINNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC mainnet
         RPC_FALLBACKS=(
@@ -92,6 +93,7 @@ case "$NETWORK" in
             "https://bsc-dataseed2.binance.org"
             "https://rpc.ankr.com/bsc"
         )
+        ;;
     local)   RPC_URL="http://localhost:8545" ;;
     *)       print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
 esac
@@ -257,6 +259,7 @@ case "$NETWORK" in
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
     mainnet)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
@@ -276,8 +279,10 @@ case "$NETWORK" in
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
         print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
     local)
         print_status "Using default gas settings for local network"
+        ;;
 esac
 # Function to attempt upgrade with a given RPC URL
 attempt_upgrade() {

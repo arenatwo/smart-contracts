@@ -201,6 +201,19 @@
     },
     {
       "type": "function",
+      "name": "lastUpgradeTime",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "pause",
       "inputs": [],
       "outputs": [],
@@ -375,6 +388,19 @@
     },
     {
       "type": "function",
+      "name": "setUpgradeTimelockDelay",
+      "inputs": [
+        {
+          "name": "delay",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
       "name": "supportsInterface",
       "inputs": [
         {
@@ -411,6 +437,19 @@
       "inputs": [],
       "outputs": [],
       "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "upgradeTimelockDelay",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -615,6 +654,19 @@
     },
     {
       "type": "event",
+      "name": "UpgradeTimelockDelayUpdated",
+      "inputs": [
+        {
+          "name": "newDelay",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
       "name": "Upgraded",
       "inputs": [
         {
@@ -780,6 +832,27 @@
           "name": "slot",
           "type": "bytes32",
           "internalType": "bytes32"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "UpgradeNotAuthorized",
+      "inputs": [
+        {
+          "name": "requestedImplementation",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "earliestUpgradeTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "currentTime",
+          "type": "uint64",
+          "internalType": "uint64"
         }
       ]
     },

@@ -227,6 +227,7 @@ case "$NETWORK" in
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
     mainnet)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
@@ -246,8 +247,10 @@ case "$NETWORK" in
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
         print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
     local)
         print_status "Using default gas settings for local network"
+        ;;
 esac
 
 # Function to attempt upgrade with a given RPC URL

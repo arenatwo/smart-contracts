@@ -16,7 +16,7 @@ library NetworkAddresses {
     }
 
     function stableToken() internal view returns (address) {
-        if (block.chainid == 97) return 0x27813F7EF9A5A65966641356db1D075AD5A871F6;
+        if (block.chainid == 97) return address(0);
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
@@ -24,14 +24,14 @@ library NetworkAddresses {
 
     function staking() internal view returns (address) {
         if (block.chainid == 97) return 0xB16E1aE9af6Cc69e62F9f7F33eDe9efec60B5C77;
-        if (block.chainid == 56) return address(0);
+        if (block.chainid == 56) return 0x88cB14B2c20aDd43AF3e1C14c28a5A605D0FB8f1;
 
         revert UnsupportedChain(block.chainid);
     }
 
     function voting() internal view returns (address) {
         if (block.chainid == 97) return 0x8eD81fbfC87cD0e5DdF1f1412422a345BDc142be;
-        if (block.chainid == 56) return address(0);
+        if (block.chainid == 56) return 0xb17d4E30f3869128c9B163419f5b91d4004d1D0A;
 
         revert UnsupportedChain(block.chainid);
     }

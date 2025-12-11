@@ -33,6 +33,19 @@
     },
     {
       "type": "function",
+      "name": "GRACE_PERIOD_DURATION",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "PAUSER_ROLE",
       "inputs": [],
       "outputs": [
@@ -119,6 +132,32 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "deploymentTime",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "endTime",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -211,6 +250,19 @@
       ],
       "outputs": [],
       "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "lastUpgradeTime",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -389,10 +441,15 @@
     },
     {
       "type": "function",
-      "name": "setStartTime",
+      "name": "setTimes",
       "inputs": [
         {
           "name": "_startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "_endTime",
           "type": "uint64",
           "internalType": "uint64"
         }
@@ -444,6 +501,19 @@
           "name": "_treasury",
           "type": "address",
           "internalType": "address"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setUpgradeTimelockDelay",
+      "inputs": [
+        {
+          "name": "delay",
+          "type": "uint64",
+          "internalType": "uint64"
         }
       ],
       "outputs": [],
@@ -526,6 +596,19 @@
       "inputs": [],
       "outputs": [],
       "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "upgradeTimelockDelay",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "type": "function",
@@ -730,10 +813,16 @@
     },
     {
       "type": "event",
-      "name": "StartTimeUpdated",
+      "name": "TimesUpdated",
       "inputs": [
         {
           "name": "startTime",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
           "type": "uint64",
           "indexed": false,
           "internalType": "uint64"
@@ -801,6 +890,19 @@
           "type": "address",
           "indexed": false,
           "internalType": "address"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "UpgradeTimelockDelayUpdated",
+      "inputs": [
+        {
+          "name": "newDelay",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
         }
       ],
       "anonymous": false
@@ -888,6 +990,27 @@
     },
     {
       "type": "error",
+      "name": "GracePeriodNotPassed",
+      "inputs": [
+        {
+          "name": "currentTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "deploymentTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "gracePeriodEnd",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ]
+    },
+    {
+      "type": "error",
       "name": "HardCapExceeded",
       "inputs": [
         {
@@ -925,6 +1048,22 @@
     },
     {
       "type": "error",
+      "name": "InvalidTimes",
+      "inputs": [
+        {
+          "name": "startTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "endTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ]
+    },
+    {
+      "type": "error",
       "name": "NotInitializing",
       "inputs": []
     },
@@ -957,7 +1096,17 @@
     },
     {
       "type": "error",
-      "name": "SaleNotStarted",
+      "name": "SaleAlreadyStarted",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "SaleLive",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "SaleNotLive",
       "inputs": []
     },
     {
@@ -978,6 +1127,11 @@
     },
     {
       "type": "error",
+      "name": "TreasuryNotSet",
+      "inputs": []
+    },
+    {
+      "type": "error",
       "name": "UUPSUnauthorizedCallContext",
       "inputs": []
     },
@@ -989,6 +1143,27 @@
           "name": "slot",
           "type": "bytes32",
           "internalType": "bytes32"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "UpgradeNotAuthorized",
+      "inputs": [
+        {
+          "name": "requestedImplementation",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "earliestUpgradeTime",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "currentTime",
+          "type": "uint64",
+          "internalType": "uint64"
         }
       ]
     },
