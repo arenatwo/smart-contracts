@@ -51,7 +51,7 @@ library NetworkAddresses {
     }
 
     function publicSale() internal view returns (address) {
-        if (block.chainid == 97) return address(0);
+        if (block.chainid == 97) return 0xf2276138A374369c3Ea23b5CE4C4eF9B78ae8e48;
         if (block.chainid == 56) return address(0);
 
         revert UnsupportedChain(block.chainid);
