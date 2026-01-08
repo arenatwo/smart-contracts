@@ -7,14 +7,17 @@ set -euo pipefail
 ## Usage:
 
 ## Networks:
-##   testnet - BSC Testnet
-##   mainnet - BSC Mainnet
+##   bsc_testnet  - BSC Testnet
+##   bsc          - BSC Mainnet
+##   base_testnet - Base Sepolia Testnet
+##   base         - Base Mainnet
 ##
 ##   scripts/staking/upgrade_staking.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - BSC gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
+## - BSC gas price: 3 gwei (bsc), 10 gwei (bsc_testnet) - override with GAS_PRICE_GWEI
+## - Base uses EIP-1559 (no legacy transactions needed)
 
 # Colors
 RED='\033[0;31m'
@@ -68,7 +71,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$NETWORK" ]]; then
-    print_error "Network must be specified (testnet|mainnet|local)"
+    print_error "Network must be specified (bsc_testnet|bsc|base_testnet|base|local)"
     show_help; exit 1
 fi
 
@@ -76,8 +79,8 @@ RPC_ARG=(--rpc-url "$NETWORK")
 RPC_URL=""
 RPC_FALLBACKS=()
 case "$NETWORK" in
-    testnet)
-        RPC_URL="${TESTNET_RPC_URL:-}"
+    bsc_testnet)
+        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC testnet
         RPC_FALLBACKS=(
             "https://rpc.ankr.com/bsc_testnet_chapel"
@@ -85,13 +88,31 @@ case "$NETWORK" in
             "https://data-seed-prebsc-2-s1.binance.org:8545"
         )
         ;;
-    mainnet)
-        RPC_URL="${MAINNET_RPC_URL:-}"
+    bsc)
+        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC mainnet
         RPC_FALLBACKS=(
             "https://bsc-dataseed1.binance.org"
             "https://bsc-dataseed2.binance.org"
             "https://rpc.ankr.com/bsc"
+        )
+        ;;
+    base_testnet)
+        RPC_URL="${BASE_TESTNET_RPC_URL:-}"
+        # Fallback RPC endpoints for Base Sepolia testnet
+        RPC_FALLBACKS=(
+            "https://sepolia.base.org"
+            "https://base-sepolia.blockpi.network/v1/rpc/public"
+            "https://rpc.ankr.com/base_sepolia"
+        )
+        ;;
+    base)
+        RPC_URL="${BASE_MAINNET_RPC_URL:-}"
+        # Fallback RPC endpoints for Base mainnet
+        RPC_FALLBACKS=(
+            "https://mainnet.base.org"
+            "https://base.llamarpc.com"
+            "https://rpc.ankr.com/base"
         )
         ;;
     local)   RPC_URL="http://localhost:8545" ;;
@@ -138,7 +159,7 @@ if [[ "$NETWORK" != "local" ]]; then
         fi
         if [[ -z "$RPC_URL" ]]; then
             print_error "RPC URL not configured and all fallbacks failed for network: \"$NETWORK\""
-            print_error "Set TESTNET_RPC_URL or MAINNET_RPC_URL in your .env"
+            print_error "Set BSC_TESTNET_RPC_URL or BSC_MAINNET_RPC_URL in your .env"
             exit 1
         fi
     else
@@ -173,9 +194,21 @@ if [[ "$DRY_RUN" = false ]]; then
         print_error "DEPLOYER_PRIVATE_KEY is not set. Add it to your .env."
         exit 1
     fi
-    if [[ "$NETWORK" != "local" && -z "${BSCSCAN_API_KEY:-}" ]]; then
-        print_error "BSCSCAN_API_KEY is not set. Add it to your .env."
-        exit 1
+    if [[ "$NETWORK" != "local" ]]; then
+        case "$NETWORK" in
+            base|base_testnet)
+                if [[ -z "${ETHERSCAN_API_KEY:-}" ]]; then
+                    print_error "ETHERSCAN_API_KEY is not set. Add it to your .env."
+                    exit 1
+                fi
+                ;;
+            *)
+                if [[ -z "${ETHERSCAN_API_KEY:-}" ]]; then
+                    print_error "ETHERSCAN_API_KEY is not set. Add it to your .env."
+                    exit 1
+                fi
+                ;;
+        esac
     fi
 fi
 
@@ -217,7 +250,21 @@ forge build --force
 print_status "Executing upgrade..."
 VERIFY_ARGS=()
 if [[ "$NETWORK" != "local" ]]; then
-    VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY")
+    # Etherscan V2 API - unified API with chainid parameter
+    case "$NETWORK" in
+        bsc_testnet)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=97" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        bsc)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=56" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        base_testnet)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=84532" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        base)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=8453" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+    esac
 else
     print_warning "Local network detected: verification disabled."
 fi
@@ -241,7 +288,7 @@ get_recommended_gas_price() {
 # Gas/tx configuration per network
 GAS_ARGS=()
 case "$NETWORK" in
-    testnet)
+    bsc_testnet)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
             GAS_PRICE_GWEI="$GAS_PRICE_GWEI"
@@ -260,7 +307,7 @@ case "$NETWORK" in
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
         ;;
-    mainnet)
+    bsc)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
             GAS_PRICE_GWEI="$GAS_PRICE_GWEI"
@@ -279,6 +326,14 @@ case "$NETWORK" in
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
         print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    base_testnet)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base Sepolia testnet"
+        ;;
+    base)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base mainnet"
         ;;
     local)
         print_status "Using default gas settings for local network"

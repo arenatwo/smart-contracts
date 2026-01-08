@@ -8,7 +8,11 @@ set -euo pipefail
 ##   scripts/vesting/upgrade_vesting.sh <network>
 ##
 ## Networks:
-##   testnet | mainnet | | local
+##   bsc_testnet  - BSC Testnet
+##   bsc          - BSC Mainnet
+##   base_testnet - Base Sepolia Testnet
+##   base         - Base Mainnet
+##   local
 ##
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -25,22 +29,42 @@ NETWORK=${1:-}
 
 RPC_FALLBACKS=()
 case "$NETWORK" in
-  testnet) 
-    RPC_URL="${TESTNET_RPC_URL:-}"
+  bsc_testnet) 
+    RPC_URL="${BSC_TESTNET_RPC_URL:-}"
     # Fallback RPC endpoints for BSC testnet
     RPC_FALLBACKS=(
       "https://rpc.ankr.com/bsc_testnet_chapel"
       "https://data-seed-prebsc-1-s1.binance.org:8545"
       "https://data-seed-prebsc-2-s1.binance.org:8545"
     )
-  mainnet) 
-    RPC_URL="${MAINNET_RPC_URL:-}"
+    ;;
+  bsc) 
+    RPC_URL="${BSC_MAINNET_RPC_URL:-}"
     # Fallback RPC endpoints for BSC mainnet
     RPC_FALLBACKS=(
       "https://bsc-dataseed1.binance.org"
       "https://bsc-dataseed2.binance.org"
       "https://rpc.ankr.com/bsc"
     )
+    ;;
+  base_testnet)
+    RPC_URL="${BASE_TESTNET_RPC_URL:-}"
+    # Fallback RPC endpoints for Base Sepolia testnet
+    RPC_FALLBACKS=(
+      "https://sepolia.base.org"
+      "https://base-sepolia.blockpi.network/v1/rpc/public"
+      "https://rpc.ankr.com/base_sepolia"
+    )
+    ;;
+  base)
+    RPC_URL="${BASE_MAINNET_RPC_URL:-}"
+    # Fallback RPC endpoints for Base mainnet
+    RPC_FALLBACKS=(
+      "https://mainnet.base.org"
+      "https://base.llamarpc.com"
+      "https://rpc.ankr.com/base"
+    )
+    ;;
   local)      RPC_URL="http://localhost:8545" ;;
   *) print_error "Unknown network: $NETWORK"; exit 1 ;;
 esac
@@ -127,19 +151,41 @@ get_recommended_gas_price() { local cur="$1"; local buf="${2:-20}"; local rec=$(
 
 GAS_ARGS=()
 case "$NETWORK" in
-  testnet)
+  bsc_testnet)
     cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 30); GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI");;
-  mainnet)
+  bsc)
     cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 20); GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI");;
+  base_testnet)
+    print_status "Using EIP-1559 transactions for Base Sepolia testnet";;
+  base)
+    print_status "Using EIP-1559 transactions for Base mainnet";;
   local) : ;;
 esac
+
+# Verification args
+VERIFY_ARGS=()
+if [[ "$NETWORK" != "local" ]]; then
+  # Etherscan V2 API - use --chain with numeric chainid for automatic detection
+  case "$NETWORK" in
+    bsc_testnet)
+      VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=97" --etherscan-api-key "${ETHERSCAN_API_KEY:-}") ;;
+    bsc)
+      VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=56" --etherscan-api-key "${ETHERSCAN_API_KEY:-}") ;;
+    base_testnet)
+      VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=84532" --etherscan-api-key "${ETHERSCAN_API_KEY:-}") ;;
+    base)
+      VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=8453" --etherscan-api-key "${ETHERSCAN_API_KEY:-}") ;;
+  esac
+else
+  print_warning "Local network detected: verification disabled."
+fi
 
 # Function to attempt upgrade with a given RPC URL
 attempt_upgrade() {
   local rpc_url="$1"
   if forge script script/vesting/UpgradeVesting.s.sol:UpgradeVesting \
     --rpc-url "$rpc_url" \
-    --broadcast ${GAS_ARGS[@]} -vvv; then
+    --broadcast ${GAS_ARGS[@]} ${VERIFY_ARGS[@]} -vvv; then
     return 0
   else
     return 1

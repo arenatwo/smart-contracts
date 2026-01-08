@@ -7,8 +7,10 @@ set -euo pipefail
 ## Usage:
 
 ## Networks:
-##   testnet - BSC Testnet
-##   mainnet - BSC Mainnet
+##   bsc_testnet  - BSC Testnet
+##   bsc          - BSC Mainnet
+##   base_testnet - Base Sepolia Testnet
+##   base         - Base Mainnet
 ##
 ##   scripts/voting/manage_voting.sh <network> <action>
 ##
@@ -20,7 +22,8 @@ set -euo pipefail
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - BSC gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
+## - BSC gas price: 3 gwei (bsc), 10 gwei (bsc_testnet) - override with GAS_PRICE_GWEI
+## - Base uses EIP-1559 (no legacy transactions needed)
 
 # Colors (match deploy/upgrade style)
 RED='\033[0;31m'
@@ -49,12 +52,11 @@ fi
 
 # Resolve RPC and tx type
 case "$NETWORK" in
-  testnet)
-    RPC_URL="${TESTNET_RPC_URL:-}" ; ;;
-  mainnet)
-    RPC_URL="${MAINNET_RPC_URL:-}" ; ;;
-  *)
-    echo "Unknown network: $NETWORK" >&2; exit 1 ;;
+  bsc_testnet)      RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+  bsc)      RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+  base_testnet) RPC_URL="${BASE_TESTNET_RPC_URL:-}" ;;
+  base)         RPC_URL="${BASE_MAINNET_RPC_URL:-}" ;;
+  *) echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
 
 if [[ -z "$RPC_URL" ]]; then
@@ -82,8 +84,9 @@ get_recommended_gas_price() {
 }
 
 TX_ARGS=()
+GAS_GWEI=""
 case "$NETWORK" in
-    testnet)
+    bsc_testnet)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
             GAS_GWEI="$GAS_PRICE_GWEI"
@@ -100,7 +103,7 @@ case "$NETWORK" in
         fi
         TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
         ;;
-    mainnet)
+    bsc)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
             GAS_GWEI="$GAS_PRICE_GWEI"
@@ -117,8 +120,17 @@ case "$NETWORK" in
         fi
         TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
         ;;
+    base_testnet)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base Sepolia testnet"
+        ;;
+    base)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base mainnet"
+        ;;
     local)
         print_status "Using default gas settings for local network"
+        ;;
 esac
 
 DEPLOYER_ADDR=$(cast wallet address --private-key "$DEPLOYER_PRIVATE_KEY")
@@ -131,11 +143,16 @@ print_header() {
   print_status "Deployer: ${DEPLOYER_ADDR}"
   print_status "Contract: <resolved in script>"
   case "$NETWORK" in
-    testnet|mainnet)
+    bsc_testnet|bsc)
       print_status "Tx Type: legacy (BSC requirement)"
       print_status "Gas (gwei): ${GAS_GWEI}"
+      ;;
+    base|base_testnet)
+      print_status "Tx Type: EIP-1559"
+      ;;
     local)
       print_status "Tx Type: default"
+      ;;
   esac
   print_status "Action: ${ACTION}"
   echo

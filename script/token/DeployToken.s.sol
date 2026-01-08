@@ -17,6 +17,7 @@ contract DeployToken is Script {
 
         console2.log("Deploying ATWO token...");
         console2.log("Deployer:", deployer);
+        console2.log("Multi-sig wallet:", multiSigWallet);
 
         vm.startBroadcast(deployerPrivateKey);
 
@@ -26,7 +27,7 @@ contract DeployToken is Script {
 
         console2.log("Token deployed at:", address(token));
         console2.log("Total Supply:", token.totalSupply());
-        console2.log("Deployer Balance:", token.balanceOf(multiSigWallet));
+        console2.log("Deployer Balance:", token.balanceOf(deployer));
     }
 }
 

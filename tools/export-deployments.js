@@ -266,8 +266,10 @@ function exportAddresses({ broadcastDir, outputDir }) {
     const outDirPerChain = path.join(outputDir, "addresses");
     // Only write human-friendly alias files (no numeric id files)
     const CHAIN_ALIASES = {
-      56: ["mainnet"],
-      97: ["testnet"],
+      56: ["bsc"],
+      97: ["bsc_testnet"],
+      8453: ["base"],
+      84532: ["base_testnet"],
     };
     const aliases = CHAIN_ALIASES[String(chain)] || [];
     for (const alias of aliases) {
@@ -313,8 +315,10 @@ function updateNetworkAddresses({ outputDir }) {
     };
 
     const CHAIN_NAME_TO_ID = {
-      mainnet: 56,
-      testnet: 97,
+      bsc: 56,
+      bsc_testnet: 97,
+      base: 8453,
+      base_testnet: 84532,
     };
 
     // Gather addresses per chain alias file
@@ -360,25 +364,55 @@ function updateNetworkAddresses({ outputDir }) {
       }
     }
 
+    // Helper to extract existing address from current NetworkAddresses.sol for a given chainId
+    function extractExistingAddress(functionName, chainId) {
+      const funcRegex = new RegExp(
+        `function\\s+${functionName}\\(\\)\\s+internal\\s+view\\s+returns\\s*\\(address\\)\\s*\\{[\\s\\S]*?\\}`,
+        "m"
+      );
+      const match = current.match(funcRegex);
+      if (!match) return null;
+      const funcBody = match[0];
+      const chainRegex = new RegExp(
+        `if\\s*\\(block\\.chainid\\s*==\\s*${chainId}\\)\\s*return\\s+([^;]+);`,
+        "m"
+      );
+      const chainMatch = funcBody.match(chainRegex);
+      if (!chainMatch) return null;
+      const addrStr = chainMatch[1].trim();
+      // If it's address(0), return null to allow override
+      if (addrStr === "address(0)") return null;
+      return addrStr;
+    }
+
     // Helper to build function body for a given function name from contract key
     function buildFunctionBody(functionName, contractKey) {
       const lines = [];
       lines.push(
         `    function ${functionName}() internal view returns (address) {`
       );
-      // Write deterministic order: 97 (testnet), 56 (mainnet)
-      const ORDER = [97, 56];
+      // Write deterministic order: 97 (BSC testnet), 56 (BSC mainnet), 84532 (Base Sepolia), 8453 (Base Mainnet)
+      const ORDER = [97, 56, 84532, 8453];
       for (const chainId of ORDER) {
         const raw = (chainIdToAddresses.get(chainId) || {})[contractKey];
         const addr = toChecksumAddress(raw);
         if (addr) {
+          // Use address from deployments
           lines.push(
             `        if (block.chainid == ${chainId}) return ${addr};`
           );
         } else {
-          lines.push(
-            `        if (block.chainid == ${chainId}) return address(0);`
-          );
+          // Preserve existing address if it exists and is not address(0)
+          const existing = extractExistingAddress(functionName, chainId);
+          if (existing) {
+            lines.push(
+              `        if (block.chainid == ${chainId}) return ${existing};`
+            );
+          } else {
+            lines.push(
+              `        if (block.chainid == ${chainId}) return address(0);`
+            );
+          }
         }
       }
       lines.push("");

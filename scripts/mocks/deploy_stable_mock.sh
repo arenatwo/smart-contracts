@@ -7,13 +7,16 @@ set -euo pipefail
 ## Usage:
 
 ## Networks:
-##   testnet - BSC Testnet
-##   mainnet - BSC Mainnet
+##   bsc_testnet  - BSC Testnet
+##   bsc          - BSC Mainnet
+##   base_testnet - Base Sepolia Testnet
+##   base         - Base Mainnet
 ##
 ##   scripts/mocks/deploy_stable_mock.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
+## - Base uses EIP-1559 (no legacy transactions needed)
 
 # Colors
 RED='\033[0;31m'
@@ -36,7 +39,7 @@ show_help() {
     echo "  -f, --force     Skip confirmation"
     echo
     echo "Examples:"
-    echo "  $0 testnet"
+    echo "  $0 base_testnet"
 }
 
 # Dependencies
@@ -63,6 +66,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$NETWORK" ]]; then
+    print_error "Network must be specified"; show_help; exit 1
 fi
 
 RPC_URL=""
@@ -70,8 +74,8 @@ RPC_FALLBACKS=()
 VERIFIER=""
 API_KEY_VAR=""
 case "$NETWORK" in
-    testnet) 
-        RPC_URL="${TESTNET_RPC_URL:-}"
+    bsc_testnet) 
+        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC testnet
         RPC_FALLBACKS=(
             "https://rpc.ankr.com/bsc_testnet_chapel"
@@ -79,10 +83,10 @@ case "$NETWORK" in
             "https://data-seed-prebsc-2-s1.binance.org:8545"
         )
         VERIFIER="etherscan"
-        API_KEY_VAR="BSCSCAN_API_KEY"
+        API_KEY_VAR="ETHERSCAN_API_KEY"
         ;;
-    mainnet) 
-        RPC_URL="${MAINNET_RPC_URL:-}"
+    bsc) 
+        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
         # Fallback RPC endpoints for BSC mainnet
         RPC_FALLBACKS=(
             "https://bsc-dataseed1.binance.org"
@@ -90,7 +94,29 @@ case "$NETWORK" in
             "https://rpc.ankr.com/bsc"
         )
         VERIFIER="etherscan"
-        API_KEY_VAR="BSCSCAN_API_KEY"
+        API_KEY_VAR="ETHERSCAN_API_KEY"
+        ;;
+    base_testnet)
+        RPC_URL="${BASE_TESTNET_RPC_URL:-}"
+        # Fallback RPC endpoints for Base Sepolia testnet
+        RPC_FALLBACKS=(
+            "https://sepolia.base.org"
+            "https://base-sepolia.blockpi.network/v1/rpc/public"
+            "https://rpc.ankr.com/base_sepolia"
+        )
+        VERIFIER="etherscan"
+        API_KEY_VAR="ETHERSCAN_API_KEY"
+        ;;
+    base)
+        RPC_URL="${BASE_MAINNET_RPC_URL:-}"
+        # Fallback RPC endpoints for Base mainnet
+        RPC_FALLBACKS=(
+            "https://mainnet.base.org"
+            "https://base.llamarpc.com"
+            "https://rpc.ankr.com/base"
+        )
+        VERIFIER="etherscan"
+        API_KEY_VAR="ETHERSCAN_API_KEY"
         ;;
     local)   
         RPC_URL="http://localhost:8545"
@@ -99,7 +125,7 @@ case "$NETWORK" in
         ;;
     *)       
         print_error "Unknown network: \"$NETWORK\""
-        print_error "Supported networks: testnet, mainnet, local"
+        print_error "Supported networks: bsc_testnet, bsc, base_testnet, base, local"
         exit 1 
         ;;
 esac
@@ -144,11 +170,13 @@ if [[ "$NETWORK" != "local" ]]; then
         fi
         if [[ -z "$RPC_URL" ]]; then
             print_error "RPC URL not configured and all fallbacks failed for network: \"$NETWORK\""
-    case "$NETWORK" in
-        testnet) print_error "Set TESTNET_RPC_URL in your .env" ;;
-        mainnet) print_error "Set MAINNET_RPC_URL in your .env" ;;
-    esac
-    exit 1
+            case "$NETWORK" in
+                bsc_testnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
+                bsc) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+                base_testnet) print_error "Set BASE_TESTNET_RPC_URL in your .env" ;;
+                base) print_error "Set BASE_MAINNET_RPC_URL in your .env" ;;
+            esac
+            exit 1
         fi
     else
         # Always test the configured RPC URL before deployment
@@ -219,32 +247,52 @@ forge build --force
 
 print_status "Executing deployment..."
 VERIFY_ARGS=()
-if [[ "$NETWORK" != "local" && -n "$VERIFIER" && -n "$API_KEY_VAR" ]]; then
-    if [[ -n "${!API_KEY_VAR:-}" ]]; then
-        API_KEY="${!API_KEY_VAR}"
-        VERIFY_ARGS=(--verify --verifier "$VERIFIER" --etherscan-api-key "$API_KEY")
-    else
-        print_warning "API key not found for $API_KEY_VAR, verification disabled."
-    fi
+if [[ "$NETWORK" != "local" ]]; then
+    # Etherscan V2 API - unified API with chainid parameter
+    case "$NETWORK" in
+        bsc_testnet)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=97" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        bsc)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=56" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        base_testnet)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=84532" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        base)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=8453" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+    esac
 else
     print_warning "Local network detected: verification disabled."
 fi
 
 GAS_ARGS=()
 case "$NETWORK" in
-    testnet)
+    bsc_testnet)
         GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-    mainnet)
+        ;;
+    bsc)
         GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-3}
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
         print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    base_testnet)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base Sepolia testnet"
+        ;;
+    base)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base mainnet"
+        ;;
     local)
         print_status "Using default gas settings for local network"
+        ;;
 esac
 # Function to attempt deployment with a given RPC URL
 attempt_deployment() {

@@ -8,7 +8,11 @@ set -euo pipefail
 ##   scripts/vesting/manage_vesting.sh <network> <action>
 ##
 ## Networks:
-##   testnet | mainnet | | local
+##   bsc_testnet  - BSC Testnet
+##   bsc          - BSC Mainnet
+##   base_testnet - Base Sepolia Testnet
+##   base         - Base Mainnet
+##   local
 ##
 ## Actions:
 ##   set-schedule-batch
@@ -27,9 +31,11 @@ ACTION=${2:-}
 [[ -n "$NETWORK" && -n "$ACTION" ]] || { echo "Usage: $0 <network> <action>" >&2; exit 1; }
 
 case "$NETWORK" in
-  testnet) RPC_URL="${TESTNET_RPC_URL:-}" ;;
-  mainnet) RPC_URL="${MAINNET_RPC_URL:-}" ;;
-  local)      RPC_URL="http://localhost:8545" ;;
+  bsc_testnet)      RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
+  bsc)      RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+  base_testnet) RPC_URL="${BASE_TESTNET_RPC_URL:-}" ;;
+  base)         RPC_URL="${BASE_MAINNET_RPC_URL:-}" ;;
+  local)        RPC_URL="http://localhost:8545" ;;
   *) echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
 
@@ -41,10 +47,10 @@ get_recommended_gas_price() { local cur="$1"; local buf="${2:-20}"; local rec=$(
 
 TX_ARGS=()
 case "$NETWORK" in
-  testnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 30); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
-        ;;
-  mainnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 20); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
-        ;;
+  bsc_testnet) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 30); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
+  bsc) cur=$(get_current_gas_price); GAS_GWEI=$(get_recommended_gas_price "$cur" 20); TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei));;
+  base_testnet) print_status "Using EIP-1559 transactions for Base Sepolia testnet";;
+  base) print_status "Using EIP-1559 transactions for Base mainnet";;
   local) : ;;
 esac
 

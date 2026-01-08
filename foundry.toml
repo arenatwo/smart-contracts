@@ -27,6 +27,6 @@ depth = 15
 fail_on_revert = false
 
 # Disable linter during build to suppress lint messages
-[lint]
+[profile.default.lint]
 lint_on_build = false
 

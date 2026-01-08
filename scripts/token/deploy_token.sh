@@ -7,14 +7,17 @@ set -euo pipefail
 ## Usage:
 
 ## Networks:
-##   testnet - BSC Testnet
-##   mainnet - BSC Mainnet
+##   bsc_testnet  - BSC Testnet
+##   bsc          - BSC Mainnet
+##   base_testnet - Base Sepolia Testnet
+##   base         - Base Mainnet
 ##
 ##   scripts/token/deploy_token.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - BSC gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
+## - BSC gas price: 3 gwei (bsc), 10 gwei (bsc_testnet) - override with GAS_PRICE_GWEI
+## - Base uses EIP-1559 (no legacy transactions needed)
 
 # Colors
 RED='\033[0;31m'
@@ -40,8 +43,8 @@ show_help() {
     echo "  GAS_PRICE_GWEI    - Fixed gas price for BSC networks"
     echo
     echo "Examples:"
-    echo "  $0 testnet"
-    echo "  GAS_PRICE_GWEI=5 $0 mainnet  # Use 5 gwei for BSC"
+    echo "  $0 base_testnet"
+    echo "  GAS_PRICE_GWEI=5 $0 bsc"
 }
 
 # Dependencies
@@ -75,9 +78,12 @@ fi
 RPC_URL=""
 VERIFIER_KEY_VAR=""
 case "$NETWORK" in
-    testnet) RPC_URL="${TESTNET_RPC_URL:-}"; VERIFIER_KEY_VAR="BSCSCAN_API_KEY" ;;
-    mainnet) RPC_URL="${MAINNET_RPC_URL:-}"; VERIFIER_KEY_VAR="BSCSCAN_API_KEY" ;;
-    *)          print_error "Unknown network: \"$NETWORK\""; print_error "Supported: testnet, mainnet, local"; exit 1 ;;
+    bsc_testnet)      RPC_URL="${BSC_TESTNET_RPC_URL:-}"; VERIFIER_KEY_VAR="ETHERSCAN_API_KEY" ;;
+    bsc)      RPC_URL="${BSC_MAINNET_RPC_URL:-}"; VERIFIER_KEY_VAR="ETHERSCAN_API_KEY" ;;
+    base_testnet) RPC_URL="${BASE_TESTNET_RPC_URL:-}"; VERIFIER_KEY_VAR="ETHERSCAN_API_KEY" ;;
+    base)         RPC_URL="${BASE_MAINNET_RPC_URL:-}"; VERIFIER_KEY_VAR="ETHERSCAN_API_KEY" ;;
+    local)        RPC_URL="http://localhost:8545" ;;
+    *)            print_error "Unknown network: \"$NETWORK\""; print_error "Supported: bsc_testnet, bsc, base_testnet, base, local"; exit 1 ;;
 esac
 
 if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
@@ -133,14 +139,24 @@ print_status "Compiling contracts..."
 forge build --force
 
 print_status "Executing deployment..."
-# Verification flags
+# Verification flags - Etherscan V2 API
 VERIFY_ARGS=()
 if [[ "$NETWORK" != "local" ]]; then
-    if [[ -n "$VERIFIER_KEY_VAR" && -n "${!VERIFIER_KEY_VAR:-}" ]]; then
-        VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "${!VERIFIER_KEY_VAR}")
-    else
-        print_warning "API key not set for verification; proceeding without --verify"
-    fi
+    # Etherscan V2 API - use --chain with numeric chainid for automatic detection
+    case "$NETWORK" in
+        bsc_testnet)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=97" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        bsc)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=56" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        base_testnet)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=84532" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+        base)
+            VERIFY_ARGS=(--verify --verifier etherscan --verifier-url "https://api.etherscan.io/v2/api?chainid=8453" --etherscan-api-key "${ETHERSCAN_API_KEY:-}")
+            ;;
+    esac
 else
     print_warning "Local network detected: verification disabled."
 fi
@@ -174,7 +190,7 @@ get_recommended_gas_price() {
 
 GAS_ARGS=()
 case "$NETWORK" in
-    testnet)
+    bsc_testnet)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
             GAS_PRICE_GWEI="$GAS_PRICE_GWEI"
@@ -192,7 +208,8 @@ case "$NETWORK" in
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
-    mainnet)
+        ;;
+    bsc)
         # Check if manual gas price is set, otherwise use current + buffer
         if [[ -n "${GAS_PRICE_GWEI:-}" ]]; then
             GAS_PRICE_GWEI="$GAS_PRICE_GWEI"
@@ -211,8 +228,18 @@ case "$NETWORK" in
         print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
         print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
+        ;;
+    base_testnet)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base Sepolia testnet"
+        ;;
+    base)
+        # Base supports EIP-1559, no legacy transactions needed
+        print_status "Using EIP-1559 transactions for Base mainnet"
+        ;;
     local)
         print_status "Using default gas settings for local network"
+        ;;
 esac
 if [[ "$DRY_RUN" = true ]]; then
     print_status "DRY RUN: forge script script/token/DeployToken.s.sol:DeployToken --rpc-url \"$RPC_URL\" --broadcast ${GAS_ARGS[*]} ${VERIFY_ARGS[*]} -vvv"
