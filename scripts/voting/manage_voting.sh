@@ -8,8 +8,8 @@ set -euo pipefail
 
 ## Networks:
 ##   ethMainnet - Ethereum Mainnet
-##   bscTestnet - BSC Testnet
-##   bscMainnet - BSC Mainnet
+##   baseSepolia - Base Sepolia
+##   baseMainnet - Base Mainnet
 ##
 ##   scripts/voting/manage_voting.sh <network> <action>
 ##
@@ -21,9 +21,9 @@ set -euo pipefail
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
-## - Gas settings: EIP-1559 for Ethereum, legacy for BSC (required)
-## - BSC gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
+## - RPC URLs: ETH_MAINNET_RPC_URL / BASE_SEPOLIA_RPC_URL / BASE_MAINNET_RPC_URL
+## - Gas settings: EIP-1559 for Ethereum, EIP-1559 for Base
+## - Base gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
 ## - Ethereum gas: Auto EIP-1559 or manual with ETH_GAS_PRICE_GWEI
 ## - Optional: Set ETH_GAS_LIMIT for custom gas limit on Ethereum
 ## - Optional: Set ETH_GAS_PRICE_GWEI for fixed gas price on Ethereum (overrides EIP-1559)
@@ -56,9 +56,9 @@ fi
 # Resolve RPC and tx type
 case "$NETWORK" in
   testnet)
-    RPC_URL="${BSC_TESTNET_RPC_URL:-}" ; ;;
+    RPC_URL="${BASE_SEPOLIA_RPC_URL:-}" ; ;;
   mainnet)
-    RPC_URL="${BSC_MAINNET_RPC_URL:-}" ; ;;
+    RPC_URL="${BASE_MAINNET_RPC_URL:-}" ; ;;
   *)
     echo "Unknown network: $NETWORK" >&2; exit 1 ;;
 esac
@@ -89,36 +89,36 @@ get_recommended_gas_price() {
 
 TX_ARGS=()
 case "$NETWORK" in
-    bscTestnet)
+    baseSepolia)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${BASE_GAS_PRICE_GWEI:-}" ]]; then
+            GAS_GWEI="$BASE_GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
                 recommended_gas=$(get_recommended_gas_price "$current_gas" 30)
                 GAS_GWEI=${recommended_gas:-10}
-                print_status "Current BSC testnet gas: ${current_gas} gwei, using ${GAS_GWEI} gwei (30% buffer)"
+                print_status "Current Base Sepolia gas: ${current_gas} gwei, using ${GAS_GWEI} gwei (30% buffer)"
             else
                 GAS_GWEI=${GAS_GWEI:-10}
-                print_status "Using default gas price: ${GAS_GWEI} gwei for BSC testnet"
+                print_status "Using default gas price: ${GAS_GWEI} gwei for Base Sepolia"
             fi
         fi
         TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
         ;;
-    bscMainnet)
+    baseMainnet)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${BASE_GAS_PRICE_GWEI:-}" ]]; then
+            GAS_GWEI="$BASE_GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
                 recommended_gas=$(get_recommended_gas_price "$current_gas" 20)
                 GAS_GWEI=${recommended_gas:-3}
-                print_status "Current BSC mainnet gas: ${current_gas} gwei, using ${GAS_GWEI} gwei (20% buffer)"
+                print_status "Current Base mainnet gas: ${current_gas} gwei, using ${GAS_GWEI} gwei (20% buffer)"
             else
                 GAS_GWEI=${GAS_GWEI:-3}
-                print_status "Using default gas price: ${GAS_GWEI} gwei for BSC mainnet"
+                print_status "Using default gas price: ${GAS_GWEI} gwei for Base mainnet"
             fi
         fi
         TX_ARGS+=(--legacy --gas-price $(cast to-wei "$GAS_GWEI" gwei))
@@ -162,8 +162,8 @@ print_header() {
   print_status "Deployer: ${DEPLOYER_ADDR}"
   print_status "Contract: <resolved in script>"
   case "$NETWORK" in
-    bscTestnet|bscMainnet)
-      print_status "Tx Type: legacy (BSC requirement)"
+    baseSepolia|baseMainnet)
+      print_status "Tx Type: legacy (Base)"
       print_status "Gas (gwei): ${GAS_GWEI}"
       ;;
     ethMainnet)

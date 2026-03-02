@@ -17,7 +17,7 @@ contract ConfigureOGPassSale is Script {
     uint256 public constant PRO_SUPPLY = 92;
     uint256 public constant CHAMPION_SUPPLY = 6;
     
-    // Allowed tokens (BSC mainnet addresses)
+    // Allowed tokens (Base mainnet addresses)
     address public constant USDC_ADDRESS = 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48;
     address public constant USDT_ADDRESS = 0xdAC17F958D2ee523a2206206994597C13D831ec7;
     

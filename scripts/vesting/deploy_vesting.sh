@@ -8,7 +8,7 @@ set -euo pipefail
 ##   scripts/vesting/deploy_vesting.sh <network>
 ##
 ## Networks:
-##   bscTestnet | bscMainnet | ethMainnet | local
+##   baseSepolia | baseMainnet | ethMainnet | local
 ##
 
 # Colors
@@ -33,9 +33,9 @@ show_help() {
   echo
   echo "Environment Variables:"
   echo "  ETH_GAS_PRICE_GWEI    - Fixed gas price for Ethereum (overrides EIP-1559)"
-  echo "  BSC_GAS_PRICE_GWEI    - Fixed gas price for BSC networks"
+  echo "  BASE_GAS_PRICE_GWEI    - Fixed gas price for Base networks"
   echo "  ETH_GAS_LIMIT         - Custom gas limit for Ethereum"
-  echo "  GAS_PRICE_GWEI        - Legacy gas price for BSC (fallback)"
+  echo "  GAS_PRICE_GWEI        - Legacy gas price for Base (fallback)"
 }
 
 command -v forge >/dev/null 2>&1 || { print_error "forge not found. Install Foundry (foundryup)."; exit 1; }
@@ -55,12 +55,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$NETWORK" ]]; then print_error "Network must be specified (bscTestnet|bscMainnet|ethMainnet|local)"; show_help; exit 1; fi
+if [[ -z "$NETWORK" ]]; then print_error "Network must be specified (baseSepolia|baseMainnet|ethMainnet|local)"; show_help; exit 1; fi
 
 RPC_URL=""
 case "$NETWORK" in
-  bscTestnet) RPC_URL="${BSC_TESTNET_RPC_URL:-}" ;;
-  bscMainnet) RPC_URL="${BSC_MAINNET_RPC_URL:-}" ;;
+  baseSepolia) RPC_URL="${BASE_SEPOLIA_RPC_URL:-}" ;;
+  baseMainnet) RPC_URL="${BASE_MAINNET_RPC_URL:-}" ;;
   ethMainnet) RPC_URL="${ETH_MAINNET_RPC_URL:-}" ;;
   local)      RPC_URL="http://localhost:8545" ;;
   *) print_error "Unknown network: \"$NETWORK\""; exit 1 ;;
@@ -74,8 +74,8 @@ if [[ "$DRY_RUN" = false ]]; then
   [[ -n "${DEPLOYER_PRIVATE_KEY:-}" ]] || { print_error "DEPLOYER_PRIVATE_KEY is not set"; exit 1; }
   if [[ "$NETWORK" != "local" ]]; then
     case "$NETWORK" in
-      bscTestnet|bscMainnet)
-        [[ -n "${BSCSCAN_API_KEY:-}" ]] || { print_error "BSCSCAN_API_KEY is not set"; exit 1; } ;;
+      baseSepolia|baseMainnet)
+        [[ -n "${BASESCAN_API_KEY:-}" ]] || { print_error "BASESCAN_API_KEY is not set"; exit 1; } ;;
       ethMainnet)
         [[ -n "${ETHERSCAN_API_KEY:-}" ]] || { print_warning "ETHERSCAN_API_KEY not set: verification will be skipped"; } ;;
     esac
@@ -103,8 +103,8 @@ print_status "Compiling contracts..."; forge build --force
 VERIFY_ARGS=()
 if [[ "$NETWORK" != "local" ]]; then
   case "$NETWORK" in
-    bscTestnet|bscMainnet)
-      VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BSCSCAN_API_KEY") ;;
+    baseSepolia|baseMainnet)
+      VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$BASESCAN_API_KEY") ;;
     ethMainnet)
       if [[ -n "${ETHERSCAN_API_KEY:-}" ]]; then VERIFY_ARGS=(--verify --verifier etherscan --etherscan-api-key "$ETHERSCAN_API_KEY"); fi ;;
   esac
@@ -115,11 +115,11 @@ get_recommended_gas_price() { local cur="$1"; local buf="${2:-20}"; local rec=$(
 
 GAS_ARGS=()
 case "$NETWORK" in
-  bscTestnet)
-    if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"; else cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 30); fi
+  baseSepolia)
+    if [[ -n "${BASE_GAS_PRICE_GWEI:-}" ]]; then GAS_PRICE_GWEI="$BASE_GAS_PRICE_GWEI"; else cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 30); fi
     GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI");;
-  bscMainnet)
-    if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"; else cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 20); fi
+  baseMainnet)
+    if [[ -n "${BASE_GAS_PRICE_GWEI:-}" ]]; then GAS_PRICE_GWEI="$BASE_GAS_PRICE_GWEI"; else cur=$(get_current_gas_price); GAS_PRICE_GWEI=$(get_recommended_gas_price "$cur" 20); fi
     GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI");;
   ethMainnet)
     if [[ -n "${ETH_GAS_PRICE_GWEI:-}" ]]; then GAS_WEI=$(cast to-wei $ETH_GAS_PRICE_GWEI gwei); GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI"); else if [[ -n "${ETH_GAS_LIMIT:-}" ]]; then GAS_ARGS=(--gas-limit "$ETH_GAS_LIMIT"); fi; fi ;;

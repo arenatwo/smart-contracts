@@ -16,7 +16,7 @@
   ],
   "addressesFiles": [
     "addresses/ethMainnet.json",
-    "addresses/bscTestnet.json",
-    "addresses/bscMainnet.json"
+    "addresses/baseSepolia.json",
+    "addresses/baseMainnet.json"
   ]
 }

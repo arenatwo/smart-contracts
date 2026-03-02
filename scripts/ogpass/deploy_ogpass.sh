@@ -9,8 +9,8 @@ set -euo pipefail
 ##
 ## Networks:
 ##   ethMainnet - Ethereum Mainnet
-##   bscTestnet - BSC Testnet
-##   bscMainnet - BSC Mainnet
+##   baseSepolia - Base Sepolia
+##   baseMainnet - Base Mainnet
 ##
 ## Actions:
 ##   rarity     - Deploy OG Pass Rarity contracts (Rookie & Pro)
@@ -19,9 +19,9 @@ set -euo pipefail
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
-## - Gas settings: EIP-1559 for Ethereum, legacy for BSC (required)
-## - BSC gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
+## - RPC URLs: ETH_MAINNET_RPC_URL / BASE_SEPOLIA_RPC_URL / BASE_MAINNET_RPC_URL
+## - Gas settings: EIP-1559 for Ethereum, EIP-1559 for Base
+## - Base gas price: 3 gwei (mainnet), 10 gwei (testnet) - override with GAS_PRICE_GWEI
 ## - Ethereum gas: Auto EIP-1559 or manual with ETH_GAS_PRICE_GWEI
 ## - Optional: Set ETH_GAS_LIMIT for custom gas limit on Ethereum
 ## - Optional: Set ETH_GAS_PRICE_GWEI for fixed gas price on Ethereum (overrides EIP-1559)
@@ -53,16 +53,16 @@ show_help() {
     echo
     echo "Environment Variables:"
     echo "  ETH_GAS_PRICE_GWEI    - Fixed gas price for Ethereum (overrides EIP-1559)"
-    echo "  BSC_GAS_PRICE_GWEI    - Fixed gas price for BSC networks"
+    echo "  BASE_GAS_PRICE_GWEI    - Fixed gas price for Base networks"
     echo "  ETH_GAS_LIMIT         - Custom gas limit for Ethereum"
-    echo "  GAS_PRICE_GWEI        - Legacy gas price for BSC (fallback)"
+    echo "  GAS_PRICE_GWEI        - Legacy gas price for Base (fallback)"
     echo
     echo "Examples:"
-    echo "  $0 bscTestnet rarity"
+    echo "  $0 baseSepolia rarity"
     echo "  $0 --dry-run ethMainnet sale"
-    echo "  $0 bscMainnet simple"
+    echo "  $0 baseMainnet simple"
     echo "  ETH_GAS_PRICE_GWEI=25 $0 ethMainnet simple  # Use 25 gwei for Ethereum"
-    echo "  BSC_GAS_PRICE_GWEI=5 $0 bscMainnet rarity   # Use 5 gwei for BSC"
+    echo "  BASE_GAS_PRICE_GWEI=5 $0 baseMainnet rarity   # Use 5 gwei for Base"
 }
 
 # Dependencies
@@ -111,15 +111,15 @@ case "$NETWORK" in
         VERIFIER="etherscan"
         API_KEY_VAR="ETHERSCAN_API_KEY"
         ;;
-    bscTestnet) 
-        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+    baseSepolia) 
+        RPC_URL="${BASE_SEPOLIA_RPC_URL:-}"
         VERIFIER="etherscan"
-        API_KEY_VAR="BSCSCAN_API_KEY"
+        API_KEY_VAR="BASESCAN_API_KEY"
         ;;
-    bscMainnet) 
-        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+    baseMainnet) 
+        RPC_URL="${BASE_MAINNET_RPC_URL:-}"
         VERIFIER="etherscan"
-        API_KEY_VAR="BSCSCAN_API_KEY"
+        API_KEY_VAR="BASESCAN_API_KEY"
         ;;
     local)   
         RPC_URL="http://localhost:8545"
@@ -128,7 +128,7 @@ case "$NETWORK" in
         ;;
     *)       
         print_error "Unknown network: \"$NETWORK\""
-        print_error "Supported networks: ethMainnet, bscTestnet, bscMainnet, local"
+        print_error "Supported networks: ethMainnet, baseSepolia, baseMainnet, local"
         exit 1 
         ;;
 esac
@@ -137,8 +137,8 @@ if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
     print_error "RPC URL not configured for network: \"$NETWORK\""
     case "$NETWORK" in
         ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
-        bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
-        bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+        baseSepolia) print_error "Set BASE_SEPOLIA_RPC_URL in your .env" ;;
+        baseMainnet) print_error "Set BASE_MAINNET_RPC_URL in your .env" ;;
     esac
     exit 1
 fi
@@ -232,43 +232,43 @@ get_recommended_gas_price() {
 
 GAS_ARGS=()
 case "$NETWORK" in
-    bscTestnet)
+    baseSepolia)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${BASE_GAS_PRICE_GWEI:-}" ]]; then
+            GAS_PRICE_GWEI="$BASE_GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
                 recommended_gas=$(get_recommended_gas_price "$current_gas" 30)
                 GAS_PRICE_GWEI=${recommended_gas:-10}
-                print_status "Current BSC testnet gas: ${current_gas} gwei, using ${GAS_PRICE_GWEI} gwei (30% buffer)"
+                print_status "Current Base Sepolia gas: ${current_gas} gwei, using ${GAS_PRICE_GWEI} gwei (30% buffer)"
             else
                 GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
-                print_status "Using default gas price: ${GAS_PRICE_GWEI} gwei for BSC testnet"
+                print_status "Using default gas price: ${GAS_PRICE_GWEI} gwei for Base Sepolia"
             fi
         fi
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for Base Sepolia"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
         ;;
-    bscMainnet)
+    baseMainnet)
         # Check if manual gas price is set, otherwise use current + buffer
-        if [[ -n "${BSC_GAS_PRICE_GWEI:-}" ]]; then
-            GAS_PRICE_GWEI="$BSC_GAS_PRICE_GWEI"
+        if [[ -n "${BASE_GAS_PRICE_GWEI:-}" ]]; then
+            GAS_PRICE_GWEI="$BASE_GAS_PRICE_GWEI"
         else
             current_gas=$(get_current_gas_price "$RPC_URL")
             if [[ "$current_gas" != "0" && "$current_gas" -gt 0 ]]; then
                 recommended_gas=$(get_recommended_gas_price "$current_gas" 20)
                 GAS_PRICE_GWEI=${recommended_gas:-3}
-                print_status "Current BSC mainnet gas: ${current_gas} gwei, using ${GAS_PRICE_GWEI} gwei (20% buffer)"
+                print_status "Current Base mainnet gas: ${current_gas} gwei, using ${GAS_PRICE_GWEI} gwei (20% buffer)"
             else
                 GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-3}
-                print_status "Using default gas price: ${GAS_PRICE_GWEI} gwei for BSC mainnet"
+                print_status "Using default gas price: ${GAS_PRICE_GWEI} gwei for Base mainnet"
             fi
         fi
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
-        print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for Base mainnet"
+        print_status "Note: Base uses EIP-1559 transactions"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
         ;;
     ethMainnet)

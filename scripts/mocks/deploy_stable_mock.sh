@@ -8,14 +8,14 @@ set -euo pipefail
 
 ## Networks:
 ##   ethMainnet - Ethereum Mainnet
-##   bscTestnet - BSC Testnet
-##   bscMainnet - BSC Mainnet
+##   baseSepolia - Base Sepolia
+##   baseMainnet - Base Mainnet
 ##
 ##   scripts/mocks/deploy_stable_mock.sh <network>
 ##
 ## Notes:
 ## - Private key: DEPLOYER_PRIVATE_KEY
-## - RPC URLs: ETH_MAINNET_RPC_URL / BSC_TESTNET_RPC_URL / BSC_MAINNET_RPC_URL
+## - RPC URLs: ETH_MAINNET_RPC_URL / BASE_SEPOLIA_RPC_URL / BASE_MAINNET_RPC_URL
 
 # Colors
 RED='\033[0;31m'
@@ -38,7 +38,7 @@ show_help() {
     echo "  -f, --force     Skip confirmation"
     echo
     echo "Examples:"
-    echo "  $0 bscTestnet"
+    echo "  $0 baseSepolia"
     echo "  $0 --dry-run ethMainnet"
 }
 
@@ -66,7 +66,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$NETWORK" ]]; then
-    print_error "Network must be specified (ethMainnet|bscTestnet|bscMainnet|local)"; show_help; exit 1
+    print_error "Network must be specified (ethMainnet|baseSepolia|baseMainnet|local)"; show_help; exit 1
 fi
 
 RPC_URL=""
@@ -78,15 +78,15 @@ case "$NETWORK" in
         VERIFIER="etherscan"
         API_KEY_VAR="ETHERSCAN_API_KEY"
         ;;
-    bscTestnet) 
-        RPC_URL="${BSC_TESTNET_RPC_URL:-}"
+    baseSepolia) 
+        RPC_URL="${BASE_SEPOLIA_RPC_URL:-}"
         VERIFIER="etherscan"
-        API_KEY_VAR="BSCSCAN_API_KEY"
+        API_KEY_VAR="BASESCAN_API_KEY"
         ;;
-    bscMainnet) 
-        RPC_URL="${BSC_MAINNET_RPC_URL:-}"
+    baseMainnet) 
+        RPC_URL="${BASE_MAINNET_RPC_URL:-}"
         VERIFIER="etherscan"
-        API_KEY_VAR="BSCSCAN_API_KEY"
+        API_KEY_VAR="BASESCAN_API_KEY"
         ;;
     local)   
         RPC_URL="http://localhost:8545"
@@ -95,7 +95,7 @@ case "$NETWORK" in
         ;;
     *)       
         print_error "Unknown network: \"$NETWORK\""
-        print_error "Supported networks: ethMainnet, bscTestnet, bscMainnet, local"
+        print_error "Supported networks: ethMainnet, baseSepolia, baseMainnet, local"
         exit 1 
         ;;
 esac
@@ -104,8 +104,8 @@ if [[ "$NETWORK" != "local" && -z "$RPC_URL" ]]; then
     print_error "RPC URL not configured for network: \"$NETWORK\""
     case "$NETWORK" in
         ethMainnet) print_error "Set ETH_MAINNET_RPC_URL in your .env" ;;
-        bscTestnet) print_error "Set BSC_TESTNET_RPC_URL in your .env" ;;
-        bscMainnet) print_error "Set BSC_MAINNET_RPC_URL in your .env" ;;
+        baseSepolia) print_error "Set BASE_SEPOLIA_RPC_URL in your .env" ;;
+        baseMainnet) print_error "Set BASE_MAINNET_RPC_URL in your .env" ;;
     esac
     exit 1
 fi
@@ -165,17 +165,17 @@ fi
 
 GAS_ARGS=()
 case "$NETWORK" in
-    bscTestnet)
+    baseSepolia)
         GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-10}
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC testnet"
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for Base Sepolia"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
         ;;
-    bscMainnet)
+    baseMainnet)
         GAS_PRICE_GWEI=${GAS_PRICE_GWEI:-3}
         GAS_WEI=$(cast to-wei $GAS_PRICE_GWEI gwei)
-        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for BSC mainnet"
-        print_status "Note: BSC uses legacy transactions (no EIP-1559 support)"
+        print_status "Using legacy tx with gasPrice ${GAS_PRICE_GWEI} gwei for Base mainnet"
+        print_status "Note: Base uses EIP-1559 transactions"
         GAS_ARGS=(--legacy --with-gas-price "$GAS_WEI")
         ;;
     ethMainnet)

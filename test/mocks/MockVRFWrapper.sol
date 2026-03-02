@@ -11,7 +11,7 @@ contract MockVRFWrapper {
     uint256 private _requestCounter;
     
     /// @dev Mock cost per request (in wei)
-    uint256 public MOCK_COST_PER_REQUEST = 0.001 ether; // 0.001 BNB
+    uint256 public MOCK_COST_PER_REQUEST = 0.001 ether; // 0.001 ETH
     
     /// @dev Mock gas limit
     uint32 public constant MOCK_GAS_LIMIT = 200000;

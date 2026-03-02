@@ -5,7 +5,7 @@ Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Me
 ## Requirements
 
 - Foundry (forge, cast, anvil). Install: https://book.getfoundry.sh/getting-started/installation
-- A .env file with at least `DEPLOYER_PRIVATE_KEY` and network RPCs (e.g. `BSC_TESTNET_RPC_URL`, `BSC_MAINNET_RPC_URL`). Foundry auto-loads `.env` [[memory:8749822]].
+- A .env file with at least `DEPLOYER_PRIVATE_KEY` and network RPCs (e.g. `BASE_SEPOLIA_RPC_URL`, `BASE_MAINNET_RPC_URL`). Foundry auto-loads `.env` [[memory:8749822]].
 
 ## Project structure
 
@@ -48,9 +48,9 @@ cp .env.example .env  # if available, otherwise create one with DEPLOYER_PRIVATE
 
 ```toml
 [rpc_endpoints]
-# Example aliases (adjust for BNB Chain)
-testnet = "${BSC_TESTNET_RPC_URL}"
-mainnet = "${BSC_MAINNET_RPC_URL}"
+# Example aliases (adjust for Base)
+testnet = "${BASE_SEPOLIA_RPC_URL}"
+mainnet = "${BASE_MAINNET_RPC_URL}"
 ```
 
 5. Run tests
@@ -160,8 +160,8 @@ Environment variables in `.env`:
 
 ```bash
 DEPLOYER_PRIVATE_KEY=0x...
-BSC_TESTNET_RPC_URL=https://...
-BSC_MAINNET_RPC_URL=https://...
+BASE_SEPOLIA_RPC_URL=https://...
+BASE_MAINNET_RPC_URL=https://...
 ETHERSCAN_API_KEY=...
 ```
 
@@ -272,7 +272,7 @@ Roles and Pausables:
 
 ### Verification and Validation
 
-- Verify contracts on the appropriate explorer (Etherscan/BscScan) using Foundry’s verification or external tools.
+- Verify contracts on the appropriate explorer (Etherscan/BaseScan) using Foundry’s verification or external tools.
 - Smoke tests post-deploy:
   - Membership mint and token URI reads
   - Staking stake/unstake within/outside windows
@@ -340,8 +340,8 @@ Foundry loads `.env` automatically [[memory:8749822]]. Recommended keys:
 | Key                    | Required | Example                                          |
 | ---------------------- | -------- | ------------------------------------------------ |
 | `DEPLOYER_PRIVATE_KEY` | Yes      | `0xabc...`                                       |
-| `BSC_TESTNET_RPC_URL`  | Yes      | `https://data-seed-prebsc-1-s1.binance.org:8545` |
-| `BSC_MAINNET_RPC_URL`  | Yes      | `https://bsc-dataseed.binance.org`               |
+| `BASE_SEPOLIA_RPC_URL` | Yes      | `https://sepolia.base.org`                       |
+| `BASE_MAINNET_RPC_URL` | Yes      | `https://mainnet.base.org`                       |
 | `ETHERSCAN_API_KEY`    | Optional | `ABCDEFG...`                                     |
 
 ## Roles and permissions

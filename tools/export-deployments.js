@@ -306,8 +306,8 @@ function exportAddresses({ broadcastDir, outputDir }) {
     // Only write human-friendly alias files (no numeric id files)
     const CHAIN_ALIASES = {
       1: ["ethMainnet"],
-      56: ["bscMainnet"],
-      97: ["bscTestnet"],
+      8453: ["baseMainnet"],
+      84532: ["baseSepolia"],
     };
     const aliases = CHAIN_ALIASES[String(chain)] || [];
     for (const alias of aliases) {
@@ -328,7 +328,7 @@ function exportAddresses({ broadcastDir, outputDir }) {
 /**
  * Update script/NetworkAddresses.sol with addresses from deployments/addresses/*.json
  * - Maps deployment keys to function names in NetworkAddresses
- * - Supports BSC mainnet/testnet aliases
+ * - Supports Base mainnet/testnet aliases
  */
 function updateNetworkAddresses({ outputDir }) {
   try {
@@ -358,8 +358,8 @@ function updateNetworkAddresses({ outputDir }) {
 
     const CHAIN_NAME_TO_ID = {
       ethMainnet: 1,
-      bscMainnet: 56,
-      bscTestnet: 97,
+      baseMainnet: 8453,
+      baseSepolia: 84532,
     };
 
     // Gather addresses per chain alias file
@@ -411,8 +411,8 @@ function updateNetworkAddresses({ outputDir }) {
       lines.push(
         `    function ${functionName}() internal view returns (address) {`
       );
-      // Write deterministic order: 1, 97, 56 to match existing style
-      const ORDER = [1, 97, 56];
+      // Write deterministic order: 1, 84532, 8453 to match existing style
+      const ORDER = [1, 84532, 8453];
       for (const chainId of ORDER) {
         const raw = (chainIdToAddresses.get(chainId) || {})[contractKey];
         const addr = toChecksumAddress(raw);

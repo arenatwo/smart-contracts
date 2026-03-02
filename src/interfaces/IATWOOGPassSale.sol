@@ -216,10 +216,10 @@ interface IATWOOGPassSale {
     function getPassConfig(PassType passType) external view returns (uint256 remaining, uint64 startTime, uint256 price);
 
     /**
-     * @dev Calculate the total native (BNB) value recommended to send with `buy` (VRF fee + safety margin)
+     * @dev Calculate the total native (ETH) value recommended to send with `buy` (VRF fee + safety margin)
      * @param passType The type of pass to purchase
      * @param gasPrice Gas price for VRF cost estimation (0 to use default)
-     * @return totalCost Recommended BNB including safety margin (0 for Champion)
+     * @return totalCost Recommended ETH including safety margin (0 for Champion)
      */
     function calculateTotalCost(PassType passType, uint256 gasPrice) external view returns (uint256 totalCost);
 

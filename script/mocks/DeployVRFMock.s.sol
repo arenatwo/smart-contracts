@@ -27,6 +27,6 @@ contract DeployVRFMock is Script {
         console2.log("\n=== Testing Mock VRF ===");
         uint256 testCost = mockVRF.calculateRequestPriceNative(200000, 1);
         console2.log("Test cost for 1 word:", testCost);
-        console2.log("Test cost in BNB:", testCost / 1e18);
+        console2.log("Test cost in ETH:", testCost / 1e18);
     }
 }
