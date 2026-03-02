@@ -6,7 +6,7 @@ This document consolidates the specifications for all Arena Two smart contracts.
 
 ## 1. $ATWO Token Contract
 
-- **Standard:** BEP-20 (BNB Chain)
+- **Standard:** ERC-20 (Base)
 - **Total Supply:** 1,000,000,000 $ATWO minted at deployment
 - **Vesting:** None
 - **Burnable:** Holders can burn their own tokens
@@ -32,7 +32,7 @@ This document consolidates the specifications for all Arena Two smart contracts.
 ## 3. Staking Contract
 
 - **Standard:** UUPS upgradable contract
-- **Network:** BNB Chain
+- **Network:** Base
 - **Token Supported:** $ATWO
 - **Core Features:**
   - Users must **purchase a Membership NFT** before participating in staking
@@ -52,7 +52,7 @@ This document consolidates the specifications for all Arena Two smart contracts.
 ## 4. Voting Contract
 
 - **Standard:** UUPS upgradable contract
-- **Network:** BNB Chain
+- **Network:** Base
 - **Token Used:** $ATWO (must be liquid, not staked)
 - **Voting Model:**
   - Votes tied to specific (league, match, question)
@@ -88,7 +88,7 @@ This document consolidates the specifications for all Arena Two smart contracts.
 
 Arena Two’s smart contracts are designed with modularity, upgradability, and transparency in mind. Key aspects:
 
-- Token ($ATWO): BEP-20 fixed supply, burnable, role-based minting disabled by default
+- Token ($ATWO): ERC-20 fixed supply, burnable, role-based minting disabled by default
 - Membership NFT: ERC-721 membership identity
 - Staking: UUPS upgradable, requires Membership NFT, rewards off-chain at MVP
 - Voting: UUPS upgradable, question-based pricing, tokens sink to treasury, no restrictions at launch

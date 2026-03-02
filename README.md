@@ -46,7 +46,7 @@ cp .env.example .env  # if available, otherwise create one with DEPLOYER_PRIVATE
 
 ```toml
 [rpc_endpoints]
-# Example aliases (adjust for BNB Chain)
+# Example aliases (adjust for your target chain)
 testnet = "${TESTNET_RPC_URL}"
 mainnet = "${MAINNET_RPC_URL}"
 ```
@@ -151,9 +151,9 @@ Environment variables in `.env`:
 
 ```bash
 DEPLOYER_PRIVATE_KEY=0x...
-TESTNET_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545
-MAINNET_RPC_URL=https://bsc-dataseed.binance.org
-BSCSCAN_API_KEY=...
+TESTNET_RPC_URL=https://sepolia.base.org
+MAINNET_RPC_URL=https://mainnet.base.org
+ETHERSCAN_API_KEY=...
 ```
 
 Wallet prep:
@@ -246,7 +246,7 @@ Roles and Pausables:
 
 ### Verification and Validation
 
-- Verify contracts on the appropriate explorer (Etherscan/BscScan) using Foundry's verification or external tools.
+- Verify contracts on the appropriate explorer (Etherscan/BaseScan) using Foundry's verification or external tools.
 - Smoke tests post-deploy:
   - Membership mint and token URI reads
   - Staking stake/unstake within/outside windows
@@ -304,12 +304,12 @@ Post-Deployment
 
 Foundry loads `.env` automatically [[memory:8749822]]. Recommended keys:
 
-| Key                    | Required | Example                                          |
-| ---------------------- | -------- | ------------------------------------------------ |
-| `DEPLOYER_PRIVATE_KEY` | Yes      | `0xabc...`                                       |
-| `TESTNET_RPC_URL`      | Yes      | `https://data-seed-prebsc-1-s1.binance.org:8545` |
-| `MAINNET_RPC_URL`      | Yes      | `https://bsc-dataseed.binance.org`               |
-| `BSCSCAN_API_KEY`      | Optional | `ABCDEFG...`                                     |
+| Key                    | Required | Example                    |
+| ---------------------- | -------- | -------------------------- |
+| `DEPLOYER_PRIVATE_KEY` | Yes      | `0xabc...`                 |
+| `BASE_MAINNET_RPC_URL` | Yes      | `https://mainnet.base.org` |
+| `BASE_TESTNET_RPC_URL` | Yes      | `https://sepolia.base.org` |
+| `ETHERSCAN_API_KEY`    | Optional | `ABCDEFG...`               |
 
 ## Roles and permissions
 
