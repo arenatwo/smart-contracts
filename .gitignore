@@ -10,9 +10,20 @@ states/
 *.dbg.json
 *.tsbuildinfo
 
-# Optional
-.env
-.env.local
+# Foundry outputs
+out/
+broadcast/
 
 # Foundry cache (do not version)
 cache/
+
+# Coverage
+lcov.info
+
+# Environment variables
+.env
+.env.local
+
+# OS/editor noise
+.DS_Store
+*.log
