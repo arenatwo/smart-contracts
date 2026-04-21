@@ -18,6 +18,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Related Repositories
 
-- `~/sandbox/arenatwo-web-app` — Arena Two web3 dapp on Vercel (`app.arenatwo.com`)
-- `~/sandbox/firebase` — Firebase Cloud Functions backend
-- `~/sandbox/web-app` — Arena Two main website on Vercel (`arenatwo.com`)
+Part of the Arena Two ecosystem. Other components (web dapp at `app.arenatwo.com`, marketing site at `arenatwo.com`, Firebase Cloud Functions backend) live in separate repositories.

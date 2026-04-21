@@ -20,10 +20,21 @@ cache/
 # Coverage
 lcov.info
 
-# Environment variables
+# Env files (never commit)
 .env
-.env.local
+.env.*
+!.env.example
+!env.example
 
-# OS/editor noise
+# OS
 .DS_Store
+Thumbs.db
 *.log
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# Local-only scratch files
+AUDIT_REPORT.md

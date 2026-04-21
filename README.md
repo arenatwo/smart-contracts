@@ -1,6 +1,33 @@
 # Arena Two Smart Contracts
 
-Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Membership NFT, Staking, Voting, Presale, Public Sale, and Distributor.
+Solidity contracts and a Foundry workspace for Arena Two: ERC20 token (ATWO), Membership NFT, Staking, Voting, Presale, Public Sale, Vesting, and Distributor. Deployed on **Base** (mainnet and Sepolia testnet).
+
+## Audits
+
+Audited by **Hacken** (final report 2025-12-04). Summary and PDF: [`docs/audits/`](docs/audits/).
+
+Findings: 0 Critical, 0 High, 5 Medium, 3 Low, 5 Info — 11 resolved, 1 mitigated, 1 accepted.
+
+## Deployments
+
+Canonical address lists live in [`deployments/addresses/`](deployments/addresses/):
+
+| Contract | Base Mainnet (8453) | Base Sepolia (84532) |
+|---|---|---|
+| ATWO | [`0x499d...7B32`](https://basescan.org/address/0x499D35eBE6cEe9B2Ac35Fd003fcBbeeB9CFc7B32) | [`0x296e...8B88`](https://sepolia.basescan.org/address/0x296eF24ace986928Df0983085615e3Db9CDb8B88) |
+| ATWOMemberNFT | [`0x233c...12EA`](https://basescan.org/address/0x233c503bba94eb70242759507a39c742f5de12ea) | [`0xafe6...8EF6`](https://sepolia.basescan.org/address/0xafe6370dfec13964e57c307722e7ec6520958ef6) |
+| ATWOStaking | [`0x32fA...b7F2`](https://basescan.org/address/0x32fA969Be950AE9f6434F5676bEf7C898566b7F2) | [`0x102b...9A14`](https://sepolia.basescan.org/address/0x102bB7E3779FFe82A7fA01953ecA680Ebb7C9A14) |
+| ATWOVoting | [`0xF095...f828`](https://basescan.org/address/0xF095417d80a623cd09d163afa99d70a7F4F5f828) | [`0x3F9f...454D`](https://sepolia.basescan.org/address/0x3F9f2D7A66ca15D763EEb25D699e976Cd817454D) |
+| ATWOPresale | [`0xD34b...5F7E`](https://basescan.org/address/0xD34b39A6A7EFc0eC6a32A70CE52ad4a542555F7E) | [`0xf8b6...c618`](https://sepolia.basescan.org/address/0xf8b6c3F0A8a82D19E82362f5b2cbB3ceD074c618) |
+| ATWOPublicSale | [`0xBE2a...6f1D`](https://basescan.org/address/0xBE2a8D116aEa5a320AeD39111E01722527fA6f1D) | [`0xdbe8...B44b`](https://sepolia.basescan.org/address/0xdbe876869D6a8CfeB39ecad3281171ce1b24B44b) |
+| ATWOVesting | [`0xB231...A7AA`](https://basescan.org/address/0xB231e81acAF919189ecDd3D80Db353426841A7AA) | [`0x8404...cae4`](https://sepolia.basescan.org/address/0x8404E1b568637ca0d1d3803d9269c1dbe5f1cae4) |
+| ATWODistributor | [`0x93B2...A686`](https://basescan.org/address/0x93B2a2816ACC26a873Bff50Ad62ff144ecb5A686) | [`0xb4eE...59E5`](https://sepolia.basescan.org/address/0xb4eEd3758e40366a8146dA0FF6b7406d74c359E5) |
+
+All contracts except `ATWO` are UUPS-upgradeable proxies; the addresses above are the **proxy** addresses. Implementation addresses are in the Foundry `broadcast/` logs.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
 
 ## Requirements
 
