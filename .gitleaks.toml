@@ -1,0 +1,31 @@
+# gitleaks configuration for the Arena Two smart contracts repo.
+#
+# Extends gitleaks' default ruleset and adds a global allowlist for known-safe
+# patterns that the default "generic-api-key" rule flags as false positives
+# in Solidity and deployment tooling:
+#
+#   1. Solidity address constants: `... = 0x<40-hex>;` declarations for
+#      public on-chain contract addresses (tokens, treasuries, etc.).
+#      These are not secrets — they are literally on-chain.
+#
+#   2. Firebase Storage public-read download tokens embedded in NFT
+#      `baseURI` strings (the `?alt=media&token=<uuid>` suffix). Firebase
+#      Storage tokens of this shape are public access grants by design
+#      (so anyone can read the NFT metadata JSON), not secret API keys.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Solidity address constants assigned to 0x<40-hex>"
+regexTarget = "line"
+regexes = [
+  '''=\s*0x[a-fA-F0-9]{40}\s*;''',
+]
+
+[[allowlists]]
+description = "Firebase Storage public download tokens in NFT base URIs"
+regexTarget = "line"
+regexes = [
+  '''firebasestorage\.googleapis\.com''',
+]
