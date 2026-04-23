@@ -1,15 +1,16 @@
 # Audits
 
-External security audits of the Arena Two smart contracts.
+External security audits of the A Two Tech Limited smart contracts.
 
 ## Hacken — Smart Contract Code Review and Security Analysis
 
-- **File:** [`Hacken_Arena_Two_SCA_2025-12-04.pdf`](./Hacken_Arena_Two_SCA_2025-12-04.pdf)
+- **File:** [`Hacken_A_Two_Tech_Limited_SCA_2025-12-04.pdf`](./Hacken_A_Two_Tech_Limited_SCA_2025-12-04.pdf)
+- **Customer of record (on report):** A Two Tech Limited
 - **Auditor:** Hacken OÜ (Tallinn, Estonia)
 - **Auditors of record:** Ataberk Yavuzer, Khrystyna Tkachuk (approved by Ivan Bondar)
 - **Preliminary report:** 2025-11-24
-- **Final report:** 2025-12-04
-- **Canonical copy:** https://hacken.io/audits/ (search "Arena Two")
+- **Final report:** 2025-12-04 (reissued under A Two Tech Limited after the IP assignment from Arena Two – FZCO)
+- **Canonical Hacken page:** https://hacken.io/audits/a-two-tech-limited/
 
 ### Scope
 
@@ -31,7 +32,7 @@ Plus matching interfaces under `src/interfaces/`.
 - **Initial (scope) commit:** `3d8f05b`
 - **Remediation commit:** `ca89ed1`
 
-Both commits are preserved in `main`'s history.
+Both commits are preserved in `main`'s history. The audit's "Repository" field on page 2 of the PDF references branch `hacken-2025-10-31`; that branch was tidied up after the audit closed, so prefer the commit-SHA URLs when navigating from the report.
 
 ### Findings summary
 
@@ -46,7 +47,7 @@ Both commits are preserved in `main`'s history.
 
 ### Items remaining open (by design)
 
-Readers of this public repo should understand the trust model for two findings that were **not** remediated in code:
+Readers should understand the trust model for two findings that were **not** remediated in code:
 
 - **F-2025-14062 — Excessive Admin Control Over Critical Staking Parameters (Medium, Mitigated).** The `ADMIN_ROLE` on `ATWOStaking` can change `stableToken`, `membershipPriceStable`, `teamTreasury`, `memberNft`, and `leagueWindow` at any time without per-function timelocks. Mitigations: admin is a multi-sig wallet; a proxy-upgrade timelock is enforced via `ATWOUpgradeProxyTimelock`. Per-function timelocks were intentionally declined because these setters need to be callable in short succession for operational reasons.
 - **F-2025-14071 — No On-Chain Vote Tallying (Medium, Accepted).** `ATWOVoting.vote()` emits events but does not maintain on-chain vote counts. Result tallying is authoritative off-chain (the project uses a dual on/off-chain model; off-chain is the source of truth).
@@ -61,7 +62,7 @@ The Hacken report header lists `Platform: BSC` because the audit was performed o
 
 ### Report typo (FYI)
 
-In finding F-2025-14073 the "Assets" field cites `src/contracts/ATWOVoting.sol`; the finding is actually about `src/contracts/ATWOVesting.sol`. The remediation in commit `ca89ed1` correctly updates `ATWOVesting.sol`.
+In finding F-2025-14073 the "Assets" field cites `src/contracts/ATWOVoting.sol`; the finding is actually about `src/contracts/ATWOVesting.sol` (it discusses `setSchedule()` and the `ATWOVesting` contract). The remediation in commit `ca89ed1` correctly updates `ATWOVesting.sol`. This typo carried over into the reissued (A Two Tech Limited) version of the report and is independent of the customer-name change.
 
 ### Deployment settings for reproduction
 
