@@ -10,7 +10,7 @@ External security audits of the A Two Tech Limited smart contracts.
 - **Auditors of record:** Ataberk Yavuzer, Khrystyna Tkachuk (approved by Ivan Bondar)
 - **Preliminary report:** 2025-11-24
 - **Final report:** 2025-12-04 (reissued under A Two Tech Limited after the IP assignment from Arena Two – FZCO)
-- **Canonical Hacken page:** https://hacken.io/audits/a-two-tech-limited/
+- **Canonical Hacken page:** https://hacken.io/audits/arena-two/
 
 ### Scope
 
