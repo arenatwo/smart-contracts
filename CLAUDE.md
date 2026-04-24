@@ -9,6 +9,10 @@ A central hub for Arena Two context lives at `~/sandbox/arenatwo/`. Start there 
 - `~/sandbox/arenatwo/PROJECT_CONTEXT.md` — legal entities, audit status, partnerships, related codebases.
 - `~/sandbox/arenatwo/PLAN.md` — open project-wide TODOs (incl. post-release hardening for this repo).
 - `~/sandbox/arenatwo/REPOSITORIES.md` — full index of the 15-repo Arena Two org.
+- `~/sandbox/arenatwo/TOKEN_FACTS.md` — canonical $ATWO facts (contract, supply, pricing, team, socials) — read this before filling any exchange listing form or quoting a number externally.
+- `~/sandbox/arenatwo/LISTING_PIPELINE.md` — operational status of MEXC / CMC / CoinGecko / BaseScan / OKX / BingX listing tracks.
+- `~/sandbox/arenatwo/TOKEN_LOGO_ASSETS.md` — logo URLs and sizes for CMC / CG / TrustWallet / MEXC / BaseScan / Uniswap.
+- `~/sandbox/arenatwo/WEB_APP_FIXES.md` — tracked fixes for the web-app repo (dead Discord invite, stale whitepaper roadmap, social handle inconsistencies).
 
 ## Architecture
 
